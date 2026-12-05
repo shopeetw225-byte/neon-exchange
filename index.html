@@ -1248,13 +1248,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <h2 class="h-cyan">网贷 <span>手机上点一下就到账，不看你有没有钱</span></h2>
       <p class="info" id="netInfo"></p>
       <div class="list" id="netList"></div>
-      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">到手先扣一成多的手续费，要还的却按全额再加利息算。逾期以后每分钟再涨 2%，关掉网页也在涨，最多涨到 5 倍，催收电话会打到你的亲戚朋友那里，他们会对你更冷。几家一起逾期，催债的人就会上门，压力也涨得更快。</p></details>
+      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">到手先扣一成多的手续费，要还的却按全额再加利息算。逾期以后每分钟再涨 2%，关掉网页也在涨，最多涨到 5 倍。拖得久了会被人打，医药费自己出。催收电话会打到你的亲戚朋友那里，他们会对你更冷。几家一起逾期，催债的人就会上门，压力也涨得更快。</p></details>
     </div>
     <div class="panel" data-ls="shark">
       <h2 class="h-pink">高利贷 <span>什么都不问，要多少给多少。九出十三归</span></h2>
       <p class="info" id="sharkInfo"></p>
       <div class="list" id="sharkList"></div>
-      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，关掉网页也在涨，最多涨到 5 倍，两三分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
+      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，关掉网页也在涨，最多涨到 5 倍。一直不还会被人打，医药费自己出。两三分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
     </div>
   </section>
 
@@ -3283,6 +3283,21 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "公司门口", l: ["他们找到了你上班的地方。", "横幅拉在大门口，白底黑字，写着你的名字。", "主管把你叫进办公室，让你先回家休息。"], m: "以后……还能去上班吗" },
     { t: "锁眼", l: ["钥匙插不进去。", "锁眼被人灌满了胶水。", "门上多了一张纸条，「换锁之前，先想想钱。」"], m: "我们今晚睡哪……" },
   ];
+  // 网贷、高利贷拖久了：会被人打。不写伤势细节，只写医院和账单；医药费自己出，现金不够记进银行欠款
+  const BEAT = [
+    { t: "巷子口", l: ["你下班走进巷子，身后跟上来两个人。", "没有人说话。", "醒来的时候，你躺在医院的走廊上。", "护士把账单放在了你枕头边。"] },
+    { t: "楼道的灯", l: ["楼道的灯坏了很久。", "黑暗里，有人叫了一声你的名字。", "第二天，你缠着绷带去上班，没有人敢问。"] },
+    { t: "急诊室", l: ["急诊室的医生问你，是怎么弄的。", "你说，是自己摔的。", "他看了你很久，没有再问。"] },
+    { t: "地下车库", l: ["车库的灯一盏一盏灭了。", "等你回过神，左手已经打上了石膏。", "挡风玻璃上压着一张纸，写着下一个还款日。"] },
+    { t: "出租屋", l: ["门是被踹开的。", "他们走的时候，你在地上躺了很久才爬起来。", "去医院的路上，你一直在算，这一趟要花多少钱。"] },
+  ];
+  const BEAT_PET = ["你怎么伤成这样……疼不疼", "我去给你倒杯热水……", "我们把钱还了好不好……别再被打了", "医生说要养好久……"];
+  function beatFee() {
+    const fee = Math.min(8e4, 3000 + Math.floor(Math.max(0, S.cash) * 0.15)), paid = Math.min(fee, Math.max(0, Math.floor(S.cash)));
+    S.cash -= paid; const short = fee - paid; if (short > 0) { S.debt += short; if (!S.due) S.due = Date.now() + LOAN_MS; }
+    loss(fee); S.beaten = (S.beaten || 0) + 1;
+    return `医药费 ${fmt(fee)}` + (short > 0 ? `，现金不够，${fmt(short)} 记在了银行欠款上` : "");
+  }
 
   /* 催债：一直借、一直不还、负债累累才会触发。间隔随机，一次比一次吓人；把债还到安全线以下他们就不来了 */
   const owedAll = () => S.debt + friendOwe() + loansOwe(); // 联机好友的欠款不算进催债
@@ -3356,9 +3371,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function dunFire(out) {
     const D = S.dun; D.lv += 1; D.n = (D.n || 0) + 1;
     const k = D.lv <= DUN.length ? D.lv - 1 : 3 + Math.floor(Math.random() * 4); // 走完一轮以后，在后面几种里随机来
-    const sharkLate = lateLoans("shark").length > 0, useShark = sharkLate && Math.random() < 0.45;
-    if (useShark) { D.lv -= 1; S.stress = clamp((S.stress || 0) + 6, 0, 100); } // 高利贷的手段另算，不占原来的梯级
-    const ev = useShark ? pick(SHARK_DUN) : DUN[k], note = ev.fx ? ev.fx() : "";
+    const sharkLate = lateLoans("shark").length > 0, now0 = Date.now();
+    const netLong = lateLoans("net").some((l) => now0 - l.lateAt > 10 * 60e3); // 网贷逾期十分钟以上
+    const beat = D.n >= 2 && Math.random() < (sharkLate ? 0.35 : netLong ? 0.25 : 0); // 一直不还高利贷或网贷，会被人打
+    const useShark = !beat && sharkLate && Math.random() < 0.45;
+    if (useShark || beat) { D.lv -= 1; S.stress = clamp((S.stress || 0) + (beat ? 10 : 6), 0, 100); } // 这两种手段另算，不占原来的梯级
+    const ev = beat ? { ...pick(BEAT), m: pick(BEAT_PET) } : useShark ? pick(SHARK_DUN) : DUN[k], note = beat ? beatFee() : ev.fx ? ev.fx() : "";
     S.stress = clamp((S.stress || 0) + 8 + Math.min(D.lv, 8), 0, 100);
     D.next = Date.now() + rnd(D.lv <= 2 ? 4 : 2.5, D.lv <= 2 ? 11 : 8) * 60e3 * (sharkLate ? 0.5 : 1);
     const t = `催债的又来了：${ev.t}。${ev.l[ev.l.length - 1]}`; log(t, "me", "down");
