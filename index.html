@@ -1254,7 +1254,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <h2 class="h-pink">高利贷 <span>什么都不问，要多少给多少。九出十三归</span></h2>
       <p class="info" id="sharkInfo"></p>
       <div class="list" id="sharkList"></div>
-      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，关掉网页也在涨，最多涨到 5 倍，两分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
+      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，关掉网页也在涨，最多涨到 5 倍，两三分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
     </div>
   </section>
 
@@ -1521,12 +1521,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       stocks: STOCK_DEFS.map((d) => ({ p: d.p, prevClose: d.p, open: d.p, high: d.p, low: d.p, intra: [d.p], bars: [] })),
     };
   }
+  let loadBak = false;
+  function backupRaw(raw) { try { if (raw && raw !== "null") { localStorage.setItem(SAVE_KEY + "-bak-" + Date.now(), raw); loadBak = true; } } catch (e) {} }
   function load() {
     let raw = null;
     try {
       raw = localStorage.getItem(SAVE_KEY);
       const j = JSON.parse(raw || "null");
-      if (!j || j.v !== 3 || !Array.isArray(j.stocks) || j.stocks.length > STOCK_DEFS.length) return null;
+      if (!j || j.v !== 3 || !Array.isArray(j.stocks) || j.stocks.length > STOCK_DEFS.length) { backupRaw(raw); return null; }
+      if (j.stressWarned && !j.stressWarnAt) j.stressWarnAt = Date.now(); // 旧档出过警告但没记时间，从现在起算 5 分钟
       for (let k = j.stocks.length; k < STOCK_DEFS.length; k++) { const p = STOCK_DEFS[k].p; j.stocks.push({ p, prevClose: p, open: p, high: p, low: p, intra: [p], bars: [] }); }
       if (!Array.isArray(j.outfits)) j.outfits = ["hoodie"]; if (!j.wear) j.wear = "hoodie"; if (!Array.isArray(j.accs)) j.accs = []; if (!j.accOn) j.accOn = ""; if (!Array.isArray(j.lends)) j.lends = []; if (!Array.isArray(j.lendOffers)) j.lendOffers = []; if (!j.lendRefreshAt) j.lendRefreshAt = 0; if (!j.bizMood) j.bizMood = {}; if (!j.fr || typeof j.fr !== "object" || !j.frMap) { j.fr = {}; j.frMap = null; } j.amtFix = Math.max(0, +j.amtFix || 0); if (j.patentInc >= 20 && !j.patFix) { j.patentInc /= 100; j.patFix = 1; }
       if (!j.lux) j.lux = { own: [], done: {}, spent: 0 }; if (!j.petName) j.petName = "霓霓"; if (!j.shame) j.shame = 0; if (j.coffin === undefined) j.coffin = null;
@@ -1538,7 +1541,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       j.offer = (j.offer || []).filter((id) => ITEMS.some((x) => x.id === id));
       return j;
     } catch (e) {
-      try { if (raw) localStorage.setItem(SAVE_KEY + "-bak-" + Date.now(), raw); } catch (e2) {}
+      backupRaw(raw);
       storageOk = false; return null;
     }
   }
@@ -1553,6 +1556,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
   let S = load(); const fresh = !S; if (!S) S = newState();
+  if (loadBak) setTimeout(() => toast("之前的存档读不出来，已经另外备份了一份，现在从头开始", "bad"), 1500);
   const shocks = {}; let spinning = false;
 
   /* 计算 */
