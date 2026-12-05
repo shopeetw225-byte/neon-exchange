@@ -998,7 +998,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
             <li>亏到投进去的本金没了，系统会强制卖掉，叫爆仓，持仓里有写跌到多少会爆。借钱的仓位爆仓时卖得更亏，亏穿的部分会变成欠银行的钱</li>
             <li>做空是赌它跌，跌了你赚，涨了你亏</li>
             <li>财报和政策一般是真的，传闻不一定，大盘消息会让所有股票一起动</li>
-            <li>每天收盘会给买进满一天的股票分红，股票每天 1.2%，指数基金 0.8%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
+            <li>每天收盘会给买进满一天的股票分红，股票每天 0.6%，指数基金 0.4%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多。指数基金只收 0.02%</li>
             <li>标着大事的是战争、选举、原材料这些消息，同一件事有的行业涨、有的行业跌，分析师会说个大概，但不一定准</li>
@@ -1687,8 +1687,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (M.t >= DAY_SEC) closeDay();
   }
   let awayOut = null;
-  // 收盘分红：做多、持有满一天的仓位，按自己那份本金算，股票每天 1.2%、指数基金 0.8%；离线最多算 offlineCapH 小时
-  const DIV_STOCK = 0.012, DIV_FUND = 0.008; let divLeft = Infinity, divAway = 0;
+  // 收盘分红：做多、持有满一天的仓位，按自己那份本金算，股票每天 0.6%、指数基金 0.4%（每小时约 7%、5%，比产业低一点）；离线最多算 offlineCapH 小时
+  const DIV_STOCK = 0.006, DIV_FUND = 0.004; let divLeft = Infinity, divAway = 0;
   function payDividends() {
     if (divLeft <= 0) return; if (awayOut) divLeft--;
     let paid = 0; for (const i in S.pos) { const p = S.pos[i]; if (p.shares > 0 && canSell(i)) paid += Math.max(0, posValue(i)) * (STOCK_DEFS[i].fund ? DIV_FUND : DIV_STOCK); }
