@@ -994,10 +994,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
           <ul>
             <li>红色是涨，绿色是跌，跟国内炒股软件一样</li>
             <li>每 5 分钟是一个交易日，一天最多涨跌 10%，碰到了就叫涨停、跌停</li>
-            <li>1 倍是用自己的钱买，3 倍、10 倍是借钱一起买，赚亏都跟着翻倍</li>
-            <li>亏到投进去的本金没了，系统会强制卖掉，叫爆仓，持仓里有写跌到多少会爆</li>
+            <li>1 倍是用自己的钱买，2 倍、3 倍、10 倍是借钱一起买，赚亏都跟着翻倍</li>
+            <li>亏到投进去的本金没了，系统会强制卖掉，叫爆仓，持仓里有写跌到多少会爆。借钱的仓位爆仓时卖得更亏，亏穿的部分会变成欠银行的钱</li>
             <li>做空是赌它跌，跌了你赚，涨了你亏</li>
             <li>财报和政策一般是真的，传闻不一定，大盘消息会让所有股票一起动</li>
+            <li>每天收盘会给买进满一天的股票分红，股票每天 1.2%，指数基金 0.8%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多。指数基金只收 0.02%</li>
             <li>标着大事的是战争、选举、原材料这些消息，同一件事有的行业涨、有的行业跌，分析师会说个大概，但不一定准</li>
@@ -1452,9 +1453,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     FARM: ["农业"], SWET: ["食品", "消费"], MEOW: ["宠物", "消费"], LOGI: ["物流"], OILX: ["石油"], STEL: ["钢铁"], WING: ["航空"], TRVL: ["旅游"], SAFE: ["保险"], RARE: ["稀土", "矿业"], DFNS: ["军工"], SOLR: ["新能源"], LITH: ["电池", "新能源"] };
   STOCK_DEFS.forEach((d) => { d.tags = STOCK_TAGS[d.code] || []; });
   const LICENSES = [
-    { lv: 1, levs: [1], cost: 0, need: 0, txt: "只能 1 倍" },
-    { lv: 2, levs: [1, 3], cost: 2e4, need: 5e4, txt: "开放借钱 3 倍" },
-    { lv: 3, levs: [1, 3, 10], cost: 3e5, need: 5e5, txt: "开放借钱 10 倍和做空" },
+    { lv: 1, levs: [1, 2], cost: 0, need: 0, txt: "可以借钱 2 倍" },
+    { lv: 2, levs: [1, 2, 3], cost: 2e4, need: 5e4, txt: "开放借钱 3 倍" },
+    { lv: 3, levs: [1, 2, 3, 10], cost: 3e5, need: 5e5, txt: "开放借钱 10 倍和做空" },
   ];
   /* 产业：生意有好有坏，每个交易日结一次运气，平均几个小时才回本；赚钱大头在股市 */
   const BIZ = [
@@ -1686,9 +1687,18 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (M.t >= DAY_SEC) closeDay();
   }
   let awayOut = null;
+  // 收盘分红：做多、持有满一天的仓位，按自己那份本金算，股票每天 1.2%、指数基金 0.8%；离线最多算 offlineCapH 小时
+  const DIV_STOCK = 0.012, DIV_FUND = 0.008; let divLeft = Infinity, divAway = 0;
+  function payDividends() {
+    if (divLeft <= 0) return; if (awayOut) divLeft--;
+    let paid = 0; for (const i in S.pos) { const p = S.pos[i]; if (p.shares > 0 && canSell(i)) paid += Math.max(0, posValue(i)) * (STOCK_DEFS[i].fund ? DIV_FUND : DIV_STOCK); }
+    if (paid < 1) return; paid = Math.floor(paid); S.cash += paid; gain(paid);
+    if (awayOut) divAway += paid; else { log(`收盘分红到账 ${fmt(paid)}`, "me", "up"); toast(`收盘分红 +${fmt(paid)}`, "gold"); }
+  }
   function closeDay() {
     const M = S.mkt; const idx = indexVal(); const chg = idx / M.idxPrev - 1;
     for (const o of [...(S.opts || [])]) if (o.exp <= M.day) { const r = closeOpt(o.id, true); if (r) { if (awayOut) awayOut.push(r.t); else toast(r.t, r.pnl >= 0 ? "gold" : "bad"); } }
+    payDividends();
     S.stocks.forEach((s) => {
       s.bars.push({ o: s.open, h: s.high, l: s.low, c: s.p }); if (s.bars.length > 30) s.bars.shift();
       s.prevClose = s.p; s.open = s.p; s.high = s.p; s.low = s.p; s.intra = [s.p];
@@ -1829,16 +1839,21 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (!silent) { log(`卖出 ${STOCK_DEFS[i].name}，扣掉手续费 ${fmt(fee)}，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}`, "me", pnl >= 0 ? "up" : "down"); mascotReact(pnl >= 0 ? "happy" : "sad", pnl >= 0 ? `卖掉了，赚 ${fmt(pnl)}！` : `割肉了……亏 ${fmt(-pnl)}`); }
     return v;
   }
+  /* 爆仓：借钱的仓位被强平时按更差的价格成交（滑掉仓位市值的 1% 到 5%），亏穿本金的部分记成欠银行的债。
+     一次爆掉三成以上的家当，有 5% 的机率人撑不住，走压力满了那种结局 */
   function checkLiquidation(out) {
-    let blown = false;
+    let blown = false, hurt = 0;
     for (const i in S.pos) {
       if (posValue(i) <= 0) {
-        const p = S.pos[i]; loss(p.cost); delete S.pos[i];
-        const t = `${STOCK_DEFS[i].name} 爆仓了，${fmt(p.cost)} 本金全没了`;
+        const p = S.pos[i], slip = p.lev > 1 ? Math.abs(p.shares) * S.stocks[i].p * rnd(0.01, 0.05) : 0;
+        const owe = Math.round(Math.max(0, -posValue(i)) + slip); loss(p.cost + owe); delete S.pos[i];
+        if (owe >= 1) { S.debt += owe; if (!S.due) S.due = Date.now() + LOAN_MS; }
+        const t = `${STOCK_DEFS[i].name} 爆仓了，${fmt(p.cost)} 本金全没了` + (owe >= 1 ? `，强平还倒亏 ${fmt(owe)}，记在银行的欠债上` : "");
         log(t, "me", "down"); toast(t, "bad"); if (out) out.push(t);
-        if (p.lev > 1) { blown = true; mascotReact("panic", "爆仓了！！"); }
+        if (p.lev > 1) { blown = true; hurt += p.cost + owe; mascotReact("panic", owe >= 1 ? "爆仓了，还倒欠钱……" : "爆仓了！！"); }
       }
     }
+    if (blown && !out && hurt >= 0.3 * (Math.max(0, netWorth()) + hurt) && Math.random() < 0.05 && $("overlay").hidden && !liveGame()) { stressEnding(); return; }
     checkBroke(out, blown ? "借钱炒股爆仓，输得一分不剩" : "钱全没了，一分不剩");
   }
   let brokeWhy = "", brokeWhyAt = 0;
@@ -3483,6 +3498,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "国道", l: ["你说累了，想找个地方躺一会儿。", "凌晨的国道上，车开得很快。", "天亮以后，那一段路封了半天。"] },
     { t: "海边", l: ["你买了一张去海边的单程票。", "民宿老板说，那位客人傍晚往海边走了，行李都没拿。", "潮水退了又涨，房间一直空着。"] },
     { t: "山里", l: ["你关了手机，一个人进了山。", "护林员说见过你，往没有路的那边去了。", "他们找了七天，只找到一件外套。"] },
+    { t: "空座位", l: ["第二天开盘，你的座位一直空着。", "隔壁的人说，昨天半夜还看见你在盯盘。", "你重仓的那支股票，那天涨停了。"] },
+    { t: "出租屋", l: ["房东敲了三天的门。", "屋里收拾得很干净，被子叠成了方块。", "桌上的账本，每一笔都写得清清楚楚。"] },
+    { t: "语音", l: ["妈妈的手机里多了一条语音，四十秒。", "前面三十多秒，什么声音都没有。", "最后你说，妈，我有点累了。"] },
+    { t: "雨夜", l: ["那天晚上下了很大的雨。", "你说出去买包烟，没有带伞。", "门口的拖鞋，一直摆在原来的位置。"] },
+    { t: "朋友圈", l: ["你发了一条朋友圈，只有一张夜景。", "没有配字，也没有定位。", "下面的点赞，一直停在十一个。"] },
+    { t: "钥匙", l: ["家里的钥匙放在了门口的地垫下面。", "旁边压着一张字条，写着几个密码。", "最后一行写着，对不起。"] },
+    { t: "最后一单", l: ["凌晨三点，你挂了最后一笔单。", "然后把交易所的账号密码改成了一串乱码。", "那笔单子，一直没有成交。"] },
   ];
   const STRESS_AFTER = ["债没有跟着你消失。", "手机里，还有几十条没有读的消息。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
   function stressEnding() {
@@ -3675,7 +3697,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const day0 = S.mkt.day, idx0 = indexVal();
     const steps = Math.min(Math.floor(sec / TICK), 1500);
     let capLeft = capS, inc = 0;
+    divLeft = Math.ceil(offlineCapH() * 3600 / DAY_SEC); divAway = 0;
     awayOut = rep; quiet = true; for (let k = 0; k < steps; k++) { stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true) * t; checkLiquidation(rep); } quiet = false; awayOut = null;
+    divLeft = Infinity; if (divAway >= 1) rep.push(`股票收盘分红一共 ${fmt(divAway)}（最多算 ${offlineCapH()} 小时）`);
     if (Math.abs(inc) >= 1) { S.cash += inc; if (inc >= 0) gain(inc); else loss(-inc); rep.push(`产业${inc >= 0 ? "进账" : "亏了"} ${fmt(Math.abs(inc))}（生意有好有坏；雇了经理的全额算，没经理的按三成，最多算 ${offlineCapH()} 小时）`); coverShortfall(rep); }
     if (S.mkt.day > day0) rep.push(`股市过了 ${S.mkt.day - day0} 个交易日，霓虹指数 ${idx0.toFixed(0)} 变成 ${indexVal().toFixed(0)}`);
     if (S.debt > 0) {
