@@ -558,6 +558,10 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
   .tabs { gap: 3px !important; } .tabs button { padding: 6px 12px !important; font-size: 14px !important; }
   .mascot { width: 96px; } .mascot svg { width: 96px; height: 128px; }
 }
+@media (min-width: 1000px) { .tabs { padding-bottom: 14px !important; margin-bottom: 236px; } }
+@media (min-width: 1000px) and (max-height: 920px) { .tabs button { padding: 4px 12px !important; } .tabs { padding-top: 8px !important; } }
+@media (min-width: 1000px) and (max-height: 800px) { .tabs { margin-bottom: 168px; } }
+@media (min-width: 1000px) and (max-height: 700px) { .tabs { margin-bottom: 0; } }
 @media (min-width: 1000px) and (max-height: 800px) { .mascot { width: 72px; } .mascot svg { width: 72px; height: 96px; } .mascot .bubble { display: none; } }
 @media (min-width: 1000px) and (max-height: 700px) { .mascot { display: none; } }
 .mascot { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
@@ -611,8 +615,130 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 @keyframes dunFlick { 0%, 100% { opacity: 1 } 46% { opacity: 1 } 48% { opacity: .25 } 50% { opacity: 1 } 78% { opacity: .6 } 80% { opacity: 1 } }
 body.dun-shake .wrap { animation: dunShake .45s linear 2; }
 @keyframes dunShake { 0%, 100% { transform: translate(0, 0) } 20% { transform: translate(-5px, 2px) } 40% { transform: translate(4px, -3px) } 60% { transform: translate(-3px, -2px) } 80% { transform: translate(5px, 3px) } }
+/* ===== 三号 界面化简 开始（整段由 patch_界面化简.py 生成，重跑会整段换新）===== */
+/* 共用：隐藏就是隐藏（.row 之类的 display 会盖掉 hidden，例如没开联机时的昵称栏） */
+[hidden] { display: none !important; }
+
+/* 共用：标题只用一种黄铜色，粉色只留给招牌霓虹灯 */
+.h-pink, .h-cyan, .h-gold { color: var(--gold); text-shadow: 0 1px 0 #000, 0 0 10px rgba(255,190,90,.3); }
+
+/* 共用：按钮三级。实心黄铜 = 这一块的主要动作；黄铜细框 = 列表里每行重复的动作；木色 = 其他 */
+.btn.hot, #fitBtns .btn.buy { background: linear-gradient(180deg, var(--brass-hi), var(--brass) 55%, #9a7436); border-color: #ffe7a8; color: #2a1a08; text-shadow: 0 1px 0 rgba(255,240,200,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 2px 0 #4a3210, 0 3px 8px rgba(0,0,0,.4); }
+.item .btn.gold, .item .btn.hot, .fr .btn.gold, .fr .btn.hot, .lx .btn.gold, .lx .btn.hot, .pl .btn.hot, .wd .btn.buy, .wd .btn.sell, .wd .btn.hot {
+  background: linear-gradient(180deg, #3d2b20, #281b14); border-color: var(--brass); color: var(--gold); text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255,230,180,.14), 0 2px 0 #0a0605, 0 3px 6px rgba(0,0,0,.35);
+}
+.item.bad .btn.sell, .item.late .btn { border-color: #ff5a6e; color: #ffb3bd; }
+.trade .btn { font-variant-numeric: tabular-nums; }
+
+/* 共用：颜色只留涨、跌、警示。名声不用粉色；没欠债时欠债牌不亮红 */
+.stat.fame b { color: var(--fg); }
+.stat.fame::before { background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 60%, #8a6630); color: #2a1a08; }
+.stat.debt.zero b { color: var(--muted); text-shadow: none; }
+.stat.debt.zero::before { background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 60%, #8a6630); color: #2a1a08; }
+
+/* 共用：数字靠右对齐 */
+.prow .num, .prow.head span:not(:first-child) { text-align: right; }
+.prow.opt .e { padding-right: 4px; }
+
+/* 共用：收起来的区块（期权） */
+details.fold > summary { cursor: pointer; list-style: none; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary h2 { margin: 0; padding-bottom: 0; border-bottom: 0; border-image: none; }
+details.fold > summary h2::after { content: "展开 ▾"; margin-left: auto; font: 400 12px var(--font-body); letter-spacing: 0; color: var(--gold); text-shadow: none; }
+details.fold[open] > summary h2 { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, var(--brass), rgba(201,162,90,.15) 70%, transparent) 1; }
+details.fold[open] > summary h2::after { content: "收起 ▴"; }
+details.help p { margin: 6px 0 0; }
+
+/* 共用：赌场「这把押多少」直接写出金额 */
+.betbox b { color: var(--gold); font-size: 20px; min-width: 4.5em; }
+.panel[data-cg] details.help { margin-top: 10px; }
+.panel[data-cg] details.help summary { color: #ffe7a8; }
+.panel[data-cg] details.help p { color: #b9cfc2; }
+
+/* 共用：商场格子只留图、名字、按钮；描述在试衣间里看 */
+.wd .ds { display: none; }
+.wd.try { border-color: #fff1c9; border-style: dashed; box-shadow: 0 0 10px rgba(255,241,201,.3); }
+.fit-ds { min-height: 2.6em; text-align: center; margin: 4px 0 0; }
+
+/* ===== 宽屏（1280px 以上）：顶部两行并成一行，资金牌右边的空位放下一个目标和进度条 ===== */
+@media (min-width: 1280px) {
+  .wrap {
+    grid-template-columns: 216px auto minmax(260px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "sign hud strip" "nav main main" "nav flash flash";
+  }
+  .hud { grid-template-columns: repeat(4, minmax(150px, 190px)); padding: 10px 4px 10px 20px; border-bottom: 2px solid #3a2a1e; }
+  .strip {
+    grid-area: strip; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 6px 12px;
+    padding: 8px 20px 8px 16px; background: linear-gradient(180deg, #24180f, #1a110c); border-bottom: 2px solid #3a2a1e; box-shadow: none;
+  }
+  .strip > span:nth-of-type(3) { order: 1; flex: 1 0 100%; min-width: 0; font-size: 13px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip .goalbar { order: 2; flex: 1 0 100%; }
+  .strip #hLife { order: 3; } .strip #hSeason { order: 4; }
+  .strip { gap: 5px 10px; }
+}
+
+/* ===== 电脑版面（只在 1000px 以上生效，不影响手机那段）===== */
+@media (min-width: 1000px) {
+  /* 左侧导航用间距分成四组：赚钱、借钱、花钱、看榜 */
+  .tabs button[data-t="loan"], .tabs button[data-t="mall"], .tabs button[data-t="newsp"] { margin-top: 9px; }
+
+  /* 内容区放宽并置中，超宽屏右边不再空一大块 */
+  .stage > .page { max-width: 1480px; width: 100%; justify-self: center; }
+
+  /* 股市：左栏行情固定在画面上自己滚；右栏从上到下是 详情下单、持仓、期权、消息 */
+  .page[data-page="stock"] { grid-template-columns: minmax(280px, .8fr) minmax(0, 1.75fr); align-items: start; }
+  .page[data-page="stock"] > .stock-grid, .page[data-page="stock"] > .two { display: contents; }
+  .page[data-page="stock"] > .stock-grid > .panel:first-child { grid-column: 1; grid-row: 1 / span 4; position: sticky; top: 0; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); overflow-y: auto; }
+  .page[data-page="stock"] > .stock-grid > .panel:last-child { grid-column: 2; grid-row: 1; }
+  .page[data-page="stock"] > .two > .panel:first-child { grid-column: 2; grid-row: 2; }
+  .page[data-page="stock"] > .opt-panel { grid-column: 2; grid-row: 3; }
+  .page[data-page="stock"] > .two > .panel:last-child { grid-column: 2; grid-row: 4; }
+  .quote { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 6px 0 10px; }
+  .quote div { display: flex; align-items: baseline; gap: 6px; padding: 0; background: none; border-radius: 0; }
+  .quote label { display: inline; font-size: 12px; } .quote b { font-size: 12px; font-weight: 500; }
+  canvas#chart { height: 260px; }
+
+  /* 赌场：左边窄栏选桌和押多少，右边是赌桌 */
+  .page[data-page="casino"] { grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+  .page[data-page="casino"] > .panel:first-child { grid-column: 1; grid-row: 1; position: sticky; top: 0; }
+  .page[data-page="casino"] > .panel[data-cg] { grid-column: 2; grid-row: 1; min-height: 420px; }
+  .page[data-page="casino"] > .panel:first-child .info { display: grid; gap: 2px; }
+  .page[data-page="casino"] .betbox { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; }
+  .page[data-page="casino"] .betbox .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .page[data-page="casino"] .cg-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .page[data-page="casino"] .cg-tabs button { padding: 7px 4px; }
+
+  /* 产业：两栏卡片，不再是一条拉到底的单栏 */
+  #biz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #biz .item { align-items: flex-start; }
+  #biz .item .row { justify-content: flex-end; flex: none; max-width: 46%; }
+
+  /* 钱庄：钱庄和放贷并排，亲友整排放下面（一号加新面板也不会撞） */
+  .page[data-page="loan"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .page[data-page="loan"] > .panel:has(#frList) { grid-column: 1 / -1; order: 3; }
+
+  /* 鉴宝记录、爽花页首：窄一点的信息条不用撑满 */
+  .frs { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
+/* ===== 三号 界面化简 结束 ===== */
+@media (prefers-reduced-motion: reduce) { .card.dun h3 { animation: none; } body.dun-shake .wrap { animation: none; } }
+.opt-step { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 6px; }
+.opt-step > b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, var(--brass-hi), var(--brass)); color: #2a1a08; font: 700 13px var(--font-num); flex: none; }
+.opt-step > span { font-weight: 700; }
+select.txt-in { min-width: 160px; }
+.opt-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.opt-card { display: grid; gap: 3px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: linear-gradient(180deg, #2d2018, #241912); color: var(--fg); cursor: pointer; }
+.opt-card .og { font-size: 22px; }
+.opt-card[aria-pressed="true"] { border-color: var(--brass-hi); box-shadow: 0 0 0 1px var(--brass), 0 0 14px rgba(255,210,122,.25); background: linear-gradient(180deg, #3d2c1c, #2a1d12); }
+.opt-table { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.opt-table:empty { display: none; }
+.ot-head { padding: 6px 10px; font-size: 12px; color: var(--muted); background: rgba(0,0,0,.25); }
+.ot-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--line); }
+@media (max-width: 700px) { .opt-cards { grid-template-columns: minmax(0, 1fr); } .opt-card { grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; } .opt-card .og { grid-row: 1 / span 2; } .opt-step { margin: 10px 0 4px; } }
 /* ===== 手机：顶部压成一条，分页挪到底部，桌宠变小放右下 ===== */
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 999px) and (max-height: 500px) {
   .topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   body { padding: 0 0 calc(64px + env(safe-area-inset-bottom)); }
   .wrap { gap: 8px; padding: 0 10px; }
@@ -649,7 +775,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
 }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 999px) and (max-height: 500px) {
   /* --- 1. 顶部：只有四块资金牌吸顶，赛季、目标、快讯跟着页面滚走 --- */
   body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .wrap { gap: 6px; }
@@ -832,7 +958,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多。指数基金只收 0.02%</li>
             <li>标着大事的是战争、选举、原材料这些消息，同一件事有的行业涨、有的行业跌，分析师会说个大概，但不一定准</li>
-            <li>怕亏太多可以玩下面的期权，或者买指数基金拿着不动</li>
+            <li>怕亏太多可以去期权页，或者买指数基金拿着不动</li>
           </ul>
         </details>
       </div>
@@ -866,24 +992,6 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       </div>
     </div>
 
-    <div class="panel opt-panel">
-      <h2 class="h-gold">期权 <span>亏损有上限，想稳一点的选它。对上面选中的那支股票</span></h2>
-      <div class="trade"><div class="seg" id="optType"></div></div>
-      <div class="trade"><span class="small">约定价</span><div class="seg" id="optK"></div><span class="small">几天到期</span><div class="seg" id="optDays"></div></div>
-      <div class="trade"><label class="amt-in"><span id="optAmtLbl">花多少权利金</span><input id="optAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="不填就用一成现金" aria-label="期权用多少钱"></label><button class="btn gold" id="optBuy">买期权</button></div>
-      <div class="hint" id="optHint"></div>
-      <div class="pos" id="optBox" style="margin-top:8px"></div>
-      <details class="help" style="margin-top:8px">
-        <summary>期权是什么？</summary>
-        <ul>
-          <li>看涨，花一点钱买一个权利，到期时可以按约定价买这支股票。涨过约定价就赚差价，没涨最多亏掉花的钱</li>
-          <li>看跌，反过来，跌破约定价就赚。手上拿着股票怕跌，买一份看跌就像买保险</li>
-          <li>卖看跌，押一笔保证金，马上收一笔租金。到期没跌破约定价就白赚，跌破了要按约定价接盘。稳稳收租，但碰上大跌会疼</li>
-          <li>到期按那天的收盘价自动结算，也可以随时平掉。买入比公道价贵 8%，提前平掉便宜 7%，这个差价就是手续费</li>
-        </ul>
-      </details>
-    </div>
-
     <div class="two">
       <div class="panel">
         <h2 class="h-gold">我的持仓 <span>点一行切到那支股票</span></h2>
@@ -896,6 +1004,35 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     </div>
   </section>
 
+  <!-- 期权 -->
+  <section class="page" data-page="opt" hidden>
+    <div class="panel opt-panel">
+      <h2 class="h-gold">期权 <span id="optCnt">花小钱押方向，亏损有上限</span></h2>
+      <p class="info"><span>一句话：先付一笔小钱，押某支股票几天后是涨还是跌。押对了赚差价，押错了最多亏掉这笔小钱。</span></p>
+      <div class="opt-step"><b>1</b><span>选一支股票</span><select id="optStock" class="txt-in" aria-label="选一支股票"></select></div>
+      <div class="opt-step"><b>2</b><span>你觉得它接下来会怎样？</span></div>
+      <div class="opt-cards" id="optType"></div>
+      <div class="opt-step"><b>3</b><span>几天后见分晓</span><div class="seg" id="optDays"></div></div>
+      <div class="opt-step"><b>4</b><span id="optKLbl">想稳一点还是博大一点</span><div class="seg" id="optK"></div></div>
+      <div class="opt-step"><b>5</b><label class="amt-in"><span id="optAmtLbl">花多少钱</span><input id="optAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="不填用一成现金" aria-label="期权用多少钱"></label><button class="btn gold" id="optBuy">买</button></div>
+      <div class="hint" id="optHint"></div>
+      <div class="opt-table" id="optTable"></div>
+    </div>
+    <div class="panel">
+      <h2 class="h-gold">我手上的期权 <span>到期自动结算，也可以提前平掉</span></h2>
+      <div class="pos" id="optBox"></div>
+    </div>
+    <details class="panel help">
+      <summary>还是没看懂？打三个比方</summary>
+      <ul>
+        <li><b>押它涨</b>，像付订金订一套房。房价涨了，你按原来说好的价买，赚差价；房价没涨，你不买了，只亏订金</li>
+        <li><b>押它跌</b>，像给手上的股票买保险。股票大跌，保险赔你；没跌，保费就花掉了。手上没有这支股票也能买，纯粹押它跌</li>
+        <li><b>收租</b>，像你来当保险公司。先收别人一笔保费，这几天没出事（没大跌）保费就归你；真出事了（大跌）你要赔，跌得越多赔得越多</li>
+        <li>到期那天按收盘价自动算钱，也可以提前平掉。买的时候比公道价贵 8%，提前平掉便宜 7%，这就是手续费</li>
+      </ul>
+    </details>
+  </section>
+
   <!-- 鉴宝 -->
   <section class="page" data-page="appr" hidden>
     <div class="two">
@@ -905,7 +1042,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
         <div class="list" id="items"></div>
       </div>
       <div class="panel">
-        <h2 class="h-gold">鉴定台 <span>用工具一步步看清它值多少，随时能卖或开箱</span></h2>
+        <h2 class="h-gold">鉴定台 <span>先鉴定，再决定卖掉还是开箱</span></h2>
         <div id="bench"></div>
         <div class="reveal" id="apprReveal" hidden></div>
       </div>
@@ -919,9 +1056,9 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   <!-- 赌场 -->
   <section class="page" data-page="casino" hidden>
     <div class="panel">
-      <h2 class="h-pink">赌场 <span>九张桌子，押多少在这里统一选。赌场永远赢，玩玩就好</span></h2>
+      <h2 class="h-pink">赌场 <span>赌场永远赢，玩玩就好</span></h2>
       <p class="info" id="vipInfo"></p>
-      <div class="row" style="margin-bottom:10px"><span class="small">每把押多少现金</span><div class="seg" id="betAmt"></div></div>
+      <div class="row betbox" style="margin-bottom:10px"><span class="small">这把押</span><b class="num" id="betShow"></b><div class="seg" id="betAmt"></div></div>
       <div class="cg-tabs" id="cgTabs" role="tablist" aria-label="赌桌"></div>
     </div>
 
@@ -949,14 +1086,14 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       <h2 class="h-pink">骰宝 <span>三颗骰子，猜大小单双，豹子通杀</span></h2>
       <div class="dice" id="dice"><span class="die">⚀</span><span class="die">⚂</span><span class="die">⚄</span></div>
       <div class="row">
-        <button class="btn" data-dice="big" style="border-color:var(--up)">押大 ×2</button>
+        <button class="btn" data-dice="big">押大 ×2</button>
         <button class="btn" data-dice="small">押小 ×2</button>
         <button class="btn" data-dice="odd">押单 ×2</button>
         <button class="btn" data-dice="even">押双 ×2</button>
-        <button class="btn gold" data-dice="trip">押豹子 ×31</button>
+        <button class="btn" data-dice="trip">押豹子 ×31</button>
       </div>
       <div class="res" id="diceRes"></div>
-      <p class="small">11 到 17 点是大，4 到 10 点是小。三颗一样叫豹子，押大小单双的全输，押豹子的拿 31 倍。</p>
+      <details class="help"><summary>规则</summary><p class="small">11 到 17 点是大，4 到 10 点是小。三颗一样叫豹子，押大小单双的全输，押豹子的拿 31 倍。</p></details>
     </div>
 
     <div class="panel" data-cg="slot" hidden>
@@ -982,7 +1119,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
         <button class="btn gold" id="bjDouble" hidden>加倍</button>
       </div>
       <div class="res" id="bjRes"></div>
-      <p class="small">J、Q、K 算 10 点，A 算 1 或 11。开局两张就是 21 点拿 2.5 倍，赢了拿 2 倍，平局退回。庄家不到 17 点必须要牌。加倍是再押一样多，只再拿一张。</p>
+      <details class="help"><summary>规则</summary><p class="small">J、Q、K 算 10 点，A 算 1 或 11。开局两张就是 21 点拿 2.5 倍，赢了拿 2 倍，平局退回。庄家不到 17 点必须要牌。加倍是再押一样多，只再拿一张。</p></details>
     </div>
 
     <div class="panel" data-cg="rocket" hidden>
@@ -996,18 +1133,18 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       </div>
       <div class="row" style="margin-top:6px"><span class="small">涨到几倍自动卖</span><div class="seg" id="rkAuto"></div></div>
       <div class="res" id="rkRes"></div>
-      <p class="small">每一把都会在某个倍数崩盘，可能刚开始就崩，也可能涨到几十倍。上面一排是最近几把崩在哪。</p>
+      <details class="help"><summary>规则</summary><p class="small">每一把都会在某个倍数崩盘，可能刚开始就崩，也可能涨到几十倍。上面一排是最近几把崩在哪。</p></details>
     </div>
     <div class="panel" data-cg="bac" hidden>
-      <h2 class="h-pink">百家乐 <span>押庄、押闲还是押和，点数个位数大的赢</span></h2>
+      <h2 class="h-pink">百家乐 <span>点数个位数大的赢</span></h2>
       <div class="bac-row"><div><div class="small">闲 <b class="num" id="bacPv"></b></div><div class="cards" id="bacP"></div></div><div><div class="small">庄 <b class="num" id="bacBv"></b></div><div class="cards" id="bacB"></div></div></div>
       <div class="row">
         <button class="btn" data-bac="p">押闲 ×1.96</button>
-        <button class="btn" data-bac="b" style="border-color:var(--up)">押庄 ×1.95</button>
-        <button class="btn gold" data-bac="t">押和 ×9</button>
+        <button class="btn" data-bac="b">押庄 ×1.95</button>
+        <button class="btn" data-bac="t">押和 ×9</button>
       </div>
       <div class="res" id="bacRes"></div>
-      <p class="small">10、J、Q、K 算 0 点，A 算 1 点，几张加起来只看个位数。哪边两张牌不到 6 点就再补一张。开和局时押庄押闲的退回本金。</p>
+      <details class="help"><summary>规则</summary><p class="small">10、J、Q、K 算 0 点，A 算 1 点，几张加起来只看个位数。哪边两张牌不到 6 点就再补一张。开和局时押庄押闲的退回本金。</p></details>
     </div>
 
     <div class="panel" data-cg="horse" hidden>
@@ -1018,15 +1155,15 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     </div>
 
     <div class="panel" data-cg="scratch" hidden>
-      <h2 class="h-pink">刮刮乐 <span>押的钱就是一张彩票，刮出三个一样的金额就中</span></h2>
+      <h2 class="h-pink">刮刮乐 <span>刮出三个一样的就中</span></h2>
       <div class="scratch" id="scratch"></div>
       <div class="row"><button class="btn hot" id="scBuy">买一张</button><button class="btn" id="scAll" hidden>全部刮开</button></div>
       <div class="res" id="scRes"></div>
-      <p class="small">每格是押注的几倍，三格一样就中那个倍数。点格子一格一格刮。</p>
+      <details class="help"><summary>规则</summary><p class="small">每格是押注的几倍，三格一样就中那个倍数。点格子一格一格刮。</p></details>
     </div>
 
     <div class="panel" data-cg="hilo" hidden>
-      <h2 class="h-pink">猜大小牌 <span>猜下一张比这张大还是小，猜对翻倍，随时收手</span></h2>
+      <h2 class="h-pink">猜大小牌 <span>猜下一张更大还是更小，随时收手</span></h2>
       <div class="cards" id="hlCards"></div>
       <div class="stake">桌上 <b class="num" id="hlPot">0</b></div>
       <div class="row">
@@ -1036,14 +1173,14 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
         <button class="btn gold" id="hlOut" hidden>收手</button>
       </div>
       <div class="res" id="hlRes"></div>
-      <p class="small">A 最小，K 最大，一样大算输。越难猜的方向赔得越多，连着猜对能滚很大，一次猜错全没。</p>
+      <details class="help"><summary>规则</summary><p class="small">A 最小，K 最大，一样大算输。越难猜的方向赔得越多，连着猜对能滚很大，一次猜错全没。</p></details>
     </div>
   </section>
 
   <!-- 产业 -->
   <section class="page" data-page="biz" hidden>
     <div class="panel">
-      <h2 class="h-cyan">产业 <span>生意有好有坏，每个交易日（5 分钟）换一次运气，有时会亏。想快速翻倍还得靠炒股</span></h2>
+      <h2 class="h-cyan">产业 <span>每个交易日（5 分钟）换一次运气，有时会亏</span></h2>
       <p class="info" id="owned"></p>
       <div class="list" id="biz"></div>
     </div>
@@ -1052,15 +1189,15 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   <!-- 钱庄 -->
   <section class="page" data-page="loan" hidden>
     <div class="panel">
-      <h2 class="h-pink">地下钱庄 <span>利息按真实时间滚，到期还不上就上门收债</span></h2>
+      <h2 class="h-pink">地下钱庄 <span>利息按真实时间滚，1 小时内要还</span></h2>
       <p class="info" id="loanInfo"></p>
       <div class="row">
-        <button class="btn hot" id="borrowS">借 1 万</button>
+        <button class="btn" id="borrowS">借 1 万</button>
         <button class="btn" id="borrowM">借 10 万</button>
         <button class="btn" id="borrowMax">借满额度</button>
-        <button class="btn gold" id="repayBtn">能还多少还多少</button>
+        <button class="btn" id="repayBtn">还钱</button>
       </div>
-      <p class="small" id="loanNote" style="margin-top:10px"></p>
+      <details class="help" style="margin-top:10px"><summary>还不上会怎样？</summary><p class="small" id="loanNote"></p></details>
     </div>
     <div class="panel">
       <h2 class="h-cyan">找亲朋好友借 <span>谁肯借、借多少都说不准，每季都不一样，只能自己开口试</span></h2>
@@ -1068,7 +1205,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       <div class="frs" id="frList"></div>
     </div>
     <div class="panel">
-      <h2 class="h-gold">放贷 <span>利息高，但到期可能跑路；跑了只能低价卖给收债公司</span></h2>
+      <h2 class="h-gold">放贷 <span>利息高，但可能跑路</span></h2>
       <p class="info" id="lendInfo"></p>
       <div class="list" id="lendOffers"></div>
       <p class="small" style="margin:12px 0 6px">放出去的</p>
@@ -1084,7 +1221,8 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
         <div class="row" style="justify-content:center;margin-bottom:6px"><span class="small">她叫</span><input class="txt-in" id="petName" maxlength="8" autocomplete="off" aria-label="给她取名"><button class="btn" id="petNameBtn">取名</button></div>
         <div class="fitbox" id="fitSvg"></div>
         <div class="row" id="fitBtns" style="justify-content:center;margin:8px 0"></div>
-        <p class="small">点下面的衣服先试穿，喜欢再买。缺钱可以典当，只拿回三成；还不上债时钱庄会先把衣服当掉。</p>
+        <p class="small fit-ds" id="fitDs"></p>
+        <p class="small">点衣服试穿，喜欢再买。典当只拿回三成。</p>
       </div>
       <div class="shops">
         <div class="panel"><h2 class="h-cyan">服装店 <span>贵的不一定好看，挑喜欢的穿</span></h2><div class="wardrobe" id="shopWear"></div></div>
@@ -1101,7 +1239,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
         <div class="list" id="perks"></div>
       </div>
       <div class="panel">
-        <h2 class="h-pink">洗手重来 <span>净资产过 100万 才能洗</span></h2>
+        <h2 class="h-pink">洗手重来</h2>
         <p class="small" id="prestigeNote"></p>
         <div class="row"><button class="btn hot" id="prestigeBtn">洗手重来</button></div>
         <p class="small" id="bankNote" style="margin-top:12px"></p>
@@ -1136,7 +1274,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   <!-- 爽花 -->
   <section class="page" data-page="spend" hidden>
     <div class="panel">
-      <h2 class="h-gold">爽花 <span>赚了钱就要花出去，买下来的东西朋友都看得到</span></h2>
+      <h2 class="h-gold">爽花 <span>买下来的东西朋友都看得到</span></h2>
       <p class="info" id="spInfo"></p>
     </div>
     <div class="two">
@@ -1147,7 +1285,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
 
   <section class="page" data-page="friends" hidden>
     <div class="panel">
-      <h2 class="h-pink">联机好友 <span>把这个网址发给朋友，大家能看到彼此、互相借钱</span></h2>
+      <h2 class="h-pink">联机好友 <span>把网址发给朋友，就能互相借钱</span></h2>
       <p class="info" id="onlStatus"></p>
       <div class="row" id="onlMe" hidden><span class="small">你的昵称</span><input class="txt-in" id="onlNick" maxlength="12" autocomplete="off" aria-label="你的昵称"><button class="btn" id="onlNickBtn">改名</button></div>
       <div class="pls" id="onlPlayers" style="margin-top:12px"></div>
@@ -1196,17 +1334,18 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     if (a >= 1e4) return s + (a / 1e4).toFixed(2) + "万";
     return s + Math.round(a).toLocaleString("zh-CN");
   };
+  const fmtP = (n) => fmt(n).replace(/\.00(?=[万亿])/, "").replace(/(\.\d)0(?=[万亿])/, "$1"); // 按钮价格和门槛用：去掉尾零，3万、1.2亿
   const pct = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(2) + "%";
   const mmss = (ms) => { let t = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(t / 3600); t %= 3600; const m = Math.floor(t / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
   const dur = (sec) => { sec = Math.round(sec); const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60); return ((d ? d + " 天 " : "") + (h ? h + " 小时 " : "") + (m || (!d && !h) ? m + " 分钟" : "")).trim(); };
   const clock = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
   /* 数值都是原型测试值，方便几分钟内看到长线流程 */
-  const isPhone = () => { try { return window.matchMedia("(max-width: 700px)").matches && !window.matchMedia("(min-width: 701px)").matches; } catch (e) { return false; } };
+  const isPhone = () => { try { return window.matchMedia("(max-width: 700px), (max-width: 999px) and (max-height: 500px)").matches && !window.matchMedia("(min-width: 1000px)").matches; } catch (e) { return false; } };
   const TICK = 0.2, SAVE_KEY = "neon-exchange-save-v3";
   const SEASON_MS = 28 * 864e5, LOAN_MS = 60 * 60e3, RESTOCK_MS = 10 * 60e3, DAY_SEC = 300;
   const INTEREST_PER_MIN = 0.005, OFFLINE_UNMANAGED = 0.3;
-  const TABS = [["stock", "股市"], ["appr", "鉴宝"], ["casino", "赌场"], ["biz", "产业"], ["loan", "钱庄"], ["mall", "商场"], ["spend", "爽花"], ["newsp", "新闻"], ["friends", "好友"], ["fame", "名声"], ["rank", "排行"]];
+  const TABS = [["stock", "股市"], ["opt", "期权"], ["appr", "鉴宝"], ["casino", "赌场"], ["biz", "产业"], ["loan", "钱庄"], ["mall", "商场"], ["spend", "爽花"], ["newsp", "新闻"], ["friends", "好友"], ["fame", "名声"], ["rank", "排行"]];
   const STOCK_DEFS = [
     { name: "霓虹芯片", code: "NEON", p: 42, vol: 0.045, beta: 1.3, need: 0, sector: "科技", ds: "做芯片的科技股，跟着行情大起大落" },
     { name: "午夜外卖", code: "MDNT", p: 18, vol: 0.028, beta: 0.7, need: 0, sector: "消费", ds: "送外卖的，走势比较稳，适合新手" },
@@ -1333,6 +1472,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       for (let k = j.stocks.length; k < STOCK_DEFS.length; k++) { const p = STOCK_DEFS[k].p; j.stocks.push({ p, prevClose: p, open: p, high: p, low: p, intra: [p], bars: [] }); }
       if (!Array.isArray(j.outfits)) j.outfits = ["hoodie"]; if (!j.wear) j.wear = "hoodie"; if (!Array.isArray(j.accs)) j.accs = []; if (!j.accOn) j.accOn = ""; if (!Array.isArray(j.lends)) j.lends = []; if (!Array.isArray(j.lendOffers)) j.lendOffers = []; if (!j.lendRefreshAt) j.lendRefreshAt = 0; if (!j.bizMood) j.bizMood = {}; if (!j.fr || typeof j.fr !== "object" || !j.frMap) { j.fr = {}; j.frMap = null; } j.amtFix = Math.max(0, +j.amtFix || 0); if (j.patentInc >= 20 && !j.patFix) { j.patentInc /= 100; j.patFix = 1; }
       if (!j.lux) j.lux = { own: [], done: {}, spent: 0 }; if (!j.petName) j.petName = "霓霓"; if (!j.shame) j.shame = 0; if (j.coffin === undefined) j.coffin = null;
+      if (j.dun && !(j.dun.lv >= 0 && j.dun.next > 0)) j.dun = null;
       if (!Array.isArray(j.opts)) j.opts = []; if (!j.optType) j.optType = "put"; if (j.optK === undefined) j.optK = 0.05; if (!j.optDays) j.optDays = 3; if (!j.life) j.life = 1;
       if (!j.cgTab) j.cgTab = "wheel"; if (j.rocketAuto === undefined) j.rocketAuto = 0; if (!j.rocketHist) j.rocketHist = []; if (j.cg === undefined) j.cg = null;
       if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; } else j.appr = null; }
@@ -1343,7 +1483,8 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   function save() {
     try {
       S.savedAt = Date.now();
-      const copy = { ...S, appr: S.appr && { ...S.appr, it: undefined, tier: undefined, itId: S.appr.it.id, tierK: S.appr.tier.k } };
+      const news = {}; for (const b in NEWS) news[b] = NEWS[b].slice(0, 20);
+      const copy = { ...S, news, appr: S.appr && { ...S.appr, it: undefined, tier: undefined, itId: S.appr.it.id, tierK: S.appr.tier.k } };
       localStorage.setItem(SAVE_KEY, JSON.stringify(copy));
       storageOk = true;
     } catch (e) { storageOk = false; }
@@ -1406,10 +1547,10 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   const boardOf = (tag) => (tag === "world" ? "world" : tag === "macro" ? "macro" : tag === "me" || !tag ? "me" : "biz");
   const NEWS = { world: [], macro: [], biz: [], me: [] }; let newsSeen = 0, newsN = 0;
   function newsRow(n) { return `<div><span class="t">${n.at}</span>${n.tag ? `<span class="tg ${n.tag}">${TAGS[n.tag]}</span>` : ""}<span class="${n.cls || ""}">${n.text}</span></div>`; }
-  function log(text, tag, cls) {
+  function log(text, tag, cls, board) {
     if (quiet) return;
     text = String(text).replace(/霓霓/g, S.petName || "霓霓");
-    const b = boardOf(tag), n = { at: clock(), tag, cls, text, k: ++newsN, b };
+    const b = board || boardOf(tag), n = { at: clock(), tag, cls, text, k: ++newsN, b };
     NEWS[b].unshift(n); if (NEWS[b].length > 60) NEWS[b].pop();
     if (b === "world") newsSeen = newsSeen || 0;
     newsDirty = true;
@@ -1455,9 +1596,10 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     if (M.t - M.lastPush >= 2) { M.lastPush = M.t; S.stocks.forEach((s) => { s.intra.push(s.p); }); }
     if (M.t >= DAY_SEC) closeDay();
   }
+  let awayOut = null;
   function closeDay() {
     const M = S.mkt; const idx = indexVal(); const chg = idx / M.idxPrev - 1;
-    for (const o of [...(S.opts || [])]) if (o.exp <= M.day) { const r = closeOpt(o.id, true); if (r) toast(r.t, r.pnl >= 0 ? "gold" : "bad"); }
+    for (const o of [...(S.opts || [])]) if (o.exp <= M.day) { const r = closeOpt(o.id, true); if (r) { if (awayOut) awayOut.push(r.t); else toast(r.t, r.pnl >= 0 ? "gold" : "bad"); } }
     S.stocks.forEach((s) => {
       s.bars.push({ o: s.open, h: s.high, l: s.low, c: s.p }); if (s.bars.length > 30) s.bars.shift();
       s.prevClose = s.p; s.open = s.p; s.high = s.p; s.low = s.p; s.intra = [s.p];
@@ -1474,7 +1616,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       log(`${d.name} 发财报，${good ? "赚得比大家预期的多" : "亏得比大家预期的多"}`, good ? "good" : "bad");
       shock(i, good ? rnd(0.04, 0.09) : -rnd(0.04, 0.09), rnd(4, 8), rnd(0.5, 1.5));
     } else if (kind === "rumor") {
-      log(`传闻 ${d.name}${good ? pick(["要被大公司收购", "拿下一笔大订单", "新品卖断货"]) : pick(["老板要跑路", "被查账", "大股东要卖股票"])}，真假未知`, "rumor");
+      log(`${d.name}${good ? pick(["要被大公司收购", "拿下一笔大订单", "新品卖断货"]) : pick(["老板要跑路", "被查账", "大股东要卖股票"])}，真假未知`, "rumor");
       if (Math.random() < 0.6) shock(i, good ? rnd(0.05, 0.12) : -rnd(0.05, 0.12), rnd(3, 6), rnd(1, 3));
     } else if (kind === "sector") {
       log(`${d.sector}行业${good ? "拿到政策扶持" : "被要求整顿"}，${d.name} 受影响`, good ? "good" : "bad");
@@ -1543,7 +1685,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     worldLast.push(k); if (worldLast.length > 8) worldLast.shift();
     const ev = WORLD[k], a = pick(LANDS); let b = pick(LANDS); while (b === a) b = pick(LANDS);
     const text = ev.t.replace("{a}", a).replace("{b}", b);
-    if (Math.random() < 0.3) { log(`传闻${text}，还没证实`, "rumor"); applyWorld(ev.fx, 0.35); worldPending.push({ ev, text, left: rnd(40, 70) }); return; }
+    if (Math.random() < 0.3) { log(`${text}，还没证实`, "rumor", "", "world"); applyWorld(ev.fx, 0.35); worldPending.push({ ev, text, left: rnd(40, 70) }); return; }
     fireWorld(ev, text, 1);
   }
   function tickWorld(dt) {
@@ -1573,7 +1715,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     if (old && Math.sign(old.shares) !== dir) sellAll(i);
     let margin = tradeMargin(), fee = tradeFee(i, "buy", margin * S.lev);
     if (margin + fee > S.cash) { margin = Math.floor((S.cash - FEE.min) / (1 + feeRate(i, "buy") * S.lev)); fee = tradeFee(i, "buy", margin * S.lev); }
-    if (margin < 1 || margin + fee > S.cash) { toast("现金不够（还要付手续费），可以去钱庄借点", "bad"); return; }
+    if (margin < 100 || margin + fee > S.cash) { toast(margin < 100 && S.cash >= 110 ? "一笔最少买 100" : "现金不够（还要付手续费），可以去钱庄借点", "bad"); return; }
     S.cash -= margin + fee; payFee(fee);
     const add = dir * (margin * S.lev) / s.p;
     const q = S.pos[i];
@@ -1607,7 +1749,9 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     }
     checkBroke(out, blown ? "借钱炒股爆仓，输得一分不剩" : "钱全没了，一分不剩");
   }
+  let brokeWhy = "", brokeWhyAt = 0;
   function checkBroke(out, reason) {
+    if (Date.now() - brokeWhyAt < 8000 && brokeWhy) reason = brokeWhy;
     if (S.cg || S.stake || spinning || Object.keys(S.pos).length || (S.opts || []).length || S.appr) return;
     if (netWorth() >= 100 || S.cash >= 100) return;
     bankrupt(reason || "钱全没了", out);
@@ -1647,6 +1791,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     const id = Date.now() + Math.random();
     if (q.type === "sput") {
       const coll = q.K * q.qty, prem = Math.floor(q.per * q.qty); if (coll > S.cash) return;
+      if (prem < 1) { toast("这个选项收不到租金，换一个试试", "bad"); return; }
       S.cash += prem - coll; S.opts.push({ id, i: q.i, type: "sput", K: q.K, exp: q.exp, qty: q.qty, coll, prem });
       log(`卖出 ${d.name} 看跌期权 ${q.qty} 股，约定价 ${q.K.toFixed(2)}，先收 ${fmt(prem)}，押了 ${fmt(coll)} 保证金`, "me");
       mascotReact("happy", `先收 ${fmt(prem)} 租金～`);
@@ -1656,7 +1801,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       log(`买入 ${d.name} ${OPT_TYPES[q.type]}期权 ${q.qty} 股，约定价 ${q.K.toFixed(2)}，花了 ${fmt(cost)}`, "me");
       mascotReact("think", q.type === "put" ? "买了份保险，跌了也不怕" : "最多亏这点，赌它涨！");
     }
-    optSig = ""; save(); render();
+    optSig = ""; $("optAmt").value = ""; save(); render();
   }
   function closeOpt(id, atExpiry) {
     const k = (S.opts || []).findIndex((o) => o.id === id); if (k < 0) return null;
@@ -1672,23 +1817,36 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   }
   function closeAllOpts() { for (const o of [...(S.opts || [])]) closeOpt(o.id, false); }
   let optSig = "";
+  let optStockSig = "";
   function renderOpts() {
-    const q = optQuote(), d = STOCK_DEFS[q.i], tot = q.per * q.qty;
-    $("optAmtLbl").textContent = q.type === "sput" ? "押多少保证金" : "花多少权利金";
-    $("optBuy").textContent = q.type === "sput" ? "卖出收租" : `买${OPT_TYPES[q.type]}期权`;
-    $("optBuy").disabled = q.qty < 1 || (S.opts || []).length >= 8;
-    const days = `${S.optDays} 天后收盘到期`, over = q.typed > S.cash ? `你填的比现金多，按现金 ${fmt(S.cash)} 算。` : "";
-    $("optHint").textContent = q.qty < 1 ? "现金不够买一股的期权。" : over + (q.type === "call"
-      ? `每股 ${q.per.toFixed(2)}，花 ${fmt(Math.ceil(tot))} 买 ${q.qty} 股的权利，${days}。到时 ${d.name} 高过 ${(q.K + q.per).toFixed(2)} 才赚，涨得越多赚越多，最多亏 ${fmt(Math.ceil(tot))}。`
+    const ids = avail(), ssig = ids.join() + "|" + S.sel;
+    if (ssig !== optStockSig) { optStockSig = ssig; $("optStock").innerHTML = ids.map((k) => `<option value="${k}" ${k === S.sel ? "selected" : ""}>${STOCK_DEFS[k].name}</option>`).join(""); }
+    const q = optQuote(), d = STOCK_DEFS[q.i], sp = S.stocks[q.i].p, tot = q.per * q.qty, sell = q.type === "sput";
+    const cost = sell ? q.K * q.qty : Math.ceil(tot), prem = Math.floor(tot);
+    $("optAmtLbl").textContent = sell ? "押多少保证金" : "花多少钱";
+    $("optAmt").classList.toggle("bad", !!$("optAmt").value.trim() && !q.typed);
+    $("optBuy").textContent = q.qty < 1 ? "钱不够" : sell ? `押 ${fmt(cost)}，先收 ${fmt(prem)}` : `花 ${fmt(cost)} 买`;
+    $("optBuy").disabled = q.qty < 1 || (S.opts || []).length >= 8 || (sell && prem < 1);
+    const over = q.typed > S.cash ? `你填的比现金多，按现金 ${fmt(S.cash)} 算。` : "";
+    $("optHint").textContent = q.qty < 1 ? "现金不够买一股的期权。" : sell && prem < 1 ? "这支太稳、约定价又离得远，收不到租金，换个选项试试。" : over + (q.type === "call"
+      ? `${d.name} 现在 ${sp.toFixed(2)}。${S.optDays} 天后收盘时，它高过 ${q.K.toFixed(2)} 你就有钱拿，涨得越多拿得越多；没到这个价，花的 ${fmt(cost)} 就没了，但也只亏这么多。`
       : q.type === "put"
-      ? `每股 ${q.per.toFixed(2)}，花 ${fmt(Math.ceil(tot))} 买 ${q.qty} 股的权利，${days}。到时 ${d.name} 低过 ${(q.K - q.per).toFixed(2)} 才赚，最多亏 ${fmt(Math.ceil(tot))}。手上有这支股票怕跌，买它就像买保险。`
-      : `押 ${fmt(q.K * q.qty)}，马上收 ${fmt(Math.floor(tot))} 租金，${days}。到时 ${d.name} 不低于 ${q.K.toFixed(2)} 就白赚这笔，跌破了要按 ${q.K.toFixed(2)} 接盘，跌得越深亏越多。`);
-    const list = S.opts || [], box = $("optBox"), sig = list.map((o) => o.id).join();
+      ? `${d.name} 现在 ${sp.toFixed(2)}。${S.optDays} 天后收盘时，它低过 ${q.K.toFixed(2)} 你就有钱拿，跌得越多拿得越多；没跌到这个价，花的 ${fmt(cost)} 就没了，但也只亏这么多。`
+      : `${d.name} 现在 ${sp.toFixed(2)}。你押 ${fmt(cost)}，马上收到 ${fmt(prem)}。${S.optDays} 天后收盘时，它没跌破 ${q.K.toFixed(2)}，押的钱全数退回，${fmt(prem)} 白赚；跌破了，跌多少赔多少。`);
+    // 三种情况算给你看
+    const rows = q.qty < 1 ? [] : [[0.1, "涨 10%"], [0, "没怎么动"], [-0.1, "跌 10%"]].map(([m, lb]) => {
+      const p2 = sp * (1 + m), intr = Math.max(0, q.type === "call" ? p2 - q.K : q.K - p2) * q.qty;
+      const pnl = sell ? prem - Math.min(cost, intr) : intr - cost;
+      return `<div class="ot-row"><span>${lb}，到 ${p2.toFixed(2)}</span><b class="num ${pnl >= 0 ? "up" : "down"}">${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(Math.round(pnl)))}</b></div>`;
+    });
+    $("optTable").innerHTML = rows.length ? `<div class="ot-head">${S.optDays} 天后如果它……</div>` + rows.join("") : "";
+    const list = S.opts || [], box = $("optBox"), sig = "L" + list.map((o) => o.id).join();
     if (sig !== optSig) {
       optSig = sig;
       box.innerHTML = list.length ? list.map((o) => `<div class="prow opt" data-oid="${o.id}"><span class="a"><b>${STOCK_DEFS[o.i].name}</b><br><span class="small">${OPT_TYPES[o.type]} ${o.qty} 股 · 约定价 ${o.K.toFixed(2)}</span></span><span class="b small"></span><span class="e num"></span><button class="btn" data-ocl="${o.id}">平掉</button></div>`).join("") : `<div class="small">还没有期权。</div>`;
       box.querySelectorAll("[data-ocl]").forEach((b) => { b.onclick = () => { const r = closeOpt(+b.dataset.ocl, false); if (r) toast(r.t, r.pnl >= 0 ? "gold" : "bad"); save(); render(); }; });
     }
+    { const oc = $("optCnt"); if (oc) oc.textContent = list.length ? `你手上有 ${list.length} 份` : "花小钱押方向，亏损有上限"; }
     box.querySelectorAll("[data-oid]").forEach((r) => {
       const o = list.find((x) => String(x.id) === r.dataset.oid); if (!o) return;
       const v = optValue(o), pnl = o.type === "sput" ? o.prem - (o.coll - v) : v - o.prem, left = optDaysLeft(o);
@@ -1726,7 +1884,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     const x = luxOf(id); if (!x || S.cash < x.price || (x.k === "own" && S.lux.own.includes(id))) return;
     S.cash -= x.price; S.lux.spent += x.price; loss(x.price);
     if (x.k === "own") S.lux.own.push(id); else S.lux.done[id] = (S.lux.done[id] || 0) + 1;
-    if (id === "parents") { for (const k of COFFIN_IDS) if (S.coffin && S.coffin[k]) S.coffin[k].left = S.coffin[k].max; }
+    if (id === "parents") { for (const k of COFFIN_IDS) if (S.coffin && S.coffin[k] && !S.coffin[k].dead) { S.coffin[k].left = S.coffin[k].max; S.coffin[k].gone = false; } frSig = ""; }
     const g = Math.max(1, Math.floor(famGain(x.price) / 4)); S.fame += g;
     log(`${x.k === "own" ? "买下了" : "挥霍了一把，"}${x.name}，花了 ${fmt(x.price)}`, "me", "up");
     mascotReact("star", x.k === "own" ? `哇！${x.name}！` : "好爽！！");
@@ -1742,10 +1900,10 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   const bestLux = () => { const o = (S.lux.own || []).map(luxOf).filter(Boolean).sort((a, b) => b.price - a.price)[0]; return o ? o.g : ""; };
   let spSig = "";
   function renderSpend() {
-    $("spInfo").innerHTML = `<span>这一世一共花掉 <b class="num">${fmt(S.lux.spent)}</b></span><span>家当值 <b class="num">${fmt(luxValue())}</b>（按五折算）</span><span>家当会显示在好友页你的名片上</span>`;
+    $("spInfo").innerHTML = `<span>这一世一共花掉 <b class="num">${fmt(S.lux.spent)}</b></span><span>家当值 <b class="num">${fmt(luxValue())}</b>（按五折算）</span>`;
     const sig = JSON.stringify([S.lux, LUX.map((x) => S.cash >= x.price)]); if (sig === spSig) return; spSig = sig;
     const card = (x) => { const own = x.k === "own" && S.lux.own.includes(x.id), n = S.lux.done[x.id] || 0;
-      return `<div class="lx${own ? " own" : ""}"><div class="lg">${x.g}</div><div class="lb"><b>${x.name}</b><div class="small">${x.ds.replace(/霓霓/g, pn())}</div><div class="num lp">${fmt(x.price)}${n ? `　已挥霍 ${n} 次` : ""}</div></div>${own ? `<button class="btn" data-lsell="${x.id}">五折卖掉</button>` : `<button class="btn ${x.k === "own" ? "gold" : "hot"}" data-lbuy="${x.id}" ${S.cash < x.price ? "disabled" : ""}>${x.k === "own" ? "买下" : "花！"}</button>`}</div>`; };
+      return `<div class="lx${own ? " own" : ""}"><div class="lg">${x.g}</div><div class="lb"><b>${x.name}</b><div class="small">${x.ds.replace(/霓霓/g, pn())}</div><div class="num lp">${fmtP(x.price)}${n ? `　已挥霍 ${n} 次` : ""}</div></div>${own ? `<button class="btn" data-lsell="${x.id}">五折卖掉</button>` : `<button class="btn ${x.k === "own" ? "gold" : "hot"}" data-lbuy="${x.id}" ${S.cash < x.price ? "disabled" : ""}>${x.k === "own" ? "买下" : "花！"}</button>`}</div>`; };
     $("luxOwn").innerHTML = LUX.filter((x) => x.k === "own").map(card).join("");
     $("luxFun").innerHTML = LUX.filter((x) => x.k === "fun").map(card).join("");
     document.querySelectorAll("[data-lbuy]").forEach((b) => { b.onclick = () => buyLux(b.dataset.lbuy); });
@@ -1771,7 +1929,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     g.beginPath(); g.moveTo(r - 13, 2); g.lineTo(r + 13, 2); g.lineTo(r, 32); g.closePath(); g.fillStyle = "#19e6ff"; g.fill();
   }
   function spin(color, fromRide) {
-    if (spinning) return;
+    if (spinning || S.cg) return;
     let stake;
     if (fromRide) stake = S.stake;
     else {
@@ -1823,14 +1981,14 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     if (vipLv() > before) toast(`赌场升你做 ${VIP[vipLv()].name}，单次最多押 ${fmt(VIP[vipLv()].cap)}`, "gold");
   }
   function takeBet(resId) {
-    if (S.cg) return 0;
+    if (S.cg || spinning || S.stake) { $(resId).textContent = "先把另一桌玩完"; return 0; }
     const stake = Math.min(Math.floor(S.cash * S.betFrac), VIP[vipLv()].cap);
     if (stake < 1) { $(resId).textContent = "没钱下注了，去钱庄借点？"; return 0; }
     S.cash -= stake; addWager(stake); return stake;
   }
   function settleCg() {
     const c = S.cg; if (!c) return; S.cg = null;
-    setTimeout(() => checkBroke(null, "在赌场把钱全输光了"), 1200);
+    brokeWhy = "在赌场把钱全输光了"; brokeWhyAt = Date.now();
     const ret = Math.floor(c.ret || 0); S.cash += ret; mascotReact(ret >= c.stake * 5 ? 2 : ret > c.stake ? 1 : ret < c.stake ? -1 : 0);
     if (ret >= c.stake) gain(ret - c.stake); else loss(c.stake - ret);
     trackPeak(); save(); render();
@@ -1985,8 +2143,9 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   const bacV = (h) => h.reduce((a, c) => a + (c.r >= 10 ? 0 : c.r), 0) % 10;
   function playBac(side) {
     const stake = takeBet("bacRes"); if (!stake) return;
-    const p = [drawCard(), drawCard()], b = [drawCard(), drawCard()];
-    if (bacV(p) < 8 && bacV(b) < 8) { if (bacV(p) <= 5) p.push(drawCard()); if (bacV(b) <= 5) b.push(drawCard()); }
+    const used = new Set(), dc = () => { let c; do { c = drawCard(); } while (used.has(c.r * 4 + c.s)); used.add(c.r * 4 + c.s); return c; };
+    const p = [dc(), dc()], b = [dc(), dc()];
+    if (bacV(p) < 8 && bacV(b) < 8) { if (bacV(p) <= 5) p.push(dc()); if (bacV(b) <= 5) b.push(dc()); }
     const pv = bacV(p), bv = bacV(b), win = pv > bv ? "p" : bv > pv ? "b" : "t";
     const ret = win === "t" ? (side === "t" ? stake * 9 : stake) : side === win ? stake * (side === "b" ? 1.95 : 1.96) : 0;
     S.cg = { g: "bac", stake, ret }; $("bacRes").textContent = "发牌……"; $("bacP").innerHTML = $("bacB").innerHTML = ""; $("bacPv").textContent = $("bacBv").textContent = ""; render();
@@ -2394,6 +2553,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     const el = $("mascot"); el.classList.remove("hop"); if (a === "star" || a === "happy" || a === "peace") { void el.offsetWidth; el.classList.add("hop"); }
     renderMascot();
   }
+  let griefUntil = 0;
   function renderMascot() {
     const now = Date.now(), net = netWorth();
     netHist.push([now, net]); while (netHist.length && now - netHist[0][0] > 20000) netHist.shift();
@@ -2402,6 +2562,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       const base = netHist[0][1], d = base > 0 ? net / base - 1 : 0, due = S.debt > 0 && S.due && S.due - now < 5 * 60e3;
       nnAct = due || d < -0.08 ? "panic" : d > 0.08 ? "star" : d > 0.01 ? "happy" : d < -0.01 ? "sad" : idleAct;
     }
+    if (now < griefUntil) { nnAct = "sad"; nnLine = "……"; }
     const sig = S.wear + "|" + S.accOn + "|" + nnAct;
     if (sig !== mSig) { mSig = sig; $("mSvg").innerHTML = mascotSvg(outfitOf(S.wear), nnAct, S.accOn); lineAt = 0; }
     $("mascot").dataset.act = nnAct; $("mTag").textContent = `${pn()} · 商场`;
@@ -2434,10 +2595,11 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     $("fitSvg").innerHTML = mascotSvg(outfitOf(wear), tryOn ? "peace" : "wave", acc);
     const t = tryOn && shopList(tryOn.k).find((x) => x.id === tryOn.id);
     $("fitName").textContent = t ? `试穿：${t.name}` : `穿着：${outfitOf(S.wear).name}${S.accOn ? " + " + accOf(S.accOn).name : ""}`;
+    { const fd = $("fitDs"); if (fd) fd.textContent = t ? t.ds : outfitOf(S.wear).ds || ""; }
     const fb = $("fitBtns"); fb.innerHTML = "";
     if (t) {
       const mine = owns(tryOn.k, t.id);
-      const b1 = document.createElement("button"); b1.className = "btn " + (mine ? "hot" : "buy"); b1.textContent = mine ? "就穿这个" : `买下 ${fmt(t.price)}`; b1.disabled = !mine && S.cash < t.price;
+      const b1 = document.createElement("button"); b1.className = "btn " + (mine ? "hot" : "buy"); b1.textContent = mine ? "就穿这个" : `买下 ${fmtP(t.price)}`; b1.disabled = !mine && S.cash < t.price;
       b1.onclick = () => { if (mine) { if (tryOn.k === "w") S.wear = t.id; else S.accOn = t.id; tryOn = null; mascotReact("peace"); } else buyThing(tryOn.k, t.id); render(); };
       const b2 = document.createElement("button"); b2.className = "btn"; b2.textContent = "不试了"; b2.onclick = () => { tryOn = null; render(); };
       fb.append(b1, b2);
@@ -2447,7 +2609,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       const pv = k === "w" ? mascotSvg(o, own ? "happy" : "idle", "") : mascotSvg(outfitOf(S.wear), "idle", o.id);
       const btns = own
         ? (on ? (k === "a" ? `<button class="btn" data-off="${o.id}">摘下</button>` : `<span class="small">穿着</span>`) : `<button class="btn" data-wear="${k}:${o.id}">${k === "w" ? "换上" : "戴上"}</button>`) + (o.price ? `<button class="btn sell" data-pawn="${k}:${o.id}">典当 ${fmt(o.price * PAWN)}</button>` : "")
-        : `<button class="btn buy" data-buy="${k}:${o.id}" ${S.cash < o.price ? "disabled" : ""}>买 ${fmt(o.price)}</button>`;
+        : `<button class="btn buy" data-buy="${k}:${o.id}" ${S.cash < o.price ? "disabled" : ""}>买 ${fmtP(o.price)}</button>`;
       return `<div class="wd${on ? " on" : ""}${tr ? " try" : ""}${own ? "" : " lock"}" data-try="${k}:${o.id}" title="点一下试穿">${pv}<b>${o.name}</b><div class="ds">${o.ds}</div><div class="row">${btns}</div></div>`;
     };
     $("shopWear").innerHTML = OUTFITS.map((o) => tile("w", o)).join("");
@@ -2623,7 +2785,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     if (sig !== lendSig) {
       lendSig = sig;
       const full = act.length >= LEND_MAX;
-      $("lendOffers").innerHTML = S.lendOffers.map((o, i) => `<div class="item lend"><div><b>${o.who}</b><div class="small">${o.why}。借 ${fmt(o.amt)}，${o.mins} 分钟后还 ${fmt(o.amt * (1 + o.rate))}，利息 ${Math.round(o.rate * 100)}%</div></div><button class="btn gold" data-lend="${i}" ${full || S.cash < o.amt ? "disabled" : ""}>借出去</button></div>`).join("");
+      $("lendOffers").innerHTML = S.lendOffers.map((o, i) => `<div class="item lend"><div><b>${o.who}</b><div class="small">${o.why}</div><div class="small">借 <b class="num">${fmt(o.amt)}</b> → ${o.mins} 分钟后还 <b class="num">${fmt(o.amt * (1 + o.rate))}</b>（+${Math.round(o.rate * 100)}%）</div></div><button class="btn gold" data-lend="${i}" ${full || S.cash < o.amt ? "disabled" : ""}>借出去</button></div>`).join("");
       $("lendList").innerHTML = S.lends.length ? S.lends.map((l, i) => l.bad
         ? `<div class="item lend bad"><div><b>${l.who}</b> <span class="down">跑路了</span><div class="small">借出 ${fmt(l.amt)}，霓虹收债公司出价 ${fmt(l.amt * l.offer)}（${Math.round(l.offer * 100)}%）</div></div><button class="btn sell" data-bad="${i}">卖给收债公司</button></div>`
         : `<div class="item lend"><div><b>${l.who}</b><div class="small">借出 ${fmt(l.amt)}，应还 ${fmt(l.amt * (1 + l.rate))}，<span data-due="${l.due}"></span></div></div></div>`).join("")
@@ -2683,7 +2845,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     for (let i = ks.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
     S.frMap = {}; FR_NAMES.forEach(([id], i) => { S.frMap[id] = ks[i % ks.length]; });
     rollCoffin();
-    S.frTol = {}; for (const [id] of FR_NAMES) { const t = TOL[S.frMap[id]] || [2, 4]; S.frTol[id] = t[0] + Math.floor(Math.random() * (t[1] - t[0] + 1)); }
+    S.dunWait = 8 + Math.floor(Math.random() * 13); S.frTol = {}; for (const [id] of FR_NAMES) { const t = TOL[S.frMap[id]] || [2, 4]; S.frTol[id] = t[0] + Math.floor(Math.random() * (t[1] - t[0] + 1)); }
   }
   function friendOf(id) {
     if (!S.frMap || !S.frMap[id]) rollFriendMap();
@@ -2707,7 +2869,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     const no = (line, cd) => { r.say = line; r.next = now + cd * 60e3; log(`找${f.name}借钱被拒：「${line}」`, "me", "down"); toast(`${f.name}：${line}`, "bad"); mascotReact("sad", "被拒绝了……"); render(); };
     if (r.burnt) return no(f.burnt, f.cdNo);
     if (r.n >= f.maxN) return no(f.max || "不借了", 1);
-    if (f.strict && r.owe > 0) { no(f.owe, 2); strike(id, "ask"); render(); return; }
+    if (f.strict && r.owe > 0) { no(f.owe, 2); if (r.late) strike(id, "ask"); render(); return; }
     const rich = f.pRich && netWorth() >= f.rich;
     const p = (rich ? f.pRich : f.p) * Math.max(0.3, 1 - f.decay * r.n) * (1 + 0.12 * r.trust) * (r.late ? 0.5 : 1);
     let amt;
@@ -2719,7 +2881,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     } else {
       const cap = f.cap * (1 + 0.25 * Math.max(0, r.trust)) * (rich ? 1.5 : 1);
       amt = Math.floor(Math.min(cap - r.owe, cap * rnd(f.lo, f.hi) * Math.pow(f.shrink, r.n)) / 100) * 100;
-      if (f.cap && cap - r.owe < 500) { no(f.dry || "手头也没钱了，先把之前的还上吧", f.cdNo); strike(id, "ask"); render(); return; }
+      if (f.cap && cap - r.owe < 500) { no(f.dry || "手头也没钱了，先把之前的还上吧", f.cdNo); if (r.late) strike(id, "ask"); render(); return; }
     }
     if (Math.random() >= (p >= 1 ? 1 : Math.min(0.98, p)) || amt < 500) return no(f.no.length ? pick(f.no) : "不借", f.cdNo);
     if (cf && amt >= cf.left) {
@@ -2753,11 +2915,12 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     const f = friendOf(id), r = frOf(id), cf = S.coffin[id];
     const amt = Math.max(1000, Math.floor(cf.max * 0.4 / 100) * 100), lost = Math.floor(S.fame * 0.3);
     S.cash += amt; S.fame -= lost; cf.dead = true; r.owe = 0; r.due = 0; r.late = false; r.say = "";
+    griefUntil = Date.now() + 10 * 60e3;
     log(`${f.name}又凑了 ${fmt(amt)} 打给你。那之后，${f.name}的电话再也没有人接了`, "me", "down");
     mascotReact("panic", "……");
     const lines = ["电话那头沉默了很久。", `${f.name}说，好，我再想想办法。`, `第二天，你收到了 ${fmt(amt)}。`, `那之后，${f.name}的电话，再也没有人接了。`];
     showCard("那一天", `<div class="ending-lines">${lines.map((t, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${t}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">名声扣掉 ${lost}。这一世，${f.name}不在了。</p></div>`,
-      [["……", () => { $("card").classList.remove("ending"); hideCard(); }, ""]]);
+      [["……", hideCard, ""]]);
     $("card").classList.add("ending"); save(); render();
   }
   function repayFriend(id, quiet) {
@@ -2799,7 +2962,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
         const done = r.n >= friendOf(id).maxN;
         return `<div class="fr${r.late ? " late" : ""}"><div class="fr-av">${name.slice(-1)}</div><div class="fr-body">
           <div><b>${name}</b> ${mood}</div>
-          <div class="fr-say">${r.say ? `「${r.say}」` : `<span class="small">还没开过口</span>`}</div>
+          <div class="fr-say">${cf && cf.dead ? `<span class="small">电话没有人接</span>` : r.say ? `「${r.say}」` : `<span class="small">还没开过口</span>`}</div>
           <div class="small">${r.n ? `这季借到过 ${r.n} 次` : "这季还没借到过"}${r.owe > 0 ? `，欠 <b class="num">${fmt(r.owe)}</b> ${st}` : ""}</div>
           <div class="row" style="margin-top:6px">${cf && cf.dead ? `<button class="btn" disabled>不在了</button>` : r.cut ? `<button class="btn" disabled>断绝关系了</button>` : done ? `<button class="btn" disabled>这季借过了</button>` : `<button class="btn hot" data-ask="${id}" data-next="${r.next}" ${now < r.next ? "disabled" : ""}>开口借钱</button>`}${r.owe > 0 ? `<button class="btn gold" data-rpf="${id}" ${S.cash < 1 ? "disabled" : ""}>还钱</button>` : ""}</div>
         </div></div>`;
@@ -2984,12 +3147,15 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
 
 
   /* 催债：一直借、一直不还、负债累累才会触发。间隔随机，一次比一次吓人；把债还到安全线以下他们就不来了 */
-  const owedAll = () => S.debt + friendOwe() + onlineOwe();
+  const owedAll = () => S.debt + friendOwe(); // 联机好友的欠款不算进催债
+  // 一定要有逾期中的欠款、而且拖得够久才催；还清的旧记录不算
   function dunWanted() {
-    const owe = owedAll(); if (owe < 3e4) return false;
-    if (owe < (netWorth() + owe) * 0.7) return false; // 欠的钱超过全部家当的七成，才算负债累累
-    let strikes = 0, lates = 0; for (const [id] of FR_NAMES) { const r = S.fr[id]; if (!r) continue; strikes += r.strikes || 0; if (r.late || r.cut) lates++; }
-    return strikes >= 3 || lates >= 2 || (S.shame >= 1 && lates >= 1);
+    const owe = owedAll(); if (owe < 3e4 || owe < (netWorth() + owe) * 0.7) return false; // 欠的钱超过全部家当的七成，才算负债累累
+    const now = Date.now(); let strikes = 0, lates = 0, oldest = 0;
+    for (const [id] of FR_NAMES) { const r = S.fr[id]; if (!r || r.owe <= 0) continue; strikes += r.strikes || 0; if (r.late) { lates++; oldest = Math.max(oldest, now - r.due); } }
+    if (!lates) return false;
+    if (oldest < (S.dunWait || 12) * 60e3) return false; // 逾期拖多久才上门，每一世随机 8 到 20 分钟
+    return lates >= 2 || strikes >= 3 || S.shame >= 1;
   }
   function payDown(n) {
     let left = Math.floor(n); const a = Math.min(left, S.debt); S.debt -= a; left -= a; if (S.debt < 1) { S.debt = 0; S.due = null; }
@@ -3000,11 +3166,12 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     { t: "陌生号码", l: ["凌晨两点，手机亮了一下。", "一个没见过的号码，只有一句话。", "「欠的钱，该还了。」"], m: "谁啊……这么晚" },
     { t: "未接来电 37 个", l: ["电话响了一整夜。", "你接起来，那头没有人说话。", "只有呼吸声，很近。"], m: "别接了，我怕……" },
     { t: "门上的字", l: ["早上出门，门上被泼了红漆。", "四个字，还没干，一直往下淌。", "「欠债还钱」", "邻居的门开了一条缝，又关上了。"], m: "门上……那是什么", fx: () => { const n = Math.floor(S.fame * 0.05); S.fame -= n; return `名声 -${n}`; } },
-    { t: "一张照片", l: ["信箱里塞着一个信封，没有邮票。", "里面是一张照片，拍的是你家的窗户。", "窗帘拉着，里面亮着灯。", "背面写着，「我们知道你住哪。」"], m: "今晚……可以开着灯睡吗" },
+    { t: "一张照片", l: ["信箱里塞着一个信封，没有邮票。", "里面是三张照片，拍的都是你。", "交易所门口，便利店，还有今天早上的楼下。", "背面写着，「我们知道你每天走哪条路。」"], m: "今晚……可以开着灯睡吗" },
     { t: "所有人都知道了", l: ["你通讯录里的每一个人，都收到了同一条短信。", "上面有你的名字、你的照片、你欠的数字。", "家族群里很久没有人说话。", "然后，你被移出了群聊。"], m: "大家都不回我消息了……", fx: () => { const n = Math.floor(S.fame * 0.1); S.fame -= n; for (const [id] of FR_NAMES) { const r = frOf(id); r.trust = Math.max(-2, (r.trust || 0) - 1); } return `名声 -${n}，亲友对你更冷了`; } },
     { t: "敲门声", l: ["咚，咚，咚。", "三下，停一会，又是三下。", "猫眼外面是黑的，有人用手指堵住了它。", "「开门。我们知道你在家。」", "你开了门。他们翻走了你身上一半的现金。"], m: "别开门……别开……", fx: () => { const take = Math.floor(S.cash * 0.5), paid = payDown(take); S.cash -= take; loss(take - paid); return `被拿走 ${fmt(take)}，其中 ${fmt(paid)} 抵了债，剩下的算“上门费”`; } },
-    { t: "他们搬空了家", l: ["你回到家，门是开着的。", "柜子倒在地上，抽屉全被抽了出来。", "值钱的东西一件都不剩。", "墙上用红漆写着，「下次，就不是东西了。」", "霓霓抱着你的胳膊，一句话也不说。"], m: "他们……他们还会再来吗", fx: () => { let got = 0; const c = Math.floor(S.cash); S.cash -= c; got += c; for (const id of [...S.lux.own]) { got += Math.floor(luxOf(id).price * 0.3); } S.lux.own = []; spSig = ""; for (const x of pawnables()) { const b = S.cash; pawnThing(x.k, x.id, true); got += S.cash - b; S.cash = b; } const paid = payDown(got); loss(got - paid); const n = Math.floor(S.fame * 0.2); S.fame -= n; return `现金、家当、衣服全被拿走，一共 ${fmt(got)}，抵掉 ${fmt(paid)} 的债。名声 -${n}`; } },
+    { t: "他们搬空了家", l: ["你回到家，门是开着的。", "柜子倒在地上，抽屉全被抽了出来。", "值钱的东西一件都不剩。", "墙上用红漆写着，「东西先拿走。下次来，找的是你本人。」", "霓霓抱着你的胳膊，一句话也不说。"], m: "他们……他们还会再来吗", fx: () => { let got = 0; const c = Math.floor(S.cash); S.cash -= c; got += c; for (const id of [...S.lux.own]) { got += Math.floor(luxOf(id).price * 0.3); } S.lux.own = []; spSig = ""; for (const x of pawnables()) { const b = S.cash; pawnThing(x.k, x.id, true); got += S.cash - b; S.cash = b; } const paid = payDown(got); loss(got - paid); const n = Math.floor(S.fame * 0.2); S.fame -= n; return `现金、家当、衣服全被拿走，一共 ${fmt(got)}，抵掉 ${fmt(paid)} 的债。名声 -${n}`; } },
   ];
+  const DUN_PLEAD = ["手机又在震了……我们接一下，好好跟人家说吧", "我不要新衣服了，先把钱还给人家好不好", "欠人家的钱，是不是还了就没事了", "我把存钱罐拿出来了，虽然只有一点点", "你别怕，我陪你一起想办法"];
   function dunFire(out) {
     const D = S.dun; D.lv += 1; D.n = (D.n || 0) + 1;
     const k = D.lv <= DUN.length ? D.lv - 1 : 3 + Math.floor(Math.random() * 4); // 走完一轮以后，在后面几种里随机来
@@ -3012,19 +3179,20 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     D.next = Date.now() + rnd(D.lv <= 2 ? 4 : 2.5, D.lv <= 2 ? 11 : 8) * 60e3;
     const t = `催债的又来了：${ev.t}。${ev.l[ev.l.length - 1]}`; log(t, "me", "down");
     if (out) { out.push(t + (note ? `（${note}）` : "")); return; }
-    mascotReact("panic", ev.m);
+    mascotReact("panic", Math.random() < 0.5 ? ev.m : pick(DUN_PLEAD));
     if (!reduced()) { document.body.classList.add("dun-shake"); setTimeout(() => document.body.classList.remove("dun-shake"), 900); }
-    $("card").classList.add("ending", "dun");
     showCard(ev.t, `<div class="ending-lines">${ev.l.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ev.l.length * 1.1).toFixed(1)}s">${note ? note + "。" : ""}你现在一共欠 ${fmt(owedAll())}。把债还下去，他们才会停。</p></div>`,
-      [["……", () => { $("card").classList.remove("ending", "dun"); hideCard(); }, ""]]);
+      [["……", hideCard, ""]]);
+    $("card").classList.add("ending", "dun");
     save();
   }
   function tickDun(out) {
     const want = dunWanted(), now = Date.now();
     if (!want) { if (S.dun) { S.dun = null; if (!out) toast("催债的人没有再出现", "gold"); log("债还下去了，催债的人没有再出现", "me", "up"); } return; }
     if (!S.dun) { S.dun = { lv: 0, n: 0, next: now + rnd(3, 9) * 60e3 }; return; }
-    if (now < S.dun.next || (!out && !$("overlay").hidden)) return;
-    dunFire(out);
+    if (out) return; // 离线或切走分页时不上门，等人回来了再说
+    if (now < S.dun.next || !$("overlay").hidden || S.cg || S.stake || spinning) return;
+    dunFire();
   }
 
   /* 借贷 */
@@ -3062,7 +3230,8 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   function resetRun() {
     S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = 0; S.lends = []; S.fr = {}; rollFriendMap();
-    S.lux = { own: [], done: {}, spent: 0 }; spSig = "";
+    S.lux = { own: [], done: {}, spent: 0 }; spSig = ""; optSig = "";
+    hlView = []; scLast = null; scSig = ""; bjView = null; for (const id of ["hlRes", "scRes", "bacRes", "horseRes", "bjRes", "diceRes", "slotRes", "wheelRes", "rkRes"]) $(id).textContent = "";
     if (!avail().includes(S.sel)) S.sel = 0;
   }
   /* 破产代价：名声扣三成、留下失信记录（钱庄额度每次打七折）、亲友全翻脸、家当被收走。
@@ -3081,9 +3250,9 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       `${pn()}在门口等了很久很久。`,
       "这一世，到此为止了。",
     ];
-    $("card").classList.add("ending");
     showCard("坏结局", `<div class="ending-lines">${lines.map((t, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${t}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">游戏里的钱只是分数。现实中如果被赌债、借款压得喘不过气，请一定告诉家人朋友，或者打心理援助热线，总有人愿意帮你。</p></div>`,
-      [["你已重来新的一世", () => { $("card").classList.remove("ending"); hideCard(); rebirthCard(""); }, "hot"]]);
+      [["你已重来新的一世", () => { hideCard(); rebirthCard(""); }, "hot"]]);
+    $("card").classList.add("ending");
   }
   function bankrupt(reason, out) {
     const bad = parentGone() || (parentsOwe() > 0 && (coffinDrained() || parentsOwe() >= 3e4));
@@ -3150,7 +3319,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     const day0 = S.mkt.day, idx0 = indexVal();
     const steps = Math.min(Math.floor(sec / TICK), 1500);
     let capLeft = capS, inc = 0;
-    quiet = true; for (let k = 0; k < steps; k++) { stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true) * t; checkLiquidation(rep); } quiet = false;
+    awayOut = rep; quiet = true; for (let k = 0; k < steps; k++) { stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true) * t; checkLiquidation(rep); } quiet = false; awayOut = null;
     if (Math.abs(inc) >= 1) { S.cash += inc; if (inc >= 0) gain(inc); else loss(-inc); rep.push(`产业${inc >= 0 ? "进账" : "亏了"} ${fmt(Math.abs(inc))}（生意有好有坏；雇了经理的全额算，没经理的按三成，最多算 ${offlineCapH()} 小时）`); coverShortfall(rep); }
     if (S.mkt.day > day0) rep.push(`股市过了 ${S.mkt.day - day0} 个交易日，霓虹指数 ${idx0.toFixed(0)} 变成 ${indexVal().toFixed(0)}`);
     if (S.debt > 0) {
@@ -3177,10 +3346,10 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   /* 弹窗 */
   function showCard(title, html, btns) {
     const card = $("card");
-    const nm = (S && S.petName) || "霓霓"; card.innerHTML = `<h3>${title}</h3><div>${String(html).replace(/霓霓/g, nm)}</div><div class="row"></div>`;
+    card.classList.remove("ending", "dun"); const nm = (S && S.petName) || "霓霓"; card.innerHTML = `<h3>${title}</h3><div>${String(html).replace(/霓霓/g, nm)}</div><div class="row"></div>`;
     const row = card.querySelector(".row");
     btns.forEach(([label, fn, cls]) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = fn; row.appendChild(b); });
-    $("overlay").hidden = false; row.querySelector("button").focus();
+    $("overlay").hidden = false; try { row.querySelector("button").focus({ preventScroll: true }); } catch (e) {} card.scrollTop = 0;
   }
   function hideCard() { $("overlay").hidden = true; render(); }
 
@@ -3197,6 +3366,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     biz: '<path d="M3 10 5 4h14l2 6"/><path d="M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/>',
     loan: '<path d="M9 3.5h6L13.5 7h-3z"/><path d="M12 7c-5 2.5-7 6-7 9a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4c0-3-2-6.5-7-9z"/><path d="m9.5 11 2.5 3 2.5-3M12 14v4M10 15.5h4"/>',
     newsp: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/>',
+    opt: '<path d="M4 18c4 0 5-10 8-10s4 10 8 10"/><path d="M4 12h16" stroke-dasharray="2 3"/>',
     spend: '<path d="M12 3l2.2 5.2L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.8-.8z"/>',
     mall: '<path d="M10 6.5a2 2 0 1 1 2 2v1.5"/><path d="M12 10 3 17h18z"/>',
     fame: '<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/><path d="M4 21h16"/>',
@@ -3260,7 +3430,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     const now = Date.now(), sn = S.season, net = netWorth();
     renderMascot();
     $("hCash").textContent = fmt(S.cash);
-    $("hDebt").textContent = fmt(S.debt); $("hDebtL").textContent = S.due ? (isPhone() ? `欠债 ${mmss(S.due - now)}` : `欠债（${mmss(S.due - now)} 后到期）`) : "欠债";
+    $("hDebt").textContent = fmt(S.debt); $("hDebt").parentNode.classList.toggle("zero", !(S.debt > 0)); $("hDebtL").textContent = S.due ? (isPhone() ? `欠债 ${mmss(S.due - now)}` : `欠债（${mmss(S.due - now)} 后到期）`) : "欠债";
     $("hNet").textContent = fmt(net); $("hFame").textContent = S.fame;
     $("hSeason").innerHTML = `第 <b>${sn.n}</b> 季 · 还剩 ${dur((seasonEnd() - now) / 1000)}`;
     const ms = MILESTONES[S.msDone];
@@ -3285,41 +3455,45 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     if (S.tab === "stock") renderStock(now);
     if (S.tab === "appr") {
       const al = apprLv(), nx = APPR_XP[al];
-      $("apprInfo").innerHTML = `<span>鉴宝师 <b>Lv${al}</b></span><span>${nx !== undefined ? `经验 ${S.apprXp} / ${nx}` : "已满级"}，等级越高工具越准</span><span>下一批货 <b class="num">${mmss(S.restockAt - now)}</b> 后到</span>`;
+      $("apprInfo").innerHTML = `<span>鉴宝师 <b>Lv${al}</b>（${nx !== undefined ? `经验 ${S.apprXp}/${nx}` : "满级"}）</span><span><b class="num">${mmss(S.restockAt - now)}</b> 后到新货</span>`;
     }
     if (S.tab === "casino") {
       $("stake").textContent = fmt(S.stake);
       const riding = S.stake > 0 && !spinning;
       $("rideBtn").hidden = !riding; $("cashBtn").hidden = !riding;
-      ["betRed", "betBlack", "betGreen"].forEach((id) => { $(id).disabled = spinning || S.stake > 0; });
+      ["betRed", "betBlack", "betGreen"].forEach((id) => { $(id).disabled = spinning || S.stake > 0 || !!S.cg; });
       [...$("cgTabs").children].forEach((b) => b.setAttribute("aria-selected", String(b.dataset.g === S.cgTab)));
       document.querySelectorAll("[data-cg]").forEach((p) => { p.hidden = p.dataset.cg !== S.cgTab; });
-      const busy = !!S.cg;
+      const busy = !!S.cg || spinning || S.stake > 0;
       document.querySelectorAll("[data-dice]").forEach((b) => { b.disabled = busy; });
       $("slotBtn").disabled = busy;
-      const inBj = busy && S.cg.g === "bj";
+      const inBj = !!S.cg && S.cg.g === "bj";
       $("bjDeal").hidden = inBj; $("bjDeal").disabled = busy; $("bjHit").hidden = $("bjStand").hidden = !inBj;
       $("bjDouble").hidden = !inBj || S.cg.p.length !== 2; $("bjDouble").disabled = inBj && (S.cash < S.cg.stake || S.cg.stake * 2 > VIP[vipLv()].cap);
       document.querySelectorAll("[data-bac]").forEach((b) => { b.disabled = busy; });
       document.querySelectorAll("[data-horse]").forEach((b) => { b.disabled = busy; });
       renderScratch(); renderHilo();
-      const inRk = busy && S.cg.g === "rocket";
+      const inRk = !!S.cg && S.cg.g === "rocket";
       $("rkGo").hidden = inRk; $("rkGo").disabled = busy; $("rkOut").hidden = !inRk;
       if (inRk) $("rkOut").textContent = "卖出 " + fmt(S.cg.stake * Math.min(S.cg.crash, Math.exp(RK_SPEED * (performance.now() - (rkRun ? rkRun.t0 : performance.now())) / 1000)));
       $("rkHist").innerHTML = S.rocketHist.map((x) => `<span class="num ${x >= 2 ? "hi" : "lo"}">×${x.toFixed(2)}</span>`).join("") || `<span class="small">还没开过</span>`;
       const vl = vipLv(), nv = VIP[vl + 1];
-      $("vipInfo").innerHTML = `<span>会员 <b>${VIP[vl].name}</b></span><span>单次最多押 <b class="num">${fmt(VIP[vl].cap)}</b></span><span>${nv ? `累计下注 ${fmt(S.wagered)}，到 ${fmt(nv.need)} 升${nv.name}` : `累计下注 ${fmt(S.wagered)}`}</span>`;
+      $("vipInfo").innerHTML = `<span><b>${VIP[vl].name}</b> · 单注上限 <b class="num">${fmtP(VIP[vl].cap)}</b></span><span>${nv ? `再下注 ${fmt(Math.max(0, nv.need - S.wagered))} 升${nv.name}` : `累计下注 ${fmt(S.wagered)}`}</span>`;
+      { const bs = $("betShow"); if (bs) bs.textContent = fmt(Math.min(Math.floor(S.cash * S.betFrac), VIP[vl].cap)); }
     }
-    if (S.tab === "biz") { const dv = bizIncome(false) * DAY_SEC; $("owned").innerHTML = `<span>今天产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 天</span><span>离线按 <b class="num">${fmt(bizIncome(true) * DAY_SEC)}</b> / 天算</span>` + (S.patentInc ? `<span>含鉴宝专利每天 +${fmt(S.patentInc * DAY_SEC)}</span>` : ""); }
+    if (S.tab === "biz") { const dv = bizIncome(false) * DAY_SEC; $("owned").innerHTML = `<span>今天产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 天</span><span>离线按 <b class="num">${fmt(bizIncome(true) * DAY_SEC)}</b> / 天算</span>` + (S.patentInc ? `<span>含鉴宝专利每天 +${fmt(S.patentInc * DAY_SEC)}</span>` : "") + `<span>雇了经理：离线全额、亏损日少亏一半</span>`; }
     if (S.tab === "loan") {
-      $("loanInfo").innerHTML = `<span>额度 <b class="num">${fmt(creditLimit())}</b></span><span>现在欠 <b class="num">${fmt(S.debt)}</b></span><span>利息每分钟 0.5%</span><span>${S.due ? `还款期限还有 <b class="num">${mmss(S.due - now)}</b>` : "借了以后 1 小时内要还清"}</span>`;
+      $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
       $("loanNote").textContent = "利息关掉网页也在滚。到期现金不够，钱庄会先卖你的股票、转卖你放出去的债、当掉霓霓的衣服，再卖产业，卖光还不够就破产，破产会留下名声。";
       $("borrowS").disabled = $("borrowM").disabled = $("borrowMax").disabled = creditLimit() - S.debt < 1;
       $("repayBtn").disabled = S.debt <= 0 || S.cash <= 0;
+      $("repayBtn").textContent = S.debt > 0 ? `还 ${fmt(Math.min(Math.max(0, S.cash), S.debt))}` : "还钱";
+      $("repayBtn").classList.toggle("gold", S.debt > 0); $("borrowS").classList.toggle("gold", !(S.debt > 0));
       renderLend(now); renderFriends(now);
     }
     if (S.tab === "mall") renderMall();
     if (S.tab === "spend") renderSpend();
+    if (S.tab === "opt") renderOpts();
     renderNews();
     $("hLife").textContent = `第 ${S.life || 1} 世`;
     if (S.tab === "fame") {
@@ -3345,7 +3519,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
         b.innerHTML = `<span><span class="n">${d.name}</span><span class="c">${d.code} · ${d.sector}</span></span><span class="num p"></span><span class="pill num"></span>`; q.appendChild(b);
       });
       const nl = STOCK_DEFS.filter((d) => d.need > S.peak).sort((a, b) => a.need - b.need);
-      $("lockNote").textContent = nl.length ? `净资产到 ${fmt(nl[0].need)} 开放 ${nl[0].name}，后面还有 ${nl.length - 1} 支，越有钱开得越多` : "全部股票都开放了";
+      $("lockNote").textContent = nl.length ? `净资产到 ${fmtP(nl[0].need)} 解锁 ${nl[0].name}${nl.length > 1 ? `（后面还有 ${nl.length - 1} 支）` : ""}` : "全部股票都开放了";
     }
     [...q.children].forEach((b) => {
       const i = +b.dataset.i, s = S.stocks[i], ch = s.p / s.prevClose - 1;
@@ -3366,9 +3540,10 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     drawChart();
     const margin = tradeMargin(), estFee = margin >= 1 ? tradeFee(i, "buy", margin * S.lev) : 0;
     $("tradeHint").textContent = margin >= 1 ? `${S.amtFix > S.cash ? `你填了 ${fmt(S.amtFix)}，但现金只有 ${fmt(margin)}，就按全部现金算，` : `这次会用 ${fmt(margin)} 现金，`}${S.lev > 1 ? `再借 ${fmt(margin * (S.lev - 1))}，` : ""}大约买 ${Math.floor(margin * S.lev / s.p)} 股。${S.lev > 1 ? `跌 ${(100 / S.lev).toFixed(0)}% 就会爆仓。` : "1 倍不会爆仓。"} 手续费约 ${fmt(estFee)}${d.fund ? "（基金只收零头）" : "，卖出再收一次"}。` : "现金不够了，可以先卖掉股票或去钱庄借钱。";
-    $("buyBtn").disabled = margin < 1; $("shortBtn").disabled = margin < 1;
+    $("buyBtn").disabled = margin < 100; $("shortBtn").disabled = margin < 100;
+    $("buyBtn").textContent = margin >= 1 ? `买入 约 ${Math.floor(margin * S.lev / s.p)} 股` : "买入";
+    { const sp = S.pos[S.sel], pl = sp ? posValue(S.sel) - sp.cost : 0; $("sellBtn").textContent = sp ? `${sp.shares < 0 ? "平掉做空" : "全部卖出"} ${pl >= 0 ? "+" : ""}${fmt(pl)}` : "卖出这支"; }
     $("sellBtn").disabled = !S.pos[S.sel]; $("shortBtn").hidden = S.lic < 3;
-    renderOpts();
     const keys = Object.keys(S.pos), pb = $("posBox");
     if (posSig !== keys.join() + "|") {
       posSig = keys.join() + "|"; pb.innerHTML = "";
@@ -3394,8 +3569,8 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
     segButtons($("levSeg"), levs.map((l) => [l === 1 ? "1 倍" : `借钱 ${l} 倍`, l]), () => S.lev, (v) => (S.lev = v));
     const lb = $("licBox"); lb.innerHTML = ""; const nl = LICENSES[S.lic];
     if (nl) {
-      lb.appendChild(btn("gold", `升级交易执照 Lv${nl.lv}（${fmt(nl.cost)}）`, buyLic, () => S.peak >= nl.need && S.cash >= nl.cost));
-      const sp = document.createElement("span"); sp.className = "small"; sp.textContent = `${nl.txt}，净资产到 ${fmt(nl.need)} 才能买`; lb.appendChild(sp);
+      lb.appendChild(btn("", `升级执照 Lv${nl.lv} · ${fmtP(nl.cost)}`, buyLic, () => S.peak >= nl.need && S.cash >= nl.cost));
+      const sp = document.createElement("span"); sp.className = "small"; sp.textContent = `${nl.txt}，净资产到 ${fmtP(nl.need)} 可买`; lb.appendChild(sp);
     }
 
     // 鉴宝：货架
@@ -3404,7 +3579,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       const it = ITEMS.find((x) => x.id === id);
       const d = document.createElement("div"); d.className = "item";
       d.innerHTML = `<div class="left"><div class="glyph">${it.g}</div><div style="min-width:0"><div class="nm">${it.name}</div><div class="ds">${it.ds}</div><div class="pitch">卖家说，${PITCH[(Math.floor(S.restockAt / 1000) + k) % PITCH.length]}</div></div></div>`;
-      d.appendChild(btn("gold", "买 " + fmt(it.price), () => buyItem(it.id), () => !S.appr && S.cash >= it.price));
+      d.appendChild(btn("gold", "买 " + fmtP(it.price), () => buyItem(it.id), () => !S.appr && S.cash >= it.price));
       items.appendChild(d);
     });
     if (!S.offer.length) items.innerHTML = `<div class="small">这一批卖完了，等下一批货。鉴宝师升级会进更贵的货。</div>`;
@@ -3416,7 +3591,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       box.innerHTML = `<div class="left"><div class="glyph">${a.it.g}</div><div><div class="nm">${a.it.name}</div><div class="small">买价 ${fmt(a.price)}，加鉴定费一共花了 ${fmt(a.paid)}</div></div></div>
         <div><div class="est">估价 <b class="num">${fmt(a.price * Math.exp(a.lo))} 到 ${fmt(a.price * Math.exp(a.hi))}</b></div>
         <div class="range"><i style="left:${toPct(a.lo)}%;width:${toPct(a.hi) - toPct(a.lo)}%"></i><b style="left:${clamp(toPct(Math.log(a.paid / a.price)), 0, 100)}%"></b></div>
-        <div class="range-l"><span>一文不值</span><span>蓝线是你花的钱</span><span>翻 30 倍</span></div></div>
+        <div class="range-l"><span>一文不值</span><span>金线是你花的钱</span><span>翻 30 倍</span></div></div>
         <ul class="clues">${a.clues.length ? a.clues.map((c) => `<li>${c}</li>`).join("") : "<li>还没鉴定，什么都看不出来</li>"}</ul>
         <div class="tools"></div>
         <div class="merchant"><span>黑市商人出价 <b class="num" style="color:var(--gold)">${fmt(a.offer)}</b> 收走</span><span class="row"></span></div>`;
@@ -3427,19 +3602,19 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       });
       box.querySelector(".merchant .row").append(btn("", "卖给他", sellToMerchant, () => !!S.appr), btn("hot", "开箱揭晓", openBox, () => !!S.appr));
       bench.appendChild(box);
-    } else bench.innerHTML = `<div class="small">从左边买一件货放上来。先用便宜的工具看个大概，觉得亏就卖给商人止损，觉得赚就开箱赌一把。工具越贵看得越准，但看错的时候也有。</div>`;
+    } else bench.innerHTML = `<div class="small">从左边买一件货放上来，先鉴定，再决定卖掉还是开箱。</div>`;
     $("apprLog").innerHTML = S.apprLog.length ? S.apprLog.map((r) => `<div><span>${r.n} · ${r.how}</span><span class="num ${r.got >= r.paid ? "up" : "down"}">花 ${fmt(r.paid)} 拿回 ${fmt(r.got)} · ${r.tag}</span></div>`).join("") : `<div class="small">还没鉴过东西</div>`;
 
     // 产业
     const biz = $("biz"); biz.innerHTML = "";
     BIZ.forEach((b) => {
       const d = document.createElement("div"); d.className = "item";
-      if (S.peak < b.unlock) { d.classList.add("locked"); d.innerHTML = `<div><div class="nm">${b.name}</div><div class="ds">净资产做到 ${fmt(b.unlock)} 开放</div></div>`; biz.appendChild(d); return; }
+      if (S.peak < b.unlock) { d.classList.add("locked"); d.innerHTML = `<div><div class="nm">${b.name}</div><div class="ds">净资产到 ${fmtP(b.unlock)} 解锁</div></div>`; biz.appendChild(d); return; }
       const n = bizCount(b.id);
-      d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}</div><div class="ds">今天${bizMood(b.id) >= 0 ? "每家赚" : "每家亏"} <span class="${bizMood(b.id) >= 0 ? "up" : "down"}">${fmt(Math.abs(bizRate(b) * DAY_SEC))}</span> / 天 · 平均每家每天约 +${fmt(b.inc * 0.96 * DAY_SEC)}，大约 ${b.hrs} 小时回本 · 经理让离线全额、亏损日少亏一半</div></div>`;
+      d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}</div><div class="ds">今天每家 <span class="num ${bizMood(b.id) >= 0 ? "up" : "down"}">${bizMood(b.id) >= 0 ? "+" : "-"}${fmt(Math.abs(bizRate(b) * DAY_SEC))}</span> / 天 · 平均 +${fmt(b.inc * 0.96 * DAY_SEC)}，约 ${b.hrs} 小时回本</div></div>`;
       const r = document.createElement("div"); r.className = "row";
-      r.append(btn("gold", "买 " + fmt(bizCost(b)), () => buyBiz(b.id), () => S.cash >= bizCost(b)), btn("", "卖", () => sellBiz(b.id), () => !!bizCount(b.id)));
-      if (n && !S.mgr[b.id]) r.append(btn("", "雇经理 " + fmt(mgrCost(b)), () => hireMgr(b.id), () => S.cash >= mgrCost(b)));
+      r.append(btn("gold", "买 " + fmtP(bizCost(b)), () => buyBiz(b.id), () => S.cash >= bizCost(b)), btn("", "卖 1 家", () => sellBiz(b.id), () => !!bizCount(b.id)));
+      if (n && !S.mgr[b.id]) r.append(btn("", "雇经理 " + fmtP(mgrCost(b)), () => hireMgr(b.id), () => S.cash >= mgrCost(b)));
       d.appendChild(r); biz.appendChild(d);
     });
 
@@ -3449,7 +3624,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       const l = perk(p.id), cost = (l + 1) * 3;
       const d = document.createElement("div"); d.className = "item";
       d.innerHTML = `<div><div class="nm">${p.name} <span class="small">Lv${l}</span></div><div class="ds">${l ? p.ds(l) : "还没点，点一级 " + p.ds(1)}</div></div>`;
-      if (l < p.max) d.appendChild(btn("gold", `${cost} 名声`, () => { if (S.fame < cost) return; S.fame -= cost; S.perks[p.id] = l + 1; render(); }, () => S.fame >= cost));
+      if (l < p.max) d.appendChild(btn("gold", `升级 · ${cost} 名声`, () => { if (S.fame < cost) return; S.fame -= cost; S.perks[p.id] = l + 1; render(); }, () => S.fame >= cost));
       else { const s = document.createElement("span"); s.className = "small"; s.textContent = "满级"; d.appendChild(s); }
       pk.appendChild(d);
     });
@@ -3463,7 +3638,7 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
       const ol = $(id); ol.innerHTML = "";
       [...EXAMPLES[key].map((x) => ({ who: x.who, v: x.v * (0.15 + 0.85 * prog), ex: true })), { who: "你", v: mine[key], me: true }].sort((a, b) => b.v - a.v).forEach((r, k) => {
         const li = document.createElement("li"); if (r.me) li.className = "me";
-        li.innerHTML = `<span class="num small">${k + 1}</span><span class="who">${r.who}${r.ex ? '<span class="ex">示例</span>' : ""}${r.me && key === "loss" && sn.bankrupts ? `<span class="ex">破产 ${sn.bankrupts} 次</span>` : ""}</span><span class="num ${key === "loss" ? "down" : "up"}">${fmt(r.v)}</span>`;
+        li.innerHTML = `<span class="num small">${k + 1}</span><span class="who">${r.who}${r.ex ? '<span class="ex">示例</span>' : ""}${r.me && key === "loss" && sn.bankrupts ? `<span class="ex">破产 ${sn.bankrupts} 次</span>` : ""}</span><span class="num ${key === "loss" ? "down" : key === "profit" ? (r.v >= 0 ? "up" : "down") : ""}">${fmt(r.v)}</span>`;
         ol.appendChild(li);
       });
     };
@@ -3488,8 +3663,16 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   $("buyBtn").onclick = () => { open(1); render(); };
   $("shortBtn").onclick = () => { open(-1); render(); };
   $("sellBtn").onclick = () => { sellAll(S.sel); render(); };
-  segButtons($("optType"), [["看涨", "call"], ["看跌（保险）", "put"], ["卖看跌（收租）", "sput"]], () => S.optType, (v) => (S.optType = v));
-  segButtons($("optK"), [["就按现价", 0], ["远 5%", 0.05], ["远 10%", 0.1]], () => S.optK, (v) => (S.optK = v));
+  const OPT_CARDS = [["call", "📈", "我觉得会涨", "涨了赚差价，没涨最多亏掉花的钱"], ["put", "📉", "我觉得会跌，或者怕它跌", "跌了赚差价，没跌最多亏掉花的钱"], ["sput", "🏠", "不会大跌，我想收租", "先收一笔钱，没大跌就白赚，大跌要赔"]];
+  function buildOptUi() {
+    $("optType").innerHTML = OPT_CARDS.map(([v, g, t, d]) => `<button class="opt-card" data-ot="${v}" aria-pressed="${S.optType === v}"><span class="og">${g}</span><b>${t}</b><span class="small">${d}</span></button>`).join("");
+    $("optType").querySelectorAll("[data-ot]").forEach((b) => { b.onclick = () => { S.optType = b.dataset.ot; buildOptUi(); render(); }; });
+    const sp = S.optType === "sput";
+    $("optKLbl").textContent = sp ? "租金多一点还是稳一点" : "想稳一点还是博大一点";
+    segButtons($("optK"), sp ? [["租金多，风险大", 0], ["中等", 0.05], ["租金少，最稳", 0.1]] : [["容易中，赚得少", 0], ["中等", 0.05], ["难中，赚得多", 0.1]], () => S.optK, (v) => (S.optK = v));
+  }
+  buildOptUi();
+  $("optStock").onchange = () => { S.sel = +$("optStock").value; render(); };
   segButtons($("optDays"), [["1 天", 1], ["3 天", 3], ["5 天", 5]], () => S.optDays, (v) => (S.optDays = v));
   $("optBuy").onclick = buyOpt;
   $("betRed").onclick = () => spin("red"); $("betBlack").onclick = () => spin("black"); $("betGreen").onclick = () => spin("green");
@@ -3551,9 +3734,10 @@ body.dun-shake .wrap { animation: dunShake .45s linear 2; }
   };
   $("restartBtn").onclick = askRestart;
 
+  if (S.news) { for (const b in NEWS) if (Array.isArray(S.news[b])) { NEWS[b].push(...S.news[b].filter((n) => n && typeof n.text === "string")); } newsN = Math.max(0, ...Object.values(NEWS).flat().map((n) => n.k || 0)); newsSeen = NEWS.world.length ? NEWS.world[0].k : 0; delete S.news; newsDirty = true; }
   if (fresh) {
     warmUp();
-    showCard("霓虹交易所", `本金 1 万，没有关卡，一个帐号一直玩下去。<ul><li>左下角的霓霓是你养的女儿兼桌宠，可以在商场给她改名。买卖股票她会跟着开心或难过，赚了钱给她买衣服，也可以去爽花页挥霍。她碍事就按右上角的叉收起来，或者按住拖走</li><li>上面的重开可以重来一世</li><li>上面一排是分页，股市、鉴宝、赌场、产业、钱庄、商场、好友、名声、排行各占一页；好友页能看到一起玩的朋友，互相借钱</li><li>赚钱大头靠炒股；产业有好有坏会亏；钱庄还能找亲朋好友借钱、放贷，利息高但可能被赖账</li><li>股市一开始 4 支，越有钱开放越多，赌场有九张桌，还有指数基金和期权给想稳一点的人</li><li>市场、产业、借款利息和放贷按真实时间走，关掉网页也在走</li><li>净资产做到新目标会开放更高倍数、更贵的产业和货</li><li>借的钱 1 小时内要还，还不上就变卖家产，卖光就破产，破产留下名声</li><li>每 4 周一季，排行榜按季比</li></ul>`, [["开张", hideCard, "hot"]]);
+    showCard("霓虹交易所", `本金 1 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、钱庄，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；她碍事就按右上角的叉收起来，或者按住拖走</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p>`, [["开张", hideCard, "hot"]]);
   } else {
     const gap = (Date.now() - S.savedAt) / 1000;
     if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }
