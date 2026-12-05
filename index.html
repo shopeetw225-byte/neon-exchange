@@ -526,6 +526,7 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 .amt-in input::placeholder { color: #6f5d4a; font-family: var(--font-body); font-weight: 400; }
 .amt-in input:focus { outline: none; border-color: var(--gold); box-shadow: inset 0 2px 4px rgba(0,0,0,.5), 0 0 0 2px rgba(255,210,122,.25); }
 .amt-in input.bad { border-color: #ff5a6e; }
+.bet-in { margin-left: 4px; }
 .panel h2 span { text-shadow: none; font-weight: 400; }
 .mascot .tag { white-space: nowrap; }
 .frs { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
@@ -710,6 +711,8 @@ details.help p { margin: 6px 0 0; }
   .page[data-page="casino"] > .panel:first-child .info { display: grid; gap: 2px; }
   .page[data-page="casino"] .betbox { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; }
   .page[data-page="casino"] .betbox .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .page[data-page="casino"] .betbox .bet-in { grid-column: 1 / -1; margin: 4px 0 0; }
+  .page[data-page="casino"] .betbox .bet-in input { flex: 1; width: auto; min-height: 44px; font-size: 16px; }
   .page[data-page="casino"] .cg-tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .page[data-page="casino"] .cg-tabs button { padding: 7px 4px; }
 
@@ -1047,7 +1050,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
           <summary>看不懂？30 秒入门</summary>
           <ul>
             <li>红色是涨，绿色是跌，跟国内炒股软件一样</li>
-            <li>每 5 分钟是一个交易日，一天最多涨跌 10%，碰到了就叫涨停、跌停</li>
+            <li>每 5 分钟是一个交易日，一天最多涨跌 20%，碰到了就叫涨停、跌停</li>
             <li>1 倍是用自己的钱买，2 倍、3 倍、10 倍是借钱一起买，赚亏都跟着翻倍</li>
             <li>亏到投进去的本金没了，系统会强制卖掉，叫爆仓，持仓里有写跌到多少会爆。借钱的仓位爆仓时卖得更亏，亏穿的部分会变成欠银行的钱</li>
             <li>做空是赌它跌，跌了你赚，涨了你亏</li>
@@ -1112,7 +1115,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <div class="opt-cards" id="optType"></div>
       <div class="opt-step"><b>3</b><span>几天后见分晓</span><div class="seg" id="optDays"></div></div>
       <div class="opt-step"><b>4</b><span id="optKLbl">想稳一点还是博大一点</span><div class="seg" id="optK"></div></div>
-      <div class="opt-step"><b>5</b><label class="amt-in"><span id="optAmtLbl">花多少钱</span><input id="optAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="不填用一成现金" aria-label="期权用多少钱"></label><button class="btn gold" id="optBuy">买</button></div>
+      <div class="opt-step"><b>5</b><label class="amt-in"><span id="optAmtLbl">花多少钱</span><input id="optAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="不填用四分之一现金" aria-label="期权用多少钱"></label><button class="btn gold" id="optBuy">买</button></div>
       <div class="hint" id="optHint"></div>
       <div class="opt-table" id="optTable"></div>
     </div>
@@ -1156,7 +1159,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     <div class="panel">
       <h2 class="h-pink">赌场 <span>赌场永远赢，玩玩就好</span></h2>
       <p class="info" id="vipInfo"></p>
-      <div class="row betbox" style="margin-bottom:10px"><span class="small">这把押</span><b class="num" id="betShow"></b><div class="seg" id="betAmt"></div></div>
+      <div class="row betbox" style="margin-bottom:10px"><span class="small">这把押</span><b class="num" id="betShow"></b><div class="seg" id="betAmt"></div><label class="amt-in bet-in"><span>或自己填</span><input id="betIn" type="text" inputmode="decimal" autocomplete="off" placeholder="比如 5000" enterkeyhint="done" aria-label="自己填每把押多少"></label></div>
       <div class="cg-tabs" id="cgTabs" role="tablist" aria-label="赌桌"></div>
     </div>
 
@@ -1498,10 +1501,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { name: "夜猫电竞", code: "NCAT", p: 26, vol: 0.055, beta: 1.2, need: 5e4, sector: "游戏", ds: "办电竞比赛的，新游戏一火就猛涨" },
     { name: "星港银行", code: "SBNK", p: 64, vol: 0.022, beta: 1.0, need: 1e5, sector: "金融", ds: "大银行，动得慢，大盘好它就好" },
     { name: "霓虹能源", code: "NRGY", p: 15, vol: 0.04, beta: 0.9, need: 2e5, sector: "能源", ds: "卖电卖油的，政策消息多" },
-    { name: "量子彩票", code: "QLOT", p: 3.2, vol: 0.09, beta: 1.6, need: 5e5, sector: "博彩", ds: "涨跌停是 20%，最刺激也最危险", limit: 0.2 },
+    { name: "量子彩票", code: "QLOT", p: 3.2, vol: 0.09, beta: 1.6, need: 5e5, sector: "博彩", ds: "涨跌停是 30%，最刺激也最危险", limit: 0.3 },
     { name: "云端医药", code: "CMED", p: 88, vol: 0.05, beta: 0.8, need: 1e6, sector: "医药", ds: "做新药的，新药过审就暴涨，没过就暴跌" },
     { name: "赛博汽车", code: "CYBR", p: 210, vol: 0.05, beta: 1.4, need: 2e6, sector: "汽车", ds: "造电动车的明星股，一股就很贵" },
-    { name: "火星航天", code: "MARS", p: 9.9, vol: 0.1, beta: 1.8, need: 5e6, sector: "航天", ds: "涨跌停 20%，要么上天要么归零", limit: 0.2 },
+    { name: "火星航天", code: "MARS", p: 9.9, vol: 0.1, beta: 1.8, need: 5e6, sector: "航天", ds: "涨跌停 30%，要么上天要么归零", limit: 0.3 },
     { name: "霓虹控股", code: "NHLD", p: 500, vol: 0.018, beta: 1.0, need: 1e7, sector: "集团", ds: "整座城最大的公司，最稳也最贵" },
     { name: "绿野农业", code: "FARM", p: 12, vol: 0.035, beta: 0.6, need: 0, sector: "农业", ds: "种粮食的，天气和打仗都会影响它" },
     { name: "甜心食品", code: "SWET", p: 24, vol: 0.025, beta: 0.7, need: 0, sector: "食品", ds: "做零食饮料的，粮价糖价一涨它就难受" },
@@ -1580,7 +1583,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     [1e8, "称号 霓虹之王"],
   ];
   const PERKS = [
-    { id: "start", name: "起家本金", max: 10, ds: (l) => `破产或重来时多 ${fmt(5000 * l)}` },
+    { id: "start", name: "起家本金", max: 10, ds: (l) => `破产或重来时多 ${fmt(25000 * l)}` },
     { id: "income", name: "产业收入", max: 10, ds: (l) => `产业收入 +${l * 10}%` },
     { id: "fee", name: "鉴定费", max: 5, ds: (l) => `鉴定费 -${l * 10}%` },
     { id: "credit", name: "信用额度", max: 10, ds: (l) => `能借的钱 +${l * 50}%` },
@@ -1598,12 +1601,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const now = Date.now();
     return {
       v: 3, savedAt: now, tab: "stock", chartMode: "intra",
-      cash: 10000, debt: 0, due: null, peak: 10000, msDone: 0, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
-      biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25,
+      cash: 50000, debt: 0, due: null, peak: 50000, msDone: 2, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
+      biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25, betFix: 0,
       stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: [], accOn: "", hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
       offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], wagered: 0,
       fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0, nightN: 0, sick: null,
-      season: { n: 1, start: now, peak: 10000, gain: 0, loss: 0, bankrupts: 0 },
+      season: { n: 1, start: now, peak: 50000, gain: 0, loss: 0, bankrupts: 0 },
       mkt: { t: 0, day: 1, mood: 0, moodDays: 3, lastPush: 0, idxPrev: 1000, idxFix: 2 },
       stocks: STOCK_DEFS.map((d) => ({ p: d.p, prevClose: d.p, open: d.p, high: d.p, low: d.p, intra: [d.p], bars: [] })),
     };
@@ -1649,10 +1652,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   /* 计算 */
   const perk = (id) => S.perks[id] || 0;
-  const startCash = () => 10000 + 5000 * perk("start");
+  const startCash = () => 50000 + 25000 * perk("start"); // 12-05 倦猫：本金改 5 万
   const licObj = () => LICENSES[S.lic - 1];
   const avail = () => STOCK_DEFS.map((d, i) => i).filter((i) => STOCK_DEFS[i].need <= S.peak || S.pos[i]).sort((a, b) => (STOCK_DEFS[b].fund ? 1 : 0) - (STOCK_DEFS[a].fund ? 1 : 0) || STOCK_DEFS[a].need - STOCK_DEFS[b].need || a - b);
-  const limitOf = (i) => STOCK_DEFS[i].limit || 0.1;
+  const limitOf = (i) => STOCK_DEFS[i].limit || 0.2;
   const bizCount = (id) => S.biz[id] || 0;
   const bizCost = (b) => Math.round(b.base * Math.pow(1.15, bizCount(b.id)));
   const mgrCost = (b) => Math.round(b.base * 1.5);
@@ -1742,7 +1745,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     S.stocks.forEach((s, i) => {
       const d = STOCK_DEFS[i];
       if (d.fund) return;
-      let r = d.beta * mr + gauss() * d.vol * Math.sqrt(dt) * 0.05 + (Math.log(d.p) - Math.log(s.p)) * 0.0002 * dt; // 个股一天大约动 2% 到 8%
+      let r = d.beta * mr + gauss() * d.vol * Math.sqrt(dt) * 0.05 + (Math.log(d.p) - Math.log(s.p)) * 0.0002 * dt; // 平时一天大约动 2% 到 8%；大行情靠消息（12-05 倦猫：消息要有用）
       const sh = shocks[i];
       if (sh) {
         if (sh.delay > 0) sh.delay -= dt;
@@ -1783,13 +1786,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const i = pick(avail().filter((k) => !STOCK_DEFS[k].fund)), d = STOCK_DEFS[i], good = Math.random() < 0.5, kind = pick(["earn", "earn", "rumor", "rumor", "sector", "macro"]);
     if (kind === "earn") {
       log(`${d.name} 发财报，${good ? "赚得比大家预期的多" : "亏得比大家预期的多"}`, good ? "good" : "bad");
-      shock(i, good ? rnd(0.04, 0.09) : -rnd(0.04, 0.09), rnd(4, 8), rnd(0.5, 1.5));
+      shock(i, good ? rnd(0.08, 0.16) : -rnd(0.08, 0.16), rnd(40, 80), rnd(10, 20));
     } else if (kind === "rumor") {
       log(`${d.name}${good ? pick(["要被大公司收购", "拿下一笔大订单", "新品卖断货"]) : pick(["老板要跑路", "被查账", "大股东要卖股票"])}，真假未知`, "rumor");
-      if (Math.random() < 0.6) shock(i, good ? rnd(0.05, 0.12) : -rnd(0.05, 0.12), rnd(3, 6), rnd(1, 3));
+      if (Math.random() < 0.6) shock(i, good ? rnd(0.1, 0.2) : -rnd(0.1, 0.2), rnd(40, 70), rnd(12, 25));
     } else if (kind === "sector") {
       log(`${d.sector}行业${good ? "拿到政策扶持" : "被要求整顿"}，${d.name} 受影响`, good ? "good" : "bad");
-      shock(i, good ? rnd(0.03, 0.07) : -rnd(0.03, 0.07), rnd(5, 9), rnd(0.5, 2));
+      shock(i, good ? rnd(0.06, 0.13) : -rnd(0.06, 0.13), rnd(50, 90), rnd(10, 20));
     } else {
       log(good ? "央行降息，市场上的钱变多了，大盘普遍上涨" : "央行加息，市场上的钱变少了，大盘普遍下跌", "macro");
       S.mkt.mood = clamp(S.mkt.mood + (good ? 0.8 : -0.8), -1, 1); S.mkt.moodDays = 2;
@@ -1836,7 +1839,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       for (const t of d.tags) if (fx[t]) { lo += fx[t][0]; hi += fx[t][1]; hit = true; }
       if (!hit) return;
       let p = rnd(lo, hi) * scale; if (scale > 0 && Math.random() < 0.08) p = -p * 0.4; // 偶尔市场不按常理走
-      shock(i, Math.max(-0.5, p), rnd(6, 14), rnd(1, 4));
+      shock(i, Math.max(-0.5, p * 1.6), rnd(50, 100), rnd(10, 20));
       if (open.includes(i)) (lo + hi > 0 ? up : dn).push(d.name);
     });
     return { up, dn };
@@ -1858,7 +1861,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     fireWorld(ev, text, 1);
   }
   function tickWorld(dt) {
-    worldClock -= dt; if (worldClock <= 0) { worldClock = rnd(100, 160); worldEvent(); }
+    worldClock -= dt; if (worldClock <= 0) { worldClock = rnd(180, 260); worldEvent(); }
     for (let k = worldPending.length - 1; k >= 0; k--) {
       const w = worldPending[k]; w.left -= dt; if (w.left > 0) continue; worldPending.splice(k, 1);
       if (Math.random() < 0.65) fireWorld(w.ev, `证实了，${w.text}`, 0.75);
@@ -1957,7 +1960,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const K = Math.max(0.01, +(sp * (1 + (put ? -1 : 1) * S.optK)).toFixed(2));
     const o = { i, type: S.optType, K, exp: S.mkt.day + S.optDays, qty: 1 };
     const f = optFair(o), per = S.optType === "sput" ? f * OPT_BID : f * OPT_ASK;
-    const typed = parseAmt($("optAmt").value), amt = Math.floor(Math.min(S.cash, typed || S.cash * 0.1));
+    const typed = parseAmt($("optAmt").value), amt = Math.floor(Math.min(S.cash, typed || S.cash * 0.25));
     const qty = S.optType === "sput" ? Math.floor(amt / K) : per > 0.0001 ? Math.floor(amt / per) : 0;
     return { ...o, per, qty, amt, typed };
   }
@@ -2110,7 +2113,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     let stake;
     if (fromRide) stake = S.stake;
     else {
-      stake = Math.min(Math.floor(S.cash * S.betFrac), VIP[vipLv()].cap);
+      stake = betAmt();
       if (stake < 1) { $("wheelRes").textContent = "没钱下注了，去借钱页借点？"; return; }
       S.cash -= stake; S.stake = stake; S.rideBase = stake;
     }
@@ -2158,9 +2161,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const before = vipLv(); S.wagered += v;
     if (vipLv() > before) toast(`赌场升你做 ${VIP[vipLv()].name}，单次最多押 ${fmt(VIP[vipLv()].cap)}`, "gold");
   }
+  // 每把押多少：自己填了就按填的（现金不够就押光），没填按比例；都不超过会员上限
+  const betAmt = () => Math.max(0, Math.min(Math.floor(S.betFix > 0 ? Math.min(S.cash, S.betFix) : S.cash * S.betFrac), VIP[vipLv()].cap));
   function takeBet(resId) {
     if (S.cg || spinning || S.stake) { $(resId).textContent = "先把另一桌玩完"; return 0; }
-    const stake = Math.min(Math.floor(S.cash * S.betFrac), VIP[vipLv()].cap);
+    const stake = betAmt();
     if (stake < 1) { $(resId).textContent = "没钱下注了，去借钱页借点？"; return 0; }
     S.cash -= stake; addWager(stake); return stake;
   }
@@ -2443,35 +2448,35 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const PAWN = 0.3;
   const OUTFITS = [
     { id: "hoodie", name: "霓虹卫衣", price: 0, ds: "开张时穿的，不能当" },
-    { id: "tee", name: "夏日T恤短裤", price: 3e3, ds: "印着一根红色涨停箭头，凉快" },
-    { id: "bear", name: "熊市睡衣", price: 5e3, ds: "熊市限定，亏了也要穿得暖暖的" },
-    { id: "smaid", name: "夏日女仆装", price: 6e3, ds: "短袖蓬蓬裙配白围裙，夏天端冰饮" },
-    { id: "raincoat", name: "小黄雨衣", price: 7e3, ds: "下雨天也要去交易所" },
-    { id: "sailor", name: "水手服夏装", price: 9e3, ds: "短袖水手领，配红色领结" },
-    { id: "track", name: "粉色运动服", price: 1e4, ds: "一路小跑去抢开盘" },
-    { id: "overall", name: "背带短裤", price: 1.2e4, ds: "条纹短袖配牛仔背带，跑交易所很方便" },
-    { id: "maid", name: "咖啡厅女仆装", price: 1.5e4, ds: "长裙配围裙，端咖啡也端得稳" },
-    { id: "sundress", name: "柠檬无袖裙", price: 1.8e4, ds: "白底小柠檬，看着就清爽" },
-    { id: "beach", name: "海边度假装", price: 2.2e4, ds: "草帽配洋装，赚够了就去海边" },
-    { id: "tutu", name: "芭蕾纱裙", price: 2.4e4, ds: "踮着脚尖等涨停" },
-    { id: "detective", name: "鉴宝侦探风衣", price: 2.5e4, ds: "拿着放大镜，看走眼都显得专业" },
-    { id: "blazer", name: "学院制服", price: 2.6e4, ds: "放学就去看盘" },
-    { id: "cowgirl", name: "西部牛仔装", price: 2.9e4, ds: "专抓欠钱跑路的老板" },
-    { id: "yukata", name: "烟火浴衣", price: 3e4, ds: "看完烟火回来股票涨停" },
-    { id: "coat", name: "冬日大衣", price: 3.2e4, ds: "围巾一裹，熊市也不冷" },
-    { id: "suit", name: "交易员西装", price: 3.5e4, ds: "穿上像个正经操盘手" },
-    { id: "tennis", name: "网球裙套装", price: 4e4, ds: "薄荷色短袖 polo 配百褶裙" },
-    { id: "qipao", name: "红旗袍", price: 4.2e4, ds: "开门红就穿它" },
-    { id: "witch", name: "小魔女", price: 5.5e4, ds: "念个咒，绿的全变红" },
-    { id: "dealer", name: "荷官马甲", price: 6e4, ds: "赌场里最会发牌的那位" },
-    { id: "magic", name: "星光魔法装", price: 6.2e4, ds: "挥一下魔杖，K 线也不会变红" },
-    { id: "hanfu", name: "桃花汉服", price: 6.8e4, ds: "宽袖子一挥，满屏飘红" },
-    { id: "idol", name: "霓虹偶像打歌服", price: 7.8e4, ds: "舞台装，跳一段股价就涨" },
-    { id: "lucky", name: "招财红袄", price: 8.8e4, ds: "过年穿，图个财源滚滚" },
-    { id: "biker", name: "霓虹机车夹克", price: 9e4, ds: "夹克边会发蓝光" },
-    { id: "gown", name: "香槟晚礼服", price: 9.2e4, ds: "去霓虹集团年会穿" },
-    { id: "cyber", name: "赛博战衣", price: 9.6e4, ds: "霓虹灯下的夜班交易员" },
-    { id: "queen", name: "霓虹女王礼装", price: 9.9e4, ds: "霓虹女王的披风，站上榜首时穿" },
+    { id: "tee", name: "夏日T恤短裤", price: 5e4, ds: "印着一根红色涨停箭头，凉快" },
+    { id: "bear", name: "熊市睡衣", price: 5.3e4, ds: "熊市限定，亏了也要穿得暖暖的" },
+    { id: "smaid", name: "夏日女仆装", price: 5.6e4, ds: "短袖蓬蓬裙配白围裙，夏天端冰饮" },
+    { id: "raincoat", name: "小黄雨衣", price: 6e4, ds: "下雨天也要去交易所" },
+    { id: "sailor", name: "水手服夏装", price: 6.3e4, ds: "短袖水手领，配红色领结" },
+    { id: "track", name: "粉色运动服", price: 6.6e4, ds: "一路小跑去抢开盘" },
+    { id: "overall", name: "背带短裤", price: 7e4, ds: "条纹短袖配牛仔背带，跑交易所很方便" },
+    { id: "maid", name: "咖啡厅女仆装", price: 7.3e4, ds: "长裙配围裙，端咖啡也端得稳" },
+    { id: "sundress", name: "柠檬无袖裙", price: 7.6e4, ds: "白底小柠檬，看着就清爽" },
+    { id: "beach", name: "海边度假装", price: 8e4, ds: "草帽配洋装，赚够了就去海边" },
+    { id: "tutu", name: "芭蕾纱裙", price: 8.3e4, ds: "踮着脚尖等涨停" },
+    { id: "detective", name: "鉴宝侦探风衣", price: 8.6e4, ds: "拿着放大镜，看走眼都显得专业" },
+    { id: "blazer", name: "学院制服", price: 9e4, ds: "放学就去看盘" },
+    { id: "cowgirl", name: "西部牛仔装", price: 9.3e4, ds: "专抓欠钱跑路的老板" },
+    { id: "yukata", name: "烟火浴衣", price: 9.6e4, ds: "看完烟火回来股票涨停" },
+    { id: "coat", name: "冬日大衣", price: 1e5, ds: "围巾一裹，熊市也不冷" },
+    { id: "suit", name: "交易员西装", price: 1.03e5, ds: "穿上像个正经操盘手" },
+    { id: "tennis", name: "网球裙套装", price: 1.06e5, ds: "薄荷色短袖 polo 配百褶裙" },
+    { id: "qipao", name: "红旗袍", price: 1.1e5, ds: "开门红就穿它" },
+    { id: "witch", name: "小魔女", price: 1.13e5, ds: "念个咒，绿的全变红" },
+    { id: "dealer", name: "荷官马甲", price: 1.16e5, ds: "赌场里最会发牌的那位" },
+    { id: "magic", name: "星光魔法装", price: 1.2e5, ds: "挥一下魔杖，K 线也不会变红" },
+    { id: "hanfu", name: "桃花汉服", price: 1.23e5, ds: "宽袖子一挥，满屏飘红" },
+    { id: "idol", name: "霓虹偶像打歌服", price: 1.26e5, ds: "舞台装，跳一段股价就涨" },
+    { id: "lucky", name: "招财红袄", price: 1.3e5, ds: "过年穿，图个财源滚滚" },
+    { id: "biker", name: "霓虹机车夹克", price: 1.33e5, ds: "夹克边会发蓝光" },
+    { id: "gown", name: "香槟晚礼服", price: 1.36e5, ds: "去霓虹集团年会穿" },
+    { id: "cyber", name: "赛博战衣", price: 1.4e5, ds: "霓虹灯下的夜班交易员" },
+    { id: "queen", name: "霓虹女王礼装", price: 1.49e5, ds: "霓虹女王的披风，站上榜首时穿" },
   ];
   const ACCS = [
     { id: "ribbon", slot: "head", name: "大红蝴蝶结", price: 8e3, ds: "绑在头顶，开门红" },
@@ -2494,7 +2499,42 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { id: "mech", slot: "back", name: "霓虹机翼", price: 9.9e4, ds: "会发蓝光的机械翅膀" },
     { id: "balloon", slot: "side", name: "爱心气球", price: 5e3, ds: "飘在旁边，一直跟着" },
     { id: "ghost", slot: "side", name: "小幽灵跟班", price: 4e4, ds: "一只不吓人的小幽灵" },
-  ];
+    { id: "sprout", slot: "head", name: "头顶小草", price: 5e3, ds: "长出来了，说明要发芽了" },
+    { id: "flowerclip", slot: "head", name: "大花发夹", price: 1.2e4, ds: "别在耳朵上面，香香的" },
+    { id: "beret", slot: "head", name: "红色贝雷帽", price: 2.2e4, ds: "歪戴一点，像个画家" },
+    { id: "bearears", slot: "head", name: "小熊耳朵", price: 2.8e4, ds: "熊市也要可可爱爱" },
+    { id: "headphones", slot: "head", name: "霓虹耳机", price: 3.6e4, ds: "听着歌盯盘" },
+    { id: "tiara", slot: "head", name: "小皇冠", price: 8.5e4, ds: "金光闪闪，股神专用" },
+    { id: "bandaid", slot: "face", name: "创可贴", price: 2e3, ds: "跌倒了贴一下又是一条好汉" },
+    { id: "mask", slot: "face", name: "白口罩", price: 3e3, ds: "亏钱的时候不想被认出来" },
+    { id: "blushy", slot: "face", name: "爱心腮红", price: 4e3, ds: "脸上两颗小爱心" },
+    { id: "whiskers", slot: "face", name: "猫咪胡须", price: 8e3, ds: "画上去的，喵" },
+    { id: "eyepatch", slot: "face", name: "海盗眼罩", price: 1.8e4, ds: "一只眼睛看涨，一只看跌" },
+    { id: "monocle", slot: "face", name: "单片眼镜", price: 2.6e4, ds: "看财报的时候显得很有学问" },
+    { id: "sunglasses", slot: "face", name: "黑超墨镜", price: 4.5e4, ds: "亏多少都面不改色" },
+    { id: "pixel", slot: "face", name: "像素墨镜", price: 6.6e4, ds: "赚翻了才戴" },
+    { id: "bee", slot: "back", name: "小蜜蜂翅膀", price: 1.2e4, ds: "勤劳的小蜜蜂，天天打工" },
+    { id: "fairy", slot: "back", name: "妖精翅膀", price: 3e4, ds: "透明的，会反光" },
+    { id: "crow", slot: "back", name: "黑羽翅膀", price: 7e4, ds: "做空赚到钱的人才配" },
+    { id: "flame", slot: "back", name: "火焰翅膀", price: 8e4, ds: "股价烧起来了" },
+    { id: "ice", slot: "back", name: "冰晶翅膀", price: 8.4e4, ds: "套牢的时候特别冷静" },
+    { id: "dragon", slot: "back", name: "红龙翅膀", price: 9.2e4, ds: "龙头股的气势" },
+    { id: "pigtail", slot: "tail", name: "小猪卷尾", price: 5e3, ds: "卷卷的，像 K 线绕回来" },
+    { id: "bunnytail", slot: "tail", name: "兔尾巴球", price: 8e3, ds: "一团白白软软的" },
+    { id: "shiba", slot: "tail", name: "柴犬卷尾", price: 2.6e4, ds: "摇一摇，好运来" },
+    { id: "squirrel", slot: "tail", name: "松鼠大尾巴", price: 4.2e4, ds: "会存粮的松鼠，也会存钱" },
+    { id: "tiger", slot: "tail", name: "老虎尾巴", price: 5.8e4, ds: "虎年一路涨" },
+    { id: "wolftail", slot: "tail", name: "狼尾巴", price: 6.4e4, ds: "毛茸茸的，独来独往" },
+    { id: "dragontail", slot: "tail", name: "红龙尾巴", price: 8.8e4, ds: "跟红龙翅膀是一套" },
+    { id: "bubbles", slot: "side", name: "泡泡", price: 3e3, ds: "跟股市一样，一戳就破" },
+    { id: "chick", slot: "side", name: "小黄鸡", price: 1e4, ds: "站在脚边叽叽叫" },
+    { id: "bearpal", slot: "side", name: "小熊跟班", price: 2e4, ds: "熊市里陪你一起趴着" },
+    { id: "starbuddy", slot: "side", name: "星星精灵", price: 2.8e4, ds: "会眨眼的小星星" },
+    { id: "goldfish", slot: "side", name: "招财金鱼", price: 3.6e4, ds: "年年有余" },
+    { id: "lantern", slot: "side", name: "红灯笼", price: 4.8e4, ds: "过年挂一盏，红红火火" },
+    { id: "bullpal", slot: "side", name: "小牛跟班", price: 6e4, ds: "牛市小牛，一直往上冲" },
+    { id: "moneybag", slot: "side", name: "钱袋子", price: 8.8e4, ds: "鼓鼓的，看着就安心" },
+  ].sort((a, b) => a.price - b.price);
   const SLOT_NAME = { head: "头上", face: "脸上", back: "背后", tail: "尾巴", side: "身边" };
   // 发型：back 后面的头发、sides 两边垂下来的、bangs 刘海、x 马尾丸子之类、ahoge 呆毛
   const HAIRS = [
@@ -2518,7 +2558,17 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { id: "wavy", name: "大波浪", price: 3.5e4, ds: "成熟一点的卷发", back: "wavy", sides: "long", bangs: "part" },
     { id: "buntails", name: "包子双马尾", price: 4.5e4, ds: "丸子下面再垂两条", back: "bob", sides: "locks", bangs: "zig", x: ["buns", "bunTails"] },
     { id: "drills", name: "大小姐钻头卷", price: 6e4, ds: "有钱人家才留得起", back: "long", sides: "hime", bangs: "straight", x: ["drills"] },
-  ];
+    { id: "messybun", name: "随手丸子", price: 1.4e4, ds: "起晚了随手一盘", back: "short", sides: "short", bangs: "messy", x: ["topBun"], ahoge: 0 },
+    { id: "spiky", name: "刺猬头", price: 1.6e4, ds: "每一根都在喊涨", back: "spiky", sides: "short", bangs: "messy", ahoge: 2 },
+    { id: "longpart", name: "中分长直", price: 2e4, ds: "中间一分，看着很会理财", back: "long", sides: "long", bangs: "part" },
+    { id: "lowbuns", name: "低丸子", price: 2.2e4, ds: "两个小包子垂在耳朵下面", back: "short", sides: "short", bangs: "straight", x: ["lowBuns"] },
+    { id: "catear", name: "猫耳头", price: 3.2e4, ds: "头发扎成两只猫耳朵", back: "bob", sides: "short", bangs: "zig", x: ["catTufts"], ahoge: 0 },
+    { id: "himelong", name: "长姬发", price: 3.6e4, ds: "齐刘海配长直发，安安静静", back: "long", sides: "hime", bangs: "straight", ahoge: 0 },
+    { id: "crownbraid", name: "皇冠编发", price: 4.8e4, ds: "辫子绕头一圈，像戴了顶皇冠", back: "shoulder", sides: "locks", bangs: "part", x: ["crownBraid"], ahoge: 0 },
+    { id: "twincurl", name: "卷卷双马尾", price: 5e4, ds: "两边一圈一圈卷下来", back: "bob", sides: "locks", bangs: "zig", x: ["twinCurl"] },
+    { id: "ponycurl", name: "卷卷高马尾", price: 5.5e4, ds: "高高扎起再烫卷", back: "short", sides: "short", bangs: "side", x: ["ponyCurl"], ahoge: 0 },
+    { id: "twinlong", name: "落地双马尾", price: 7e4, ds: "长到快拖地，偶像同款", back: "bob", sides: "locks", bangs: "zig", x: ["twinLong"] },
+  ].sort((a, b) => a.price - b.price);
   // 颜色免费换：发色 [渐变上, 渐变下, 主色, 暗色, 亮色]、肤色 [主, 暗]、眼睛 [上, 中, 下]
   const HAIR_COLORS = [
     { id: "pink", name: "樱花粉", c: ["#ffb8dc", "#f064ab", "#ff8fc8", "#d9539a", "#ffe0f0"] },
@@ -2636,6 +2686,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     wavy: (G) => `<path d="M60 13C31 13 18 33 20 57C16 68 24 77 19 88C15 98 24 106 21 116Q29 122 37 116Q44 121 50 115L70 115Q76 121 83 116Q91 122 99 116C96 106 105 98 101 88C96 77 104 68 100 57C102 33 89 13 60 13Z" fill="${G}"/>` + strand("M24 66Q20 76 24 86Q28 96 24 106M96 66Q100 76 96 86Q92 96 96 106"),
     curly: (G) => HAIR_BACK.shoulder(G) + [[60, 15, 14], [41, 19, 12], [79, 19, 12], [28, 32, 11], [92, 32, 11], [22, 48, 11], [98, 48, 11], [22, 64, 10.5], [98, 64, 10.5], [27, 78, 9.5], [93, 78, 9.5], [37, 84, 7.5], [83, 84, 7.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${G}"/>`).join("") + strand("M17 46Q20 42 25 44M15 62Q19 58 24 61M103 46Q100 42 95 44M105 62Q101 58 96 61M22 76Q25 73 29 75M98 76Q95 73 91 75"),
     wolf: (G) => `<path d="M60 13C33 13 21 32 22 54L17 67L26 65L21 80L31 73L32 87L40 76L80 76L88 87L89 73L99 80L94 65L103 67L98 54C99 32 87 13 60 13Z" fill="${G}"/>` + strand("M25 66L29 60M30 74L33 66M95 66L91 60M90 74L87 66"),
+    spiky: (G) => `<path d="M60 11L65 3L70 13L79 6L80 16L90 12L88 23L98 23L93 32L101 39L94 45L98 55L92 59L92 64L28 64L28 59L22 55L26 45L19 39L27 32L22 23L32 23L30 12L40 16L41 6L50 13L55 3Z" fill="${G}" stroke-linejoin="round"/>` + strand("M30 40L25 36M33 30L29 24M90 40L95 36M87 30L91 24"),
   };
   const HAIR_SIDE = {
     locks: (G) => `<path d="M33.5 44C27 56 28 70 31.5 80Q35 78 37 72C37 62 37 52 39 46Z" fill="${G}"/><path d="M86.5 44C93 56 92 70 88.5 80Q85 78 83 72C83 62 83 52 81 46Z" fill="${G}"/>`,
@@ -2662,6 +2713,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     drills: { d: (G) => both([0, 1, 2, 3, 4].map((i) => `<ellipse cx="${23 - i * .4}" cy="${56 + i * 12.5}" rx="${10 - i * 1.3}" ry="7.2" fill="${G}" stroke="${HAIR_D}" stroke-width=".8"/>`).join("") + `<path d="M31 40C24 44 20 50 22 56" stroke="${G}" stroke-width="7" fill="none"/>` + tie(31, 42, 3)) },
     braids: { front: true, d: (G) => both([0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="${33.5 + i * .5}" cy="${72 + i * 7.2}" rx="${5 - i * .25}" ry="4.6" fill="${G}" stroke="${HAIR_D}" stroke-width=".8"/>`).join("") + tie(36.4, 114.5, 2.6) + `<path d="M34.5 117Q36.4 124 38.5 117Z" fill="${HAIR}"/>`) },
     sideBraid: { front: true, d: (G) => [0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="${86 - i * 1.3}" cy="${76 + i * 7}" rx="${5.2 - i * .25}" ry="4.6" fill="${G}" stroke="${HAIR_D}" stroke-width=".8"/>`).join("") + tie(78.3, 118, 2.6) + `<path d="M76.5 120Q78 127 80.3 120Z" fill="${HAIR}"/>` },
+    twinLong: { d: (G) => both(`<path d="M34 28C11 21 1 49 5 76C8 99 3 121 11 147C18 133 21 116 21 99C21 75 25 50 37 37Z" fill="${G}"/>` + strand("M14 52Q10 78 13 104Q12 124 14 140M21 46Q17 72 18 98") + tie(33, 31, 3.4)) },
+    catTufts: { d: (G) => both(`<path d="M35 27L32 4Q43 9 51 19Z" fill="${G}"/><path d="M37 22L35.5 10Q41.5 13 46 18.5Z" fill="${HAIR_D}" opacity=".45"/>`) },
+    crownBraid: { d: (G) => [-168, -150, -132, -114, -96, -78, -60, -42, -24, -6].map((a) => { const r = a * Math.PI / 180, x = 60 + 37 * Math.cos(r), y = 47 + 35 * Math.sin(r); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6" ry="4.4" transform="rotate(${a + 90} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${G}" stroke="${HAIR_D}" stroke-width=".8"/>`; }).join("") + flower(25, 42, 3, "#ffffff") + flower(30, 33, 2.2, "#ff8fc8") },
+    twinCurl: { d: (G) => both([[24, 36, 8.5], [16, 50, 8.5], [19, 65, 8], [13, 79, 7.5], [18, 93, 7], [12, 106, 6.2], [16, 117, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${G}" stroke="${HAIR_D}" stroke-width=".7"/><path d="M${x - r * .6} ${y - r * .1}Q${x} ${y - r * .9} ${x + r * .6} ${y - r * .1}" stroke="${HAIR_L}" stroke-width="1" fill="none" opacity=".6"/>`).join("") + tie(33, 31, 3.2)) },
+    ponyCurl: { d: (G) => [[84, 17, 7.5], [96, 22, 8.5], [102, 36, 8.5], [97, 50, 8], [103, 63, 7.5], [97, 76, 7], [102, 88, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${G}" stroke="${HAIR_D}" stroke-width=".7"/><path d="M${x - r * .6} ${y - r * .1}Q${x} ${y - r * .9} ${x + r * .6} ${y - r * .1}" stroke="${HAIR_L}" stroke-width="1" fill="none" opacity=".6"/>`).join("") + tie(75, 20, 3.4) },
+    lowBuns: { d: (G) => both(`<circle cx="27" cy="71" r="9.5" fill="${G}"/>` + strand("M21 69Q27 61 33 68Q29 75 24 72", .55) + tie(34, 63, 2.6)) },
   };
   function hairParts(h, G) {
     const xs = (h.x || []).map((k) => HAIR_X[k]).filter(Boolean);
@@ -2909,6 +2966,41 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     deviltail: `<path d="M63 114C80 126 101 118 98 102C97 95 100 90 104 89" stroke="#7a2bd6" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M104 81.5L110 89.5L104.5 92.5L99.5 88Z" fill="#7a2bd6" stroke="#4a148c" stroke-width=".8"/>`,
     balloon: `<g class="nn-bob"><path d="M14 107Q17 120 22 136" stroke="#ffffff" stroke-width=".8" fill="none" opacity=".7"/><path d="M14 93c-3-6-12-4-11 3 1 5 6 8 11 12 5-4 10-7 11-12 1-7-8-9-11-3z" fill="#ff2e88" stroke="#fff" stroke-width=".7"/><path d="M7.5 94.5Q8.5 92 11 92" stroke="#fff" stroke-width="1.1" fill="none" opacity=".8"/></g>`,
     ghost: `<g class="nn-bob"><path d="M5 126V113a9 9 0 0 1 18 0V126l-3-2.4-3 2.4-3-2.4-3 2.4-3-2.4Z" fill="#f6f2ff" stroke="#b9a6ff" stroke-width=".9"/><circle cx="11" cy="114" r="1.3" fill="#2a2235"/><circle cx="17" cy="114" r="1.3" fill="#2a2235"/><ellipse cx="14" cy="118.5" rx="1.6" ry="1.2" fill="#ff7aa8"/><ellipse cx="8.5" cy="117" rx="1.4" ry=".8" fill="#ff9ec9" opacity=".7"/><ellipse cx="19.5" cy="117" rx="1.4" ry=".8" fill="#ff9ec9" opacity=".7"/></g>`,
+    sprout: `<path d="M60 16Q59 9 61 4" stroke="#3fb04f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M61 5.5Q54 -1.5 50 4.5Q55 8.5 61 5.5Z" fill="#6fd46a" stroke="#3fb04f" stroke-width=".6"/><path d="M61 5Q67 -2.5 72 3Q67 8 61 5Z" fill="#8ae07e" stroke="#3fb04f" stroke-width=".6"/>`,
+    flowerclip: `<ellipse cx="88" cy="38" rx="3.4" ry="1.6" transform="rotate(40 88 38)" fill="#5cc46a"/><ellipse cx="74" cy="36" rx="3.4" ry="1.6" transform="rotate(-30 74 36)" fill="#5cc46a"/>` + flower(81, 31, 5.4, "#ff5fa8") + `<circle cx="81" cy="31" r="2" fill="#fff3a6"/>`,
+    beret: `<g transform="rotate(-12 56 18)"><ellipse cx="56" cy="16.5" rx="25" ry="9.5" fill="#d62f4f"/><path d="M33 20Q56 27 79 20" stroke="#a81e3a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M56 7.5V4" stroke="#d62f4f" stroke-width="2.6" stroke-linecap="round"/><path d="M42 12Q50 8.5 60 9" stroke="#fff" stroke-width="1" fill="none" opacity=".35"/></g>`,
+    bearears: `<path d="M33 35Q60 12 87 35" stroke="#8a5a3a" stroke-width="2.4" fill="none"/>` + both(`<circle cx="37" cy="20" r="8" fill="#a8703f" stroke="#7a4a1e" stroke-width=".8"/><circle cx="37" cy="20.5" r="4.4" fill="#f3c49a"/>`),
+    headphones: `<path d="M29 54Q26 13 60 11Q94 13 91 54" stroke="#2a2235" stroke-width="3.8" fill="none"/><path d="M33 34Q38 16 60 14" stroke="#19e6ff" stroke-width="1.2" fill="none" opacity=".8"/>` + both(`<rect x="23" y="46" width="11" height="17" rx="4.5" fill="#ff2e88" stroke="#2a2235" stroke-width="1.4"/><rect x="25.5" y="49" width="3" height="11" rx="1.5" fill="#fff" opacity=".45"/>`),
+    tiara: `<path d="M46 23L48 11L54 18L60 6L66 18L72 11L74 23Q60 19.5 46 23Z" fill="#ffd23f" stroke="#c98a00" stroke-width=".9" stroke-linejoin="round"/><circle cx="60" cy="15.5" r="2.2" fill="#ff2e88" stroke="#fff" stroke-width=".5"/><circle cx="48" cy="11" r="1.4" fill="#19e6ff"/><circle cx="72" cy="11" r="1.4" fill="#19e6ff"/><circle cx="60" cy="6" r="1.4" fill="#fff"/>`,
+    bandaid: `<g transform="rotate(-28 81 68)"><rect x="74" y="65.4" width="14" height="5.2" rx="2.6" fill="#f2c79a" stroke="#d9a574" stroke-width=".6"/><rect x="79" y="65.4" width="4" height="5.2" fill="#e8b384"/><circle cx="80" cy="67" r=".4" fill="#c98a5a"/><circle cx="82" cy="69" r=".4" fill="#c98a5a"/></g>`,
+    mask: `<path d="M41 65Q60 61 79 65L77 77Q60 85 43 77Z" fill="#f4f4f8" stroke="#c9c6d6" stroke-width=".8"/><path d="M45 69.5Q60 66.5 75 69.5M45 73.5Q60 71.5 75 73.5" stroke="#d8d4e4" stroke-width=".7" fill="none"/><path d="M41 66L34 58M79 66L86 58" stroke="#e4e0ee" stroke-width="1"/>`,
+    blushy: [[39.5, 69], [80.5, 69]].map(([x, y]) => `<path d="M${x} ${y + 3.4}l-3.6-3.4c-1.8-1.9.6-4.6 3.6-2.3 3-2.3 5.4.4 3.6 2.3z" fill="#ff4f8e" stroke="#fff" stroke-width=".5"/>`).join(""),
+    whiskers: `<path d="M33 65.5L43.5 68M32.5 70.5H43.5M33 75.5L43.5 73M87 65.5L76.5 68M87.5 70.5H76.5M87 75.5L76.5 73" stroke="#3a1838" stroke-width=".9" stroke-linecap="round"/><path d="M58.4 68.4H61.6L60 70.2Z" fill="#ff7aa8" stroke="#3a1838" stroke-width=".5"/>`,
+    eyepatch: `<path d="M33 50L87 43" stroke="#1a1424" stroke-width="1.5"/><path d="M38.5 54Q47 49 55.5 54Q56.5 66 47 69.5Q37.5 66 38.5 54Z" fill="#1a1424"/><path d="${starPath(47, 60, 3.2, 1.4)}" fill="#ffd23f"/>`,
+    monocle: `<circle cx="73" cy="60" r="9.4" fill="#ffffff" fill-opacity=".14" stroke="#d4a017" stroke-width="1.9"/><path d="M67.5 55Q70 52.6 73 52.6" stroke="#fff" stroke-width="1" fill="none" opacity=".75"/><path d="M80.5 65.5Q86 80 81 96" stroke="#d4a017" stroke-width=".8" fill="none"/>`,
+    sunglasses: `<path d="M37.5 54.5H56Q56 66.5 46.8 66.5Q37.5 66.5 37.5 54.5ZM64 54.5H82.5Q82.5 66.5 73.2 66.5Q64 66.5 64 54.5Z" fill="#141018" stroke="#2a2235" stroke-width="1.2"/><path d="M56 56Q60 54 64 56M37.5 55L33 52M82.5 55L87 52" stroke="#2a2235" stroke-width="1.6" fill="none"/><path d="M40.5 57.5H45.5M66.5 57.5H71.5" stroke="#fff" stroke-width="1.1" opacity=".5"/>`,
+    pixel: `<g fill="#111"><rect x="35" y="53" width="50" height="4"/><rect x="38" y="57" width="18" height="4"/><rect x="41" y="61" width="12" height="3.5"/><rect x="64" y="57" width="18" height="4"/><rect x="67" y="61" width="12" height="3.5"/></g><g fill="#fff"><rect x="40" y="57" width="3.5" height="2.2"/><rect x="66" y="57" width="3.5" height="2.2"/></g>`,
+    bee: both(`<ellipse cx="27" cy="78" rx="15" ry="8.5" transform="rotate(-32 27 78)" fill="#eaf9ff" fill-opacity=".85" stroke="#8fd0ff" stroke-width="1"/><ellipse cx="30" cy="97" rx="10.5" ry="6.2" transform="rotate(24 30 97)" fill="#eaf9ff" fill-opacity=".85" stroke="#8fd0ff" stroke-width="1"/><path d="M44 89Q30 82 17 72M44 93Q34 96 24 101" stroke="#8fd0ff" stroke-width=".7" fill="none"/>`),
+    fairy: both(`<path d="M50 92C40 70 22 57 9 61C5 73 22 89 50 95Z" fill="#9ff7e0" fill-opacity=".55" stroke="#5fe0c0" stroke-width="1"/><path d="M50 97C38 100 21 108 17 119C28 123 42 112 50 100Z" fill="#c8b6ff" fill-opacity=".6" stroke="#9f86ff" stroke-width="1"/><path d="M48 93Q30 74 13 64M48 99Q32 106 20 118" stroke="#fff" stroke-width=".6" opacity=".75" fill="none"/>` + spark4(14, 66, 2.6, "#fff")),
+    crow: both(`<path d="M49 93C37 76 17 67 5 75C11 79 9 84 5 88C13 90 11 95 8 100C17 101 17 106 15 111C27 109 40 103 50 99Z" fill="#3b2d55" stroke="#a894d8" stroke-width="1.1"/><path d="M45 92Q30 84 14 82M44 97Q30 93 16 95M42 100Q32 101 22 105" stroke="#8a76bc" stroke-width="1" fill="none"/>`),
+    flame: both(`<path d="M50 97C36 93 21 97 9 87C17 85 15 79 7 72C19 72 21 66 17 57C27 63 33 61 35 52C40 65 46 74 50 88Z" fill="#ff6a1a" stroke="#ffd23f" stroke-width="1" stroke-linejoin="round"/><path d="M48 95C40 91 30 91 21 85C27 83 25 78 21 74C29 76 32 71 32 65C37 72 43 80 48 90Z" fill="#ffd23f" opacity=".85"/>`),
+    ice: both(`<path d="M50 92L31 59L26 73L10 65L18 81L3 85L19 93L11 106L50 99Z" fill="#bff4ff" fill-opacity=".65" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/><path d="M48 93L31 59M47 95L10 65M46 97L3 85M47 98L11 106" stroke="#7fe0ff" stroke-width=".8"/>` + spark4(20, 72, 2.4, "#fff")),
+    dragon: both(`<path d="M50 90L30 57L27 66L8 61L16 74L2 80L14 88L5 98L20 98L15 109Q30 98 50 100Z" fill="#c0263a" stroke="#ffb03c" stroke-width="1.1" stroke-linejoin="round"/><path d="M48 92L27 66M47 95L2 80M46 98L5 98M47 99L15 109" stroke="#ffb03c" stroke-width=".8" opacity=".7"/>`),
+    pigtail: `<path d="M68 111Q83 117 88 109Q91 102 85.5 101.5Q80.5 102 83 107Q86.5 111 92 106" stroke="#ff9ec9" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    bunnytail: [[86, 112, 6], [90.5, 108, 4.2], [91, 116, 4], [82, 117.5, 3.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" stroke="#ddd6ea" stroke-width=".7"/>`).join(""),
+    shiba: `<path d="M66 108C81 113 97 105 95 90C93 79 82 79 82 88C82 94 90 94 88 99C84 104 74 104 66 102Z" fill="#e8913a" stroke="#b86a20" stroke-width=".9"/><path d="M84 88C84 83.5 90 83.5 91.5 89C91.5 94 86.5 96 86.5 92Z" fill="#fff4e8"/>`,
+    squirrel: `<path d="M64 112C86 118 104 104 100 84C97 70 104 58 96 48C88 40 77 46 82 54C88 50 92 56 88 64C84 74 90 88 84 96C80 102 72 104 64 104Z" fill="#b8743a" stroke="#7a4a1e" stroke-width=".9"/><path d="M91 58C93 66 88 78 92 88" stroke="#e0a868" stroke-width="2.5" fill="none" opacity=".7" stroke-linecap="round"/>`,
+    tiger: `<path d="M64 112C84 124 104 116 102 96C101 88 104 82 108 80" stroke="#ff9a2e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M64 112C84 124 104 116 102 96C101 88 104 82 108 80" stroke="#2a1a10" stroke-width="5.2" fill="none" stroke-dasharray="2.2 6.5" stroke-dashoffset="-4"/>`,
+    wolftail: `<path d="M64 108C80 108 96 112 104 124C108 132 104 140 98 138C96 130 90 124 80 120C74 118 68 116 64 116Z" fill="#8a8fa3" stroke="#5a5e70" stroke-width=".9"/><path d="M98 138C102 136 106 132 105.5 126C101.5 130 99 134 98 138Z" fill="#eef1f8"/><path d="M80 114Q92 118 100 128" stroke="#b8bccb" stroke-width="1" fill="none"/>`,
+    dragontail: `<path d="M62 106C80 110 98 118 108 106C110 103 112 100 112 96C104 102 96 108 84 104C76 102 70 100 62 98Z" fill="#c0263a" stroke="#7a1020" stroke-width=".9"/><path d="M78 102L81 96.5L84 103ZM90 105.5L94 100L96 106ZM101 104L106 98.5L106 105Z" fill="#ffb03c"/><path d="M112 96L116 92L113.5 99Z" fill="#ffb03c"/>`,
+    bubbles: `<g class="nn-bob">` + [[11, 98, 5.5], [20, 86, 3.2], [8, 117, 3.8], [17, 108, 2.4], [106, 38, 4.2], [113, 50, 2.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c8f2ff" fill-opacity=".25" stroke="#bff4ff" stroke-width=".8"/><path d="M${x - r * .5} ${y - r * .2}Q${x - r * .4} ${y - r * .6} ${x} ${y - r * .6}" stroke="#fff" stroke-width=".8" fill="none"/>`).join("") + `</g>`,
+    chick: `<ellipse cx="14" cy="148" rx="8" ry="1.6" fill="rgba(0,0,0,.25)"/><ellipse cx="14" cy="141" rx="7.2" ry="6.2" fill="#ffe14a"/><circle cx="17" cy="134" r="4.8" fill="#ffe14a"/><path d="M21.2 133.5L24.5 134.6L21.2 135.8Z" fill="#ff9a2e"/><circle cx="18.6" cy="132.8" r=".9" fill="#2a2235"/><path d="M8 140Q11 137 13 141" stroke="#e8c020" stroke-width="1" fill="none"/><path d="M12 147V149M16 147V149" stroke="#ff9a2e" stroke-width="1"/>`,
+    bearpal: `<g class="nn-bob"><circle cx="7.5" cy="108" r="3.4" fill="#a8703f"/><circle cx="20.5" cy="108" r="3.4" fill="#a8703f"/><circle cx="14" cy="115" r="8" fill="#a8703f" stroke="#7a4a1e" stroke-width=".7"/><ellipse cx="14" cy="118.5" rx="4" ry="3" fill="#f3c49a"/><ellipse cx="14" cy="117.2" rx="1.4" ry="1" fill="#2a2235"/><circle cx="11" cy="113.5" r="1.1" fill="#2a2235"/><circle cx="17" cy="113.5" r="1.1" fill="#2a2235"/></g>`,
+    starbuddy: `<g class="nn-bob"><path d="${starPath(15, 101, 9, 4.4)}" fill="#ffd23f" stroke="#fff3a6" stroke-width=".8" stroke-linejoin="round"/><circle cx="12.6" cy="101" r="1" fill="#2a2235"/><circle cx="17.4" cy="101" r="1" fill="#2a2235"/><path d="M13.5 103.5Q15 104.8 16.5 103.5" stroke="#2a2235" stroke-width=".7" fill="none"/></g>` + spark4(26, 92, 2.4, "#fff"),
+    goldfish: `<g class="nn-bob"><path d="M20 94L27 89L26 94L27 99Z" fill="#ff7a2e" stroke="#ffd0a0" stroke-width=".5"/><ellipse cx="14" cy="94" rx="7.5" ry="5" fill="#ff8a2e" stroke="#ffd0a0" stroke-width=".6"/><path d="M12 89.5Q15 86.5 18 89.5" fill="#ff7a2e"/><circle cx="10" cy="93" r="1.1" fill="#2a2235"/><circle cx="6" cy="86" r="1.6" fill="none" stroke="#bff4ff" stroke-width=".6"/><circle cx="3.6" cy="80.5" r="1.1" fill="none" stroke="#bff4ff" stroke-width=".6"/></g>`,
+    lantern: `<g class="nn-bob"><path d="M14 80V86" stroke="#c98a00" stroke-width=".8"/><rect x="9.5" y="85.5" width="9" height="2.6" rx="1" fill="#ffd23f"/><ellipse cx="14" cy="96" rx="9.5" ry="8.4" fill="#e0262f" stroke="#ffb03c" stroke-width=".7"/><path d="M14 87.8V104.2M8 89.5Q5.5 96 8 102.5M20 89.5Q22.5 96 20 102.5" stroke="#ffb03c" stroke-width=".6" fill="none" opacity=".8"/><rect x="9.5" y="103.6" width="9" height="2.6" rx="1" fill="#ffd23f"/><path d="M12.5 106.2V113M14 106.2V114M15.5 106.2V113" stroke="#ffd23f" stroke-width=".8"/></g>`,
+    bullpal: `<g class="nn-bob"><path d="M7.5 110Q2 104 3.5 99Q6.5 104 10.5 107ZM20.5 110Q26 104 24.5 99Q21.5 104 17.5 107Z" fill="#fff4d6" stroke="#c9a060" stroke-width=".6"/><path d="M5.5 112L1.5 113.6L5.5 115.6ZM22.5 112L26.5 113.6L22.5 115.6Z" fill="#e0453a"/><ellipse cx="14" cy="115" rx="8.4" ry="7.4" fill="#e0453a" stroke="#a82a20" stroke-width=".7"/><ellipse cx="14" cy="119.6" rx="5.2" ry="3.3" fill="#ffb3a8"/><circle cx="12" cy="119.6" r=".8" fill="#7a1a10"/><circle cx="16" cy="119.6" r=".8" fill="#7a1a10"/><circle cx="11" cy="113" r="1.2" fill="#2a2235"/><circle cx="17" cy="113" r="1.2" fill="#2a2235"/><path d="M25 96L25 88M22.4 90.6L25 88L27.6 90.6" stroke="#ff2e55" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+    moneybag: `<g class="nn-bob"><path d="M10.5 114Q14 117 17.5 114L16 110.5Q14 112 12 110.5Z" fill="#c98a00"/><path d="M11 116C2.5 120 2 135 14 135C26 135 25.5 120 17 116Z" fill="#ffd23f" stroke="#c98a00" stroke-width=".9"/><path d="M10.5 115.8Q14 117.6 17.5 115.8" stroke="#a86a00" stroke-width="1.4" fill="none"/><path d="M10.8 121.5L14 125.5L17.2 121.5M14 125.5V131.5M11.2 126.6H16.8M11.2 129H16.8" stroke="#a86a00" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M7.5 122Q7 127 9 130" stroke="#fff" stroke-width="1" fill="none" opacity=".5"/></g>` + coin(24, 132, 2.8),
   };
   function armSvg(p, d, hand) {
     const [a, b, c] = p, q = (t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]].map((v) => +v.toFixed(1));
@@ -3007,7 +3099,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   let tryOn = null; // 现在选中的那件 { k: "w"|"h"|"a", id }
   const CATS = [["衣服", "w"], ["发型", "h"], ["头饰", "head"], ["脸上", "face"], ["翅膀", "back"], ["尾巴", "tail"], ["身边", "side"], ["颜色", "c"]];
   const CAT_TIP = { w: "点一下试穿，喜欢再买；买过的点一下就换上", h: "买过的发型随时换回来", head: "头上戴一件", face: "脸上戴一件", back: "背后的翅膀", tail: "屁股后面的尾巴", side: "飘在身边的小东西", c: "发色、肤色、眼睛都免费换" };
-  const CROP = { h: "0 -2 120 130", head: "12 -4 96 88", face: "22 26 76 64" };
+  const CROP = { h: "0 -2 120 130", head: "12 -4 96 88", face: "22 26 76 64", tail: "40 44 80 106", side: "0 44 80 106" };
   const catKind = (c) => (c === "w" || c === "h" ? c : "a");
   const catList = (c) => (c === "w" ? OUTFITS : c === "h" ? HAIRS : ACCS.filter((a) => a.slot === c));
   const shopList = (k) => (k === "w" ? OUTFITS : k === "h" ? HAIRS : ACCS);
@@ -3169,9 +3261,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     let extra = "", total = a.value;
     S.cash += a.value;
     if (a.tier.k === "insider") {
-      const i = pick(avail().filter((k) => !STOCK_DEFS[k].fund)); shock(i, rnd(0.08, 0.15), 6, 8);
-      extra = `，还有一条内幕，${STOCK_DEFS[i].name} 大约 8 秒后要大涨`;
-      log(`内幕，${STOCK_DEFS[i].name} 大约 8 秒后要大涨，只有你知道`, "me");
+      const i = pick(avail().filter((k) => !STOCK_DEFS[k].fund)); shock(i, rnd(0.12, 0.2), 45, 10);
+      extra = `，还有一条内幕，${STOCK_DEFS[i].name} 大约 10 秒后开始大涨`;
+      log(`内幕，${STOCK_DEFS[i].name} 大约 10 秒后开始大涨，只有你知道`, "me");
       toast(`内幕消息，${STOCK_DEFS[i].name} 快要大涨了，去股市看看`, "gold");
     } else if (a.tier.k === "patent") {
       const inc = Math.max(0.1, a.price * 1e-4); S.patentInc += inc; total += inc * 1e4;
@@ -4100,7 +4192,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   /* 破产、洗手、赛季 */
   function resetRun() {
     S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
-    S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = 0; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
+    S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = MILESTONES.filter((m) => m[0] <= S.cash).length; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
     S.lux = { own: [], done: {}, spent: 0 }; spSig = ""; optSig = "";
     hlView = []; scLast = null; scSig = ""; bjView = null; for (const id of ["hlRes", "scRes", "bacRes", "horseRes", "bjRes", "diceRes", "slotRes", "wheelRes", "rkRes"]) $(id).textContent = "";
     if (!avail().includes(S.sel)) S.sel = 0;
@@ -4183,7 +4275,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
   /* 时间推进 */
-  let newsClock = 6;
+  let newsClock = 20;
   function step(dt) {
     stepMarket(dt); checkLiquidation();
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
@@ -4192,7 +4284,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); tickSick(); publishMe(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
-    newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(22, 38); randomNews(); }
+    newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(60, 100); randomNews(); }
     tickWorld(dt);
     trackPeak(); checkSeason();
   }
@@ -4367,7 +4459,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       $("rkHist").innerHTML = S.rocketHist.map((x) => `<span class="num ${x >= 2 ? "hi" : "lo"}">×${x.toFixed(2)}</span>`).join("") || `<span class="small">还没开过</span>`;
       const vl = vipLv(), nv = VIP[vl + 1];
       $("vipInfo").innerHTML = `<span><b>${VIP[vl].name}</b> · 单注上限 <b class="num">${fmtP(VIP[vl].cap)}</b></span><span>${nv ? `再下注 ${fmt(Math.max(0, nv.need - S.wagered))} 升${nv.name}` : `累计下注 ${fmt(S.wagered)}`}</span>`;
-      { const bs = $("betShow"); if (bs) bs.textContent = fmt(Math.min(Math.floor(S.cash * S.betFrac), VIP[vl].cap)); }
+      { const bs = $("betShow"); if (bs) bs.textContent = fmt(betAmt()); }
     }
     if (S.tab === "biz") { const dv = bizIncome(false) * DAY_SEC; $("owned").innerHTML = `<span>今天产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 天</span><span>离线按 <b class="num">${fmt(bizIncome(true) * DAY_SEC)}</b> / 天算</span>` + (S.patentInc ? `<span>含鉴宝专利每天 +${fmt(S.patentInc * DAY_SEC)}</span>` : "") + `<span>雇了经理：离线全额、亏损日少亏一半</span>`; }
     if (S.tab === "loan") {
@@ -4551,7 +4643,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (!!was !== !!S.amtFix) amtSegs();
     render();
   };
-  segButtons($("betAmt"), [["1/4", 0.25], ["一半", 0.5], ["全押", 1]], () => S.betFrac, (v) => (S.betFrac = v));
+  const betSegs = () => segButtons($("betAmt"), [["1/4", 0.25], ["一半", 0.5], ["全押", 1]], () => (S.betFix > 0 ? null : S.betFrac), (v) => { S.betFrac = v; S.betFix = 0; $("betIn").value = ""; $("betIn").classList.remove("bad"); });
+  betSegs();
+  if (S.betFix > 0) $("betIn").value = String(S.betFix);
+  $("betIn").oninput = () => {
+    const v = parseAmt($("betIn").value), was = S.betFix;
+    S.betFix = v > 0 ? v : 0; $("betIn").classList.toggle("bad", $("betIn").value.trim() !== "" && !v);
+    if (!!was !== !!S.betFix) betSegs();
+    render();
+  };
   $("buyBtn").onclick = () => { open(1); render(); };
   $("shortBtn").onclick = () => { open(-1); render(); };
   $("sellBtn").onclick = () => { if (!canSell(S.sel)) { toast(SELL_WAIT, "bad"); return; } sellAll(S.sel); render(); };
@@ -4630,7 +4730,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   if (S.news) { for (const b in NEWS) if (Array.isArray(S.news[b])) { NEWS[b].push(...S.news[b].filter((n) => n && typeof n.text === "string")); } newsN = Math.max(0, ...Object.values(NEWS).flat().map((n) => n.k || 0)); newsSeen = NEWS.world.length ? NEWS.world[0].k : 0; delete S.news; newsDirty = true; }
   if (fresh) {
     warmUp();
-    showCard("霓虹交易所", `本金 1 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、银行，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p>`, [["开张", hideCard, "hot"]]);
+    showCard("霓虹交易所", `本金 5 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、银行，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p>`, [["开张", hideCard, "hot"]]);
   } else {
     const gap = (Date.now() - S.savedAt) / 1000;
     if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }
