@@ -781,6 +781,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   .prow.opt { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) auto; } .prow.opt .b { display: none; }
   .card { padding: 18px 16px; }
 }
+.fcode-box { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 6px; }
+.fcode { font-family: var(--font-num, ui-monospace, monospace); font-size: 20px; letter-spacing: .18em; color: var(--gold, #ffd27a); }
+#onlAddIn { text-transform: uppercase; letter-spacing: .1em; flex: 1 1 140px; min-width: 0; }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1341,10 +1344,18 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   <section class="page" data-page="friends" hidden>
     <div class="panel">
-      <h2 class="h-pink">联机好友 <span>把网址发给朋友，就能互相借钱</span></h2>
+      <h2 class="h-pink">联机好友 <span>互相加了好友，就能看到对方资产、互相借钱</span></h2>
       <p class="info" id="onlStatus"></p>
       <div class="row" id="onlMe" hidden><span class="small">你的昵称</span><input class="txt-in" id="onlNick" maxlength="12" autocomplete="off" aria-label="你的昵称"><button class="btn" id="onlNickBtn">改名</button></div>
-      <div class="pls" id="onlPlayers" style="margin-top:12px"></div>
+      <div class="fcode-box" id="onlCodeBox" hidden>
+        <div class="row"><span class="small">我的好友码</span><b class="fcode" id="onlCode"></b><button class="btn" id="onlCopy">复制邀请</button></div>
+        <div class="row"><input class="txt-in" id="onlAddIn" maxlength="8" autocomplete="off" autocapitalize="characters" enterkeyhint="done" placeholder="输入朋友的好友码" aria-label="朋友的好友码"><button class="btn hot" id="onlAddBtn">加好友</button></div>
+      </div>
+      <div class="list" id="onlReqs" style="margin-top:10px"></div>
+    </div>
+    <div class="panel" id="onlFrPanel" hidden>
+      <h2 class="h-gold">我的好友 <span>按净资产排，你也在里面</span></h2>
+      <div class="pls" id="onlPlayers"></div>
     </div>
     <div class="panel" id="onlForm" hidden>
       <h2 class="h-gold" id="onlFormTo">找朋友借钱</h2>
@@ -3048,6 +3059,36 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const oRef = (p) => ONL.F.ref(ONL.db, p);
   const oweOf = (q) => Math.floor(q.amt * (1 + (q.rate || 0)));
+  // 好友：自己加的人记在 S.onlFr，发布到自己的玩家卡上；两边都加了对方才算好友
+  const myFr = () => S.onlFr || (S.onlFr = {}), myIgn = () => S.onlIgnore || (S.onlIgnore = {});
+  const FC_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function fcode(uid) { let h = 2166136261; for (const c of String(uid)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } let out = ""; for (let k = 0; k < 6; k++) { out += FC_ABC[h & 31]; h = (h >>> 5) | ((k * 7919) << 27); h >>>= 0; } return out; }
+  const theyAdded = (id) => { const p = ONL.players[id]; return !!(p && p.friends && p.friends[ONL.uid]); };
+  const isFriend = (id) => !!myFr()[id] && theyAdded(id);
+  function addFriendByCode(raw, quiet) {
+    const code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!ONL.on) { toast("还没连上联机", "bad"); return false; }
+    if (code.length !== 6) { if (!quiet) toast("好友码是 6 位，比如 " + fcode(ONL.uid), "bad"); return false; }
+    if (code === fcode(ONL.uid)) { if (!quiet) toast("这是你自己的好友码", "bad"); return false; }
+    const id = Object.keys(ONL.players).find((k) => k !== ONL.uid && fcode(k) === code);
+    if (!id) { if (!quiet) toast("找不到这个好友码，让朋友先打开游戏的好友页", "bad"); return false; }
+    return addFriend(id);
+  }
+  function addFriend(id) {
+    const p = ONL.players[id] || {};
+    if (myFr()[id]) { toast(isFriend(id) ? `${p.name || "TA"} 已经是你的好友了` : `已经邀请过 ${p.name || "TA"}，等 TA 同意`); return false; }
+    myFr()[id] = Date.now(); delete myIgn()[id];
+    publishMe(true); save(); onlSig = "";
+    if (theyAdded(id)) { toast(`你和 ${p.name || "TA"} 成为好友了`, "gold"); mascotReact("happy", "多了一个朋友！"); }
+    else toast(`好友邀请发给 ${p.name || "TA"} 了，等 TA 同意`, "gold");
+    render(); return true;
+  }
+  let seenFrReq = null;
+  function checkFrReqs() {
+    const now = {}; for (const id in ONL.players) if (theyAdded(id) && !myFr()[id] && !myIgn()[id]) now[id] = 1;
+    if (seenFrReq) for (const id in now) if (!seenFrReq[id]) { const n = ONL.players[id].name || "有人"; toast(`${n} 想加你为好友，去好友页看看`, "gold"); }
+    seenFrReq = now;
+  }
   async function onlineInit() {
     const mock = typeof window !== "undefined" && window.__FB_MOCK;
     if (!mock && !FB_CONFIG) { ONL.err = "off"; return; }
@@ -3063,8 +3104,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       ONL.F = F; ONL.db = F.getDatabase(app);
       const cred = await F.signInAnonymously(F.getAuth(app));
       ONL.uid = cred.user.uid; ONL.on = true; ONL.err = "";
+      try { const u = new URL(location.href), c = u.searchParams.get("add"); if (c) { ONL.pendingAdd = c; u.searchParams.delete("add"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
       if (!S.nick) S.nick = "玩家" + Math.floor(1000 + Math.random() * 9000);
-      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; });
+      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs();
+        if (ONL.pendingAdd) { const c = ONL.pendingAdd; ONL.pendingAdd = ""; addFriendByCode(c, true); } });
       F.onValue(F.query(oRef("req"), F.orderByChild("from"), F.equalTo(ONL.uid)), (s) => { ONL.out = s.val() || {}; onlSig = ""; onOut(); });
       F.onValue(F.query(oRef("req"), F.orderByChild("to"), F.equalTo(ONL.uid)), (s) => { ONL.inc = s.val() || {}; onlSig = ""; onInc(); ONL.ready = true; });
       F.onDisconnect(oRef("players/" + ONL.uid + "/online")).set(false);
@@ -3076,7 +3119,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const now = Date.now(); if (!force && now - ONL.lastPub < 15e3) return;
     ONL.lastPub = now;
     const late = Object.values(ONL.out).filter((q) => q.status === "funded" && q.claimed && now > q.due).length;
-    ONL.F.set(oRef("players/" + ONL.uid), { name: S.nick, net: Math.round(netWorth()), cash: Math.floor(S.cash), wear: S.wear, acc: S.accOn || "", fame: S.fame, late, bling: bestLux(), online: true, at: ONL.F.serverTimestamp() }).catch(() => {});
+    ONL.F.set(oRef("players/" + ONL.uid), { name: S.nick, net: Math.round(netWorth()), cash: Math.floor(S.cash), wear: S.wear, acc: S.accOn || "", fame: S.fame, late, bling: bestLux(), life: S.life || 1, code: fcode(ONL.uid), friends: myFr(), online: true, at: ONL.F.serverTimestamp() }).catch(() => {});
   }
   // 我欠别人的（已经到手的），我借出去还没收回的
   function onlineOwe() { let v = 0; for (const q of Object.values(ONL.out)) if (q.status === "funded" && q.claimed) v += oweOf(q); return v; }
@@ -3126,6 +3169,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function sendReq() {
     const p = ONL.players[ONL.target], amt = parseAmt($("onlAmt").value);
     if (!ONL.on || !p || ONL.target === ONL.uid) return;
+    if (!isFriend(ONL.target)) { toast("要先互相加好友才能借钱", "bad"); return; }
     if (amt < 100) { toast("填一下要借多少，比如 5000、1.5万", "bad"); return; }
     if (Object.values(ONL.out).some((q) => q.to === ONL.target && (q.status === "pending" || (q.status === "funded" && !q.paidClaimed)))) { toast(`你跟${p.name}还有一笔没了结，先处理那笔`, "bad"); return; }
     const r = ONL.F.push(oRef("req"));
@@ -3165,30 +3209,43 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (kind === "forg") { const q = ONL.inc[id]; return setStatus(id, "funded", "forgiven").then((r) => { if (r.committed && q) { loss(q.amt); log(`那笔借给${q.fromName}的钱不要了`, "me", "down"); } }).catch(() => {}); }
     if (kind === "nudge") { toast("催了一下"); return ONL.F.update(oRef("req/" + id), { nudge: Date.now() }).catch(() => {}); }
     if (kind === "drop") return ONL.F.remove(oRef("req/" + id)).catch(() => {});
+    if (kind === "facc") return addFriend(id);
+    if (kind === "fign") { myIgn()[id] = 1; save(); onlSig = ""; render(); return; }
+    if (kind === "fcan") { delete myFr()[id]; publishMe(true); save(); onlSig = ""; render(); return; }
+    if (kind === "fdel") { const n = (ONL.players[id] && ONL.players[id].name) || "TA";
+      showCard("删除好友", `<p>确定把 <b>${esc(n)}</b> 从好友里删掉吗？删掉以后看不到 TA 的资产，也不能再互相借钱。已经借了的账照旧要还。</p>`,
+        [["删除", () => { hideCard(); delete myFr()[id]; myIgn()[id] = 1; if (ONL.target === id) ONL.target = ""; publishMe(true); save(); onlSig = ""; render(); toast(`删掉了 ${n}`); }, ""], ["算了", hideCard, "hot"]]); return; }
+    if (kind === "ask" && !isFriend(id)) { toast("要先互相加好友才能借钱", "bad"); return; }
     if (kind === "ask") { ONL.target = id; onlSig = ""; render(); setTimeout(() => { try { $("onlAmt").focus(); } catch (e) {} }, 0); }
   }
   let onlSig = "";
   function onlineAlert() {
     const now = Date.now();
-    return Object.values(ONL.inc).some((q) => q.status === "pending") || Object.values(ONL.out).some((q) => q.status === "funded" && q.claimed && now > q.due);
+    return (ONL.on && Object.keys(ONL.players).some((id) => theyAdded(id) && !myFr()[id] && !myIgn()[id])) || Object.values(ONL.inc).some((q) => q.status === "pending") || Object.values(ONL.out).some((q) => q.status === "funded" && q.claimed && now > q.due);
   }
   function renderOnline(now) {
     const st = ONL.on ? `<span class="on-dot"></span>已连线，你叫 <b>${esc(S.nick)}</b>` : ONL.err === "off" ? "这个网址还没开联机，只能单机玩" : ONL.err === "connecting" ? "正在连线……" : esc(ONL.err);
     $("onlStatus").innerHTML = st;
-    $("onlMe").hidden = !ONL.on;
-    const ps = Object.entries(ONL.players).filter(([, p]) => p && p.name && now - (p.at || 0) < 14 * 864e5).sort((a, b) => (b[1].net || 0) - (a[1].net || 0));
-    const sig = JSON.stringify([ONL.on, ONL.err, ps.map(([id, p]) => [id, p.name, p.net, p.wear, p.acc, p.late, p.online && now - (p.at || 0) < 120e3]), ONL.out, ONL.inc, ONL.target, ONL.rate, ONL.mins, S.cash >= 1, S.nick]);
+    $("onlMe").hidden = $("onlCodeBox").hidden = $("onlFrPanel").hidden = !ONL.on;
+    const P = ONL.players, ps = Object.entries(P).filter(([id, p]) => p && p.name && (id === ONL.uid || isFriend(id))).sort((a, b) => (b[1].net || 0) - (a[1].net || 0));
+    const incF = Object.keys(P).filter((id) => id !== ONL.uid && P[id] && theyAdded(id) && !myFr()[id] && !myIgn()[id]);
+    const sentF = Object.keys(myFr()).filter((id) => !theyAdded(id));
+    const sig = JSON.stringify([ONL.on, ONL.err, ps.map(([id, p]) => [id, p.name, p.net, p.cash, p.fame, p.life, p.wear, p.acc, p.late, p.online && now - (p.at || 0) < 120e3]), incF.map((id) => [id, P[id].name, P[id].net]), sentF.map((id) => [id, P[id] && P[id].name]), ONL.out, ONL.inc, ONL.target, ONL.rate, ONL.mins, S.cash >= 1, S.nick]);
     if (sig !== onlSig) {
       onlSig = sig;
-      $("onlPlayers").innerHTML = !ONL.on ? "" : ps.length ? ps.map(([id, p], i) => {
+      if (ONL.on) $("onlCode").textContent = fcode(ONL.uid);
+      $("onlReqs").innerHTML = !ONL.on ? "" : incF.map((id) => `<div class="item"><div><b>${esc(P[id].name)}</b> 想加你为好友<div class="small">净资产 ${fmt(P[id].net || 0)}</div></div><div class="row"><button class="btn gold" data-onl="facc:${esc(id)}">同意</button><button class="btn" data-onl="fign:${esc(id)}">不理</button></div></div>`).join("")
+        + sentF.map((id) => `<div class="item"><div>已邀请 <b>${esc((P[id] && P[id].name) || "朋友")}</b><div class="small">等 TA 同意</div></div><button class="btn" data-onl="fcan:${esc(id)}">撤回</button></div>`).join("");
+      $("onlPlayers").innerHTML = !ONL.on ? "" : ps.length > 1 ? ps.map(([id, p], i) => {
         const me = id === ONL.uid, live = p.online && now - (p.at || 0) < 120e3;
         return `<div class="pl${me ? " me" : ""}"><div class="pl-av">${mascotSvg(outfitOf(p.wear), "idle", accOf(p.acc) ? p.acc : "")}</div><div class="pl-body">
           <div><b class="pl-rank">${i + 1}</b> <b>${esc(p.name)}</b>${p.bling && /^[^<>&"]{1,4}$/.test(p.bling) ? ` <span class="pl-bling">${p.bling}</span>` : ""}${me ? ` <span class="small">（你）</span>` : ""} <span class="pl-live${live ? " on" : ""}">${live ? "在线" : "离线"}</span></div>
           <div class="small">净资产 <b class="num">${fmt(p.net || 0)}</b>　现金 <b class="num">${fmt(p.cash || 0)}</b></div>
+          <div class="small">名声 <b class="num">${fmt(p.fame || 0)}</b>${p.life > 1 ? `　第 ${p.life} 世` : ""}</div>
           ${p.late ? `<div class="small down">有 ${p.late} 笔借款逾期没还</div>` : ""}
-          ${me ? "" : `<button class="btn hot" data-onl="ask:${esc(id)}">找 TA 借钱</button>`}
+          ${me ? "" : `<div class="row"><button class="btn hot" data-onl="ask:${esc(id)}">找 TA 借钱</button><button class="btn" data-onl="fdel:${esc(id)}">删除</button></div>`}
         </div></div>`;
-      }).join("") : `<p class="small">还没有人，把网址发给朋友，他打开就会出现在这里。</p>`;
+      }).join("") : `<p class="small">还没有好友。把上面的好友码发给朋友，或者点「复制邀请」把链接发过去，对方打开就会收到你的邀请。</p>`;
       const tp = ONL.players[ONL.target];
       $("onlForm").hidden = !(ONL.on && tp && ONL.target !== ONL.uid);
       if (tp) $("onlFormTo").textContent = `找 ${tp.name} 借钱`;
@@ -3965,6 +4022,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   segButtons($("onlMins"), [["10 分钟", 10], ["30 分钟", 30], ["1 小时", 60], ["2 小时", 120]], () => ONL.mins, (v) => (ONL.mins = v));
   $("onlSend").onclick = sendReq;
   $("onlCancel").onclick = () => { ONL.target = ""; onlSig = ""; render(); };
+  $("onlAddBtn").onclick = () => { if (addFriendByCode($("onlAddIn").value)) $("onlAddIn").value = ""; };
+  $("onlAddIn").onkeydown = (e) => { if (e.key === "Enter") $("onlAddBtn").onclick(); };
+  $("onlCopy").onclick = () => {
+    if (!ONL.on) return; const code = fcode(ONL.uid);
+    let link = ""; try { const u = new URL(location.href); u.search = ""; u.hash = ""; if (/^https?:/.test(u.protocol)) { u.searchParams.set("add", code); link = u.toString(); } } catch (e) {}
+    const text = `来霓虹交易所加我好友，好友码 ${code}` + (link ? `，打开这个链接就能加上 ${link}` : "");
+    const done = () => toast("邀请复制好了，发给朋友吧", "gold");
+    try { navigator.clipboard.writeText(text).then(done, () => { $("onlAddIn").value = ""; prompt("复制这段发给朋友", text); }); } catch (e) { prompt("复制这段发给朋友", text); }
+  };
   $("onlNickBtn").onclick = () => { const v = String($("onlNick").value || "").trim().slice(0, 12); if (!v) return; S.nick = v; publishMe(true); onlSig = ""; save(); render(); toast("昵称改好了"); };
   onlineInit().then(() => { $("onlNick").value = S.nick || ""; onlSig = ""; render(); });
   setInterval(tick, TICK * 1000);
