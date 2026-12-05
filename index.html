@@ -743,7 +743,7 @@ select.txt-in { min-width: 160px; }
 .stress i b { display: block; height: 100%; background: linear-gradient(90deg, #c2410c, #e11d48); }
 body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 24; box-shadow: inset 0 0 140px rgba(120, 0, 12, .5); }
 /* ===== 手机：顶部压成一条，分页挪到底部，桌宠变小放右下 ===== */
-@media (max-width: 700px), (max-width: 999px) and (max-height: 500px) {
+@media (max-width: 999px) {
   .topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   body { padding: 0 0 calc(64px + env(safe-area-inset-bottom)); }
   .wrap { gap: 8px; padding: 0 10px; }
@@ -780,7 +780,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
-@media (max-width: 700px), (max-width: 999px) and (max-height: 500px) {
+@media (max-width: 999px) {
   /* --- 1. 顶部：只有四块资金牌吸顶，赛季、目标、快讯跟着页面滚走 --- */
   body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .wrap { gap: 6px; }
@@ -910,6 +910,22 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   .pls { grid-template-columns: minmax(0, 1fr); }
   .pl-av, .pl-av svg { width: 48px; height: 64px; }
   .board li { padding: 5px 6px; }
+}
+@media (max-width: 999px) {
+  /* 桌宠气泡：最多两行，长一点的话不被截 */
+  .mascot .bubble { white-space: normal; max-width: calc(100vw - 250px); max-height: 2.7em; line-height: 1.3; border-radius: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  /* 横放有浏海的手机，左右留出安全边距 */
+  .wrap { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .tabs { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .btn, .seg button, .tabs button, .qrow, .opt-card { touch-action: manipulation; }
+}
+@media (min-width: 701px) and (max-width: 999px) { .wardrobe { grid-template-columns: repeat(5, minmax(0, 1fr)); } #quotes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .frs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opt-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* 手机横放：分页一排放完，少占高度 */
+@media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) {
+  .tabs { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
+  .tabs button { flex-direction: column; gap: 0; font-size: 10px; min-height: 40px; }
+  body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+  .toasts { bottom: calc(58px + env(safe-area-inset-bottom)); }
 }
 /* MOBILE-PATCH-END */
 </style>
@@ -1346,7 +1362,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const clock = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
 
   /* 数值都是原型测试值，方便几分钟内看到长线流程 */
-  const isPhone = () => { try { return window.matchMedia("(max-width: 700px), (max-width: 999px) and (max-height: 500px)").matches && !window.matchMedia("(min-width: 1000px)").matches; } catch (e) { return false; } };
+  const isPhone = () => { try { return window.matchMedia("(max-width: 999px)").matches && !window.matchMedia("(min-width: 1000px)").matches; } catch (e) { return false; } };
   const TICK = 0.2, SAVE_KEY = "neon-exchange-save-v3";
   const SEASON_MS = 28 * 864e5, LOAN_MS = 60 * 60e3, RESTOCK_MS = 10 * 60e3, DAY_SEC = 300;
   const INTEREST_PER_MIN = 0.005, OFFLINE_UNMANAGED = 0.3;
@@ -3776,7 +3792,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   if (S.news) { for (const b in NEWS) if (Array.isArray(S.news[b])) { NEWS[b].push(...S.news[b].filter((n) => n && typeof n.text === "string")); } newsN = Math.max(0, ...Object.values(NEWS).flat().map((n) => n.k || 0)); newsSeen = NEWS.world.length ? NEWS.world[0].k : 0; delete S.news; newsDirty = true; }
   if (fresh) {
     warmUp();
-    showCard("霓虹交易所", `本金 1 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、钱庄，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；她碍事就按右上角的叉收起来，或者按住拖走</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p>`, [["开张", hideCard, "hot"]]);
+    showCard("霓虹交易所", `本金 1 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、钱庄，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p>`, [["开张", hideCard, "hot"]]);
   } else {
     const gap = (Date.now() - S.savedAt) / 1000;
     if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }
