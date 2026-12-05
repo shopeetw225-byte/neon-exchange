@@ -589,6 +589,9 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 .lx.own { border-color: var(--brass); box-shadow: 0 0 10px rgba(255,210,122,.2); }
 .lx .lg { font-size: 30px; text-align: center; }
 .lx .lp { color: var(--gold); font-size: 13px; }
+.wk-auto { display: flex; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.wk-auto input { width: 20px; height: 20px; }
+.lx.lock { opacity: .55; }
 .pl-bling { font-size: 16px; }
 .spend-big { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .spend-big .sg { font-size: 72px; line-height: 1; animation: spendPop .6s cubic-bezier(.2,1.6,.4,1); }
@@ -1337,6 +1340,17 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   </section>
 
   <!-- 爽花 -->
+  <section class="page" data-page="work" hidden>
+    <div class="panel">
+      <h2 class="h-gold">打工还债 <span>老老实实上班，连着干越久工资越高</span></h2>
+      <p class="info" id="wkInfo"></p>
+      <label class="small wk-auto"><input type="checkbox" id="wkAuto"> 工资先拿去还债（先还逾期的、高利贷，再还网贷和银行）</label>
+      <details class="help"><summary>规则</summary><p class="small">一次只能干一份工。换工作或者辞职，连续工龄从头算。连着干满 1 小时升熟手，3 小时老员工，6 小时骨干，12 小时组长，24 小时元老，工资最多涨到 3 倍。关掉网页也照样上班，跟产业一样最多算几个小时。累计干得越久，能找的工作越好。上班的时候，催债带来的压力涨得慢一点。重开以后工作没了，但累计工龄还在。</p></details>
+    </div>
+    <div class="panel"><h2 class="h-cyan">找工作 <span>累计工龄够了才有人要</span></h2><div class="lux" id="wkJobs"></div></div>
+    <div class="panel"><h2 class="h-pink">来钱快的活 <span>不问名字，不问来历</span></h2><div class="lux" id="wkNight"></div></div>
+  </section>
+
   <section class="page" data-page="spend" hidden>
     <div class="panel">
       <h2 class="h-gold">爽花 <span>买下来的东西朋友都看得到</span></h2>
@@ -1411,7 +1425,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const TICK = 0.2, SAVE_KEY = "neon-exchange-save-v3";
   const SEASON_MS = 28 * 864e5, LOAN_MS = 60 * 60e3, RESTOCK_MS = 10 * 60e3, DAY_SEC = 300;
   const INTEREST_PER_MIN = 0.005, OFFLINE_UNMANAGED = 0.3;
-  const TABS = [["stock", "股市"], ["opt", "期权"], ["appr", "鉴宝"], ["casino", "赌场"], ["biz", "产业"], ["loan", "借钱"], ["lend", "放贷"], ["mall", "商场"], ["spend", "爽花"], ["newsp", "新闻"], ["friends", "好友"], ["fame", "名声"]];
+  const TABS = [["stock", "股市"], ["opt", "期权"], ["appr", "鉴宝"], ["casino", "赌场"], ["biz", "产业"], ["loan", "借钱"], ["work", "打工"], ["lend", "放贷"], ["mall", "商场"], ["spend", "爽花"], ["newsp", "新闻"], ["friends", "好友"], ["fame", "名声"]];
   const STOCK_DEFS = [
     { name: "霓虹芯片", code: "NEON", p: 42, vol: 0.045, beta: 1.3, need: 0, sector: "科技", ds: "做芯片的科技股，跟着行情大起大落" },
     { name: "午夜外卖", code: "MDNT", p: 18, vol: 0.028, beta: 0.7, need: 0, sector: "消费", ds: "送外卖的，走势比较稳，适合新手" },
@@ -1525,7 +1539,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25,
       stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: [], accOn: "", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
       offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], wagered: 0,
-      fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [],
+      fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0,
       season: { n: 1, start: now, peak: 10000, gain: 0, loss: 0, bankrupts: 0 },
       mkt: { t: 0, day: 1, mood: 0, moodDays: 3, lastPush: 0, idxPrev: 1000, idxFix: 2 },
       stocks: STOCK_DEFS.map((d) => ({ p: d.p, prevClose: d.p, open: d.p, high: d.p, low: d.p, intra: [d.p], bars: [] })),
@@ -1545,6 +1559,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       if (!j.lux) j.lux = { own: [], done: {}, spent: 0 }; if (!j.petName) j.petName = "霓霓"; if (!j.shame) j.shame = 0; if (j.coffin === undefined) j.coffin = null;
       if (j.dun && !(j.dun.lv >= 0 && j.dun.next > 0)) j.dun = null;
       j.loans = Array.isArray(j.loans) ? j.loans.filter((l) => l && l.id && l.owe > 0 && l.due > 0 && (l.kind === "net" || l.kind === "shark")) : []; if (!j.loanSub) j.loanSub = "bank"; if (j.tab === "rank") j.tab = "stock"; // 排行页已拿掉，好友排行在好友页
+      if (j.wkAuto === undefined) j.wkAuto = true; if (!j.workExp) j.workExp = 0; if (!j.wkEarned) j.wkEarned = 0; if (!j.wkRepaid) j.wkRepaid = 0; if (!j.nightAt) j.nightAt = 0; if (j.job && !(j.job.id && j.job.since > 0)) j.job = null; if (j.job === undefined) j.job = null;
       if (!Array.isArray(j.opts)) j.opts = []; if (!j.optType) j.optType = "put"; if (j.optK === undefined) j.optK = 0.05; if (!j.optDays) j.optDays = 3; if (!j.life) j.life = 1;
       if (!j.cgTab) j.cgTab = "wheel"; if (j.rocketAuto === undefined) j.rocketAuto = 0; if (!j.rocketHist) j.rocketHist = []; if (j.cg === undefined) j.cg = null;
       if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; } else j.appr = null; }
@@ -3138,7 +3153,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       ONL.uid = cred.user.uid; ONL.on = true; ONL.err = "";
       try { const u = new URL(location.href), c = u.searchParams.get("add"); if (c) { ONL.pendingAdd = c; u.searchParams.delete("add"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
       if (!S.nick) S.nick = "玩家" + Math.floor(1000 + Math.random() * 9000);
-      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs();
+      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs(); checkLenders();
         if (ONL.pendingAdd) { const c = ONL.pendingAdd; ONL.pendingAdd = ""; addFriendByCode(c, true); } });
       F.onValue(F.query(oRef("req"), F.orderByChild("from"), F.equalTo(ONL.uid)), (s) => { ONL.out = s.val() || {}; onlSig = ""; onOut(); });
       F.onValue(F.query(oRef("req"), F.orderByChild("to"), F.equalTo(ONL.uid)), (s) => { ONL.inc = s.val() || {}; onlSig = ""; onInc(); ONL.ready = true; });
@@ -3155,7 +3170,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   // 我欠别人的（已经到手的），我借出去还没收回的
   function onlineOwe() { let v = 0; for (const q of Object.values(ONL.out)) if (q.status === "funded" && q.claimed) v += oweOf(q); return v; }
-  function onlineLent() { let v = 0; for (const q of Object.values(ONL.inc)) { if (q.status === "funded") v += q.amt; else if (q.status === "repaid" && !q.paidClaimed) v += q.paid || 0; } return v; }
+  function onlineLent() { let v = 0; for (const q of Object.values(ONL.inc)) { if (q.fl && q.fl < (S.life || 1)) continue; if (q.status === "funded") v += q.amt; else if (q.status === "repaid" && !q.paidClaimed) v += q.paid || 0; } return v; }
   // Firebase 第一次调用可能给 null（本地还没缓存），返回 null 让它拿到服务器上的真值再重试；只有真的改到了才算成功
   async function tx(id, fn) {
     let did = false;
@@ -3166,9 +3181,33 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     });
     return { committed: !!(r && r.committed && did) };
   }
+  // 借给我钱的朋友重开了：这笔钱跟着没了，债也一笔勾销
+  const lenderReset = (q) => { const lp = ONL.players[q.to]; return q.status === "void" || (q.status === "funded" && q.fl && lp && (lp.life || 1) > q.fl); };
+  const voidQ = [];
+  function voidBorrow(id, q) {
+    ONL.busy[id] = 1;
+    tx(id, (c) => { if (c.status !== "funded" && c.status !== "void") return; if (c.voidDone) return; c.status = "void"; c.voidDone = true; return c; }).then((r) => {
+      if (!r.committed) return;
+      if (q.claimed) {
+        const amt = q.amt; S.cash -= amt; loss(amt); let short = 0;
+        if (S.cash < 0) { short = -S.cash; S.cash = 0; S.debt += short; if (!S.due) S.due = Date.now() + LOAN_MS; }
+        const t = `${q.toName}重开了，TA 借给你的 ${fmt(amt)} 也跟着没了`; log(t, "me", "down");
+        voidQ.push({ n: q.toName, amt, short }); save(); render();
+      }
+      ONL.F.remove(oRef("req/" + id)).catch(() => {});
+    }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
+  }
+  function checkLenders() { for (const [id, q] of Object.entries(ONL.out)) if (!ONL.busy[id] && lenderReset(q)) voidBorrow(id, q); }
+  function flushVoid() {
+    if (!voidQ.length || !$("overlay").hidden || liveGame()) return;
+    const v = voidQ.shift(); mascotReact("sad", "钱……没了？");
+    showCard(`${v.n}重开了`, `因为 <b>${v.n}</b> 重开了，TA 借给你的 <b class="num">${fmt(v.amt)}</b> 也跟着没了，从你的现金里扣掉。<br>这笔债也一笔勾销，不用还了。${v.short ? `<br>现金不够扣，差的 ${fmt(v.short)} 银行先垫上，记在欠债上。` : ""}`, [["知道了", hideCard, "hot"]]);
+  }
   function onOut() {
     for (const [id, q] of Object.entries(ONL.out)) {
       if (ONL.busy[id]) continue;
+      if (q.status === "funded" && !q.fl && ONL.players[q.to]) { ONL.busy[id] = 1; ONL.F.update(oRef("req/" + id), { fl: ONL.players[q.to].life || 1 }).catch(() => {}).finally(() => { ONL.busy[id] = 0; }); continue; } // 旧单子补记
+      if (lenderReset(q)) { voidBorrow(id, q); continue; }
       if (q.status === "funded" && !q.claimed) {
         ONL.busy[id] = 1;
         tx(id, (c) => { if (c.status !== "funded" || c.claimed) return; c.claimed = true; return c; }).then((r) => {
@@ -3219,8 +3258,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     showCard(ev.t, `<div class="ending-lines">${ev.l.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ev.l.length * 1.1).toFixed(1)}s">${note}。你倒霉一整天，鉴宝、赌场更难赢，亲戚朋友也更不愿意借钱给你。把钱还了，对方才不会再找你麻烦。</p></div>`, [["……", hideCard, ""]]);
     $("card").classList.add("ending");
   }
+  const staleLend = (q) => q.fl && q.fl < (S.life || 1);
   function onInc() {
     for (const [id, q] of Object.entries(ONL.inc)) {
+      if ((q.status === "funded" || q.status === "repaid") && staleLend(q)) { // 上一世借出去的：标作废，让对方那边扣钱
+        if (ONL.busy[id]) continue; ONL.busy[id] = 1;
+        if (q.status === "repaid") ONL.F.remove(oRef("req/" + id)).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
+        else tx(id, (c) => { if (c.status !== "funded") return; c.status = "void"; return c; }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
+        continue;
+      }
       if (q.status === "declined" && (q.hzN || 0) > ((S.hzSeen || {})[id] || 0)) { // 被骚扰
         const add = q.hzN - ((S.hzSeen || {})[id] || 0); S.hzSeen = { ...(S.hzSeen || {}), [id]: q.hzN };
         const an = Math.min(5, annoyN() + add); S.annoy = { n: an, until: Date.now() + 2 * 3600e3 };
@@ -3253,7 +3299,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     ONL.busy[id] = 1; S.cash -= q.amt; save();
     try {
       const now = Date.now();
-      const r = await tx(id, (c) => { if (c.status !== "pending") return; c.status = "funded"; c.fundedAt = now; c.due = now + c.mins * 60e3; return c; });
+      const r = await tx(id, (c) => { if (c.status !== "pending") return; c.status = "funded"; c.fundedAt = now; c.due = now + c.mins * 60e3; c.fl = S.life || 1; return c; });
       if (r.committed) { log(`借给${q.fromName} ${fmt(q.amt)}，${q.mins} 分钟后该还 ${fmt(oweOf(q))}`, "me"); toast(`借给${q.fromName}了`, "gold"); mascotReact("think", `${q.fromName}可要还啊`); }
       else { S.cash += q.amt; toast("这笔请求已经没了", "bad"); }
     } catch (e) { S.cash += q.amt; toast("没借成，网络不太稳", "bad"); }
@@ -3342,6 +3388,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       const inc = Object.entries(ONL.inc), out = Object.entries(ONL.out);
       const due = (q) => q.status === "funded" ? `<span data-odue="${q.due}"></span>` : "";
       $("onlInc").innerHTML = inc.length ? inc.map(([id, q]) => {
+        if (staleLend(q)) return "";
         const n = esc(q.fromName), d = `借 ${fmt(q.amt)}，${q.mins} 分钟后还 ${fmt(oweOf(q))}（利息 ${Math.round((q.rate || 0) * 100)}%）`;
         if (q.status === "pending") return `<div class="item"><div><b>${n}</b> 想找你借钱<div class="small">${d}</div></div><div class="row"><button class="btn gold" data-onl="acc:${id}" ${S.cash < q.amt ? "disabled" : ""}>借给 TA</button><button class="btn" data-onl="dec:${id}">不借</button></div></div>`;
         if (q.status === "funded") { const late = now > q.due, cd = (q.actAt || 0) + ACT_CD - now;
@@ -3364,6 +3411,94 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
 
+
+  /* 打工还债：一次一份工，连着干越久工资越高；累计工龄解锁更好的工作；工资可以自动还债 */
+  const JOBS = [
+    { id: "flyer", g: "单", name: "发传单", w: 8, need: 0, ds: "站在地铁口，一张一张递出去" },
+    { id: "waiter", g: "盘", name: "端盘子", w: 12, need: 0, ds: "夜宵店跑堂，手要稳，脸要笑" },
+    { id: "store", g: "店", name: "便利店夜班", w: 14, need: 0.5, ds: "收银、补货，偶尔劝走喝醉的" },
+    { id: "sort", g: "包", name: "快递分拣", w: 18, need: 1, ds: "传送带不会停，你也不能停" },
+    { id: "rider", g: "骑", name: "送外卖", w: 22, need: 2, ds: "超时一单，白跑半天" },
+    { id: "site", g: "砖", name: "工地搬砖", w: 27, need: 3, ds: "累是真累，好在日结" },
+    { id: "driver", g: "驾", name: "代驾", w: 33, need: 5, ds: "开别人的好车，送别人回家" },
+    { id: "hotel", g: "台", name: "酒店前台", w: 40, need: 8, ds: "一晚上说两百遍欢迎光临" },
+    { id: "mech", g: "修", name: "汽修师傅", w: 48, need: 12, ds: "一身机油味，手艺是自己的" },
+    { id: "chef", g: "厨", name: "后厨大厨", w: 58, need: 18, ds: "掌勺的人，说话有分量" },
+    { id: "coach", g: "练", name: "健身教练", w: 68, need: 24, ds: "卖课比带人练难多了" },
+    { id: "coder", g: "码", name: "外包程序员", w: 80, need: 36, ds: "需求改了八遍，工资一分没涨" },
+  ];
+  const JOB_RANKS = [[0, "新人", 1], [1, "熟手", 1.3], [3, "老员工", 1.6], [6, "骨干", 2], [12, "组长", 2.5], [24, "元老", 3]];
+  const jobOf = (id) => JOBS.find((x) => x.id === id);
+  const jobH = () => (S.job ? Math.max(0, Date.now() - S.job.since) / 3600e3 : 0);
+  const jobRank = () => { const h = jobH(); let r = JOB_RANKS[0]; for (const x of JOB_RANKS) if (h >= x[0]) r = x; return r; };
+  const wageRate = () => { const j = S.job && jobOf(S.job.id); return j ? (j.w / 60) * jobRank()[2] : 0; }; // 每秒
+  const expH = () => (S.workExp || 0) / 3600;
+  function autoRepay(m) { // 先还逾期的、高利贷，再还网贷，最后银行；返回还剩多少
+    const ls = [...(S.loans || [])].sort((a, b) => (b.late - a.late) || ((b.kind === "shark") - (a.kind === "shark")) || a.due - b.due);
+    for (const l of ls) {
+      if (m <= 0) break; const n = Math.min(m, l.owe); l.owe -= n; m -= n; S.wkRepaid += n;
+      if (l.owe < 1) { S.loans.splice(S.loans.indexOf(l), 1); loanSig = ""; const t = `打工的钱还清了${l.name}`; log(t, "me", "up"); if (!quiet) { toast(t, "gold"); mascotReact("happy", "一点一点还，总能还完的！"); } }
+    }
+    if (m > 0 && S.debt > 0) { const n = Math.min(m, S.debt); S.debt -= n; m -= n; S.wkRepaid += n; if (S.debt < 1) { S.debt = 0; S.due = null; } }
+    return m;
+  }
+  function payWage(v) { if (!(v > 0)) return; S.wkEarned += v; gain(v); S.cash += S.wkAuto ? autoRepay(v) : v; }
+  function stepWork(dt) {
+    if (!S.job) return;
+    if (S.job.life !== (S.life || 1) || !jobOf(S.job.id)) { S.job = null; wkSig = ""; return; } // 重开了，工作也没了
+    const r0 = jobRank()[1]; payWage(wageRate() * dt); S.workExp += dt; const r1 = jobRank()[1];
+    if (r1 !== r0 && !quiet) { const t = `${jobOf(S.job.id).name}干出来了，升${r1}，工资涨到 ${fmt(wageRate() * 3600)} 一小时`; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "涨工资啦！"); wkSig = ""; }
+  }
+  function takeJob(id) {
+    const j = jobOf(id); if (!j || (S.job && S.job.id === id)) return;
+    if (expH() < j.need) { toast(`累计工龄要 ${j.need} 小时，人家才要你`, "bad"); return; }
+    const go = () => { S.job = { id, since: Date.now(), life: S.life || 1 }; log(`去${j.name}上班了`, "me"); toast(`开始${j.name}，连着干越久工资越高`, "gold"); mascotReact("happy", "好好上班！"); wkSig = ""; hideCard(); save(); };
+    if (S.job && jobH() >= 0.25) showCard("换工作", `现在的${jobOf(S.job.id).name}已经连着干了 ${hms(Date.now() - S.job.since)}，换了就从新人重新算。`, [["换", go, "hot"], ["算了", hideCard, ""]]);
+    else go();
+  }
+  function quitJob() {
+    if (!S.job) return;
+    const go = () => { log(`辞掉了${jobOf(S.job.id).name}`, "me"); S.job = null; wkSig = ""; hideCard(); save(); };
+    showCard("辞职", "辞了以后连续工龄清零，下次再找从新人做起。", [["辞", go, "hot"], ["再干干", hideCard, ""]]);
+  }
+  const NIGHT_CD = 2 * 3600e3;
+  const NIGHT = [
+    ["你换了一身不像自己的衣服出门。", "天亮前回来，钱包鼓了一点。", "你洗了很久的澡，什么也不想说。"],
+    ["那个地方不问名字，你也没问别人的。", "结钱的时候很爽快。", "回家的路上，你一直低着头。"],
+    ["你跟自己说，就这一次。", "钱是真的，别的都不想记得。", "镜子里的人，看着有点陌生。"],
+  ];
+  const nightPay = () => Math.round(clamp(0.3 * (loansOwe() + S.debt + friendOwe()), 3000, 2e4 + 0.05 * S.peak) / 100) * 100;
+  function goNight() {
+    if (Date.now() < (S.nightAt || 0) + NIGHT_CD) return;
+    const go = () => {
+      const pay = nightPay(), f = Math.floor(S.fame * 0.03); S.nightAt = Date.now(); S.fame -= f; S.stress = clamp((S.stress || 0) + 12, 0, 100);
+      S.cash += pay; gain(pay); log(`夜里出去了一趟，拿回 ${fmt(pay)}`, "me", "up"); wkSig = ""; save();
+      const ls = pick(NIGHT);
+      showCard("夜里的兼职", `<div class="ending-lines">${ls.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ls.length * 1.1).toFixed(1)}s">拿到 ${fmt(pay)}。${f ? `名声 -${f}，` : ""}压力 +12。</p></div>`, [["……", hideCard, ""]]);
+      $("card").classList.add("ending");
+    };
+    showCard("夜里的兼职", `一晚上能拿 ${fmt(nightPay())}，天亮前结钱。<br>名声会掉一点，心里也不会好受。两个小时才能再去一次。`, [["去", go, "hot"], ["算了", hideCard, ""]]);
+  }
+  let wkSig = "";
+  function renderWork() {
+    const now = Date.now(), j = S.job && jobOf(S.job.id), r = jobRank();
+    const nx = j ? JOB_RANKS.find((x) => x[0] > jobH()) : null;
+    $("wkInfo").innerHTML = (j ? `<span>在做 <b>${j.name}</b>（${r[1]}）</span><span>工资 <b class="num up">${fmt(wageRate() * 3600)}</b> / 小时</span><span>连着干了 <b class="num">${hms(now - S.job.since)}</b>${nx ? `，再干 ${hms(S.job.since + nx[0] * 3600e3 - now)} 升${nx[1]}` : "，工资到顶了"}</span>` : `<span>现在没工作，下面挑一份</span>`)
+      + `<span>累计工龄 <b class="num">${expH().toFixed(1)}</b> 小时</span><span>打工一共挣了 <b class="num">${fmt(S.wkEarned)}</b>，其中 <b class="num">${fmt(S.wkRepaid)}</b> 拿去还了债</span>`;
+    const au = $("wkAuto"); au.checked = !!S.wkAuto; au.onchange = () => { S.wkAuto = au.checked; save(); };
+    const cd = (S.nightAt || 0) + NIGHT_CD - now;
+    const sig = JSON.stringify([S.job && S.job.id, Math.floor(expH() * 10), cd > 0, nightPay()]);
+    if (sig !== wkSig) {
+      wkSig = sig;
+      $("wkJobs").innerHTML = JOBS.map((x) => { const on = j && j.id === x.id, lock = expH() < x.need;
+        return `<div class="lx${on ? " own" : ""}${lock ? " lock" : ""}"><div class="lg">${x.g}</div><div class="lb"><b>${x.name}</b><div class="small">${x.ds}</div><div class="num lp">新人 ${fmt(x.w * 60)} / 小时，最多 ${fmt(x.w * 180)}${lock ? `　要累计工龄 ${x.need} 小时` : ""}</div></div>${on ? `<button class="btn" data-wquit="1">辞职</button>` : `<button class="btn${lock ? "" : " gold"}" data-wjob="${x.id}"${lock ? " disabled" : ""}>${j ? "换这个" : "上班"}</button>`}</div>`; }).join("");
+      $("wkNight").innerHTML = `<div class="lx"><div class="lg">夜</div><div class="lb"><b>夜里的兼职</b><div class="small">天亮前结钱，来得快。名声会掉，压力会涨，两小时一次</div><div class="num lp">一晚上 ${fmt(nightPay())}</div></div><button class="btn" id="wkNightBtn">去</button></div>`;
+      document.querySelectorAll("[data-wjob]").forEach((b) => { b.onclick = () => takeJob(b.dataset.wjob); });
+      document.querySelectorAll("[data-wquit]").forEach((b) => { b.onclick = quitJob; });
+      $("wkNightBtn").onclick = goNight;
+    }
+    const nb = $("wkNightBtn"); nb.disabled = cd > 0; nb.textContent = cd > 0 ? hms(cd) : "去";
+  }
 
   /* 网贷和高利贷：到手先扣一截，要还的按全额加利息；逾期以后利滚利，催得更凶、压力更大 */
   const NET_APPS = [{ id: "n1", name: "闪电贷", k: 1, fee: 0.1, back: 1.2, mins: 30 }, { id: "n2", name: "秒到花", k: 1.6, fee: 0.12, back: 1.25, mins: 25 }, { id: "n3", name: "月光宝", k: 2.4, fee: 0.15, back: 1.3, mins: 20 }];
@@ -3514,6 +3649,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const now = Date.now(), open = !$("overlay").hidden;
     let rate = S.dun ? 0.5 + Math.min(1, 0.5 * lateLoans("net").length) + (lateLoans("shark").length ? 1.5 : 0) : -2;
     if (rate > 0 && open) rate = 0; // 弹窗开着时不涨
+    if (rate > 0 && S.job) rate *= 0.7; // 老老实实上班，心里踏实一点
     const dtm = clamp((now - (S.stressAt || now)) / 60e3, 0, rate < 0 ? 1e6 : 2); S.stressAt = now; // 降的时候按实际过了多久算
     const st = S.stress || 0;
     S.stress = rate > 0 ? Math.min(st + rate * dtm, Math.max(st, 90)) : clamp(st + rate * dtm, 0, 100); // 光靠时间最多涨到 90，最后那一下得是催债上门
@@ -3676,8 +3812,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function step(dt) {
     stepMarket(dt); checkLiquidation();
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
+    stepWork(dt);
     if (S.debt > 0) { const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); S.debt += add; loss(add); }
-    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); publishMe(false);
+    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); publishMe(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(22, 38); randomNews(); }
@@ -3691,6 +3828,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     let capLeft = capS, inc = 0;
     divLeft = Math.ceil(offlineCapH() * 3600 / DAY_SEC); divAway = 0;
     awayOut = rep; quiet = true; for (let k = 0; k < steps; k++) { stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true) * t; checkLiquidation(rep); } quiet = false; awayOut = null;
+    if (S.job && S.job.life === (S.life || 1) && jobOf(S.job.id)) { const e0 = S.wkEarned, r0 = S.wkRepaid; quiet = true; payWage(wageRate() * capS); quiet = false; S.workExp += capS; const w = S.wkEarned - e0, rp = S.wkRepaid - r0; if (w >= 1) rep.push(`上班挣了 ${fmt(w)}${rp >= 1 ? `，其中 ${fmt(rp)} 拿去还了债` : ""}（最多算 ${offlineCapH()} 小时）`); }
     divLeft = Infinity; if (divAway >= 1) rep.push(`股票收盘分红一共 ${fmt(divAway)}（最多算 ${offlineCapH()} 小时）`);
     if (Math.abs(inc) >= 1) { S.cash += inc; if (inc >= 0) gain(inc); else loss(-inc); rep.push(`产业${inc >= 0 ? "进账" : "亏了"} ${fmt(Math.abs(inc))}（生意有好有坏；雇了经理的全额算，没经理的按三成，最多算 ${offlineCapH()} 小时）`); coverShortfall(rep); }
     if (S.mkt.day > day0) rep.push(`股市过了 ${S.mkt.day - day0} 个交易日，霓虹指数 ${idx0.toFixed(0)} 变成 ${indexVal().toFixed(0)}`);
@@ -3740,6 +3878,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     loan: '<path d="M9 3.5h6L13.5 7h-3z"/><path d="M12 7c-5 2.5-7 6-7 9a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4c0-3-2-6.5-7-9z"/><path d="m9.5 11 2.5 3 2.5-3M12 14v4M10 15.5h4"/>',
     newsp: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/>',
     opt: '<path d="M4 18c4 0 5-10 8-10s4 10 8 10"/><path d="M4 12h16" stroke-dasharray="2 3"/>',
+    work: '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V5.5h6V8M4 13h16"/>',
     lend: '<circle cx="8" cy="12" r="4"/><path d="M12 12h8M17 9l3 3-3 3"/>',
     spend: '<path d="M12 3l2.2 5.2L20 9l-4.3 3.8L17 19l-5-3-5 3 1.3-6.2L4 9l5.8-.8z"/>',
     mall: '<path d="M10 6.5a2 2 0 1 1 2 2v1.5"/><path d="M12 10 3 17h18z"/>',
@@ -3868,6 +4007,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (S.tab === "lend") renderLend(now);
     if (S.tab === "mall") renderMall();
     if (S.tab === "spend") renderSpend();
+    if (S.tab === "work") renderWork();
     if (S.tab === "opt") renderOpts();
     renderNews();
     $("hLife").textContent = `第 ${S.life || 1} 世`;
