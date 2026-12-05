@@ -2058,7 +2058,7 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 
   /* 联机好友：网页放 GitHub Pages，资料放 Firebase。每个人的存档还是存在自己浏览器里，
      Firebase 只放大家的名片（昵称、净资产、穿什么）和借钱请求。没填设定或连不上时照样单机玩。 */
-  const FB_CONFIG = null;
+  const FB_CONFIG = {"apiKey": "AIzaSyDdFD0LcslvgMJG-T7t7FcXsGnjcIind7I", "authDomain": "neon-exchange-9ffc7.firebaseapp.com", "databaseURL": "https://neon-exchange-9ffc7-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "neon-exchange-9ffc7", "storageBucket": "neon-exchange-9ffc7.firebasestorage.app", "messagingSenderId": "93072824961", "appId": "1:93072824961:web:2f0bbcc772eaa6debfcb80"};
   const ONL = { on: false, uid: "", F: null, db: null, players: {}, out: {}, inc: {}, err: "", lastPub: 0, busy: {}, target: "", rate: 0.05, mins: 30, ready: false };
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const oRef = (p) => ONL.F.ref(ONL.db, p);
