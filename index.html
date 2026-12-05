@@ -1602,7 +1602,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25,
       stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: [], accOn: "", hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
       offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], wagered: 0,
-      fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0,
+      fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0, nightN: 0, sick: null,
       season: { n: 1, start: now, peak: 10000, gain: 0, loss: 0, bankrupts: 0 },
       mkt: { t: 0, day: 1, mood: 0, moodDays: 3, lastPush: 0, idxPrev: 1000, idxFix: 2 },
       stocks: STOCK_DEFS.map((d) => ({ p: d.p, prevClose: d.p, open: d.p, high: d.p, low: d.p, intra: [d.p], bars: [] })),
@@ -1622,7 +1622,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       if (!j.lux) j.lux = { own: [], done: {}, spent: 0 }; if (!j.petName) j.petName = "霓霓"; if (!j.shame) j.shame = 0; if (j.coffin === undefined) j.coffin = null;
       if (j.dun && !(j.dun.lv >= 0 && j.dun.next > 0)) j.dun = null;
       j.loans = Array.isArray(j.loans) ? j.loans.filter((l) => l && l.id && l.owe > 0 && l.due > 0 && (l.kind === "net" || l.kind === "shark")) : []; if (!j.loanSub) j.loanSub = "bank"; if (j.tab === "rank") j.tab = "stock"; // 排行页已拿掉，好友排行在好友页
-      if (j.wkAuto === undefined) j.wkAuto = true; if (!j.workExp) j.workExp = 0; if (!j.wkEarned) j.wkEarned = 0; if (!j.wkRepaid) j.wkRepaid = 0; if (!j.nightAt) j.nightAt = 0; if (j.job && !(j.job.id && j.job.since > 0)) j.job = null; if (j.job === undefined) j.job = null;
+      if (j.wkAuto === undefined) j.wkAuto = true; if (!j.workExp) j.workExp = 0; if (!j.wkEarned) j.wkEarned = 0; if (!j.wkRepaid) j.wkRepaid = 0; if (!j.nightAt) j.nightAt = 0; if (!j.nightN) j.nightN = 0; if (!(j.sick && j.sick.at > 0 && j.sick.fee > 0)) j.sick = null; if (j.job && !(j.job.id && j.job.since > 0)) j.job = null; if (j.job === undefined) j.job = null;
       if (!Array.isArray(j.opts)) j.opts = []; if (!j.optType) j.optType = "put"; if (j.optK === undefined) j.optK = 0.05; if (!j.optDays) j.optDays = 3; if (!j.life) j.life = 1;
       if (!j.cgTab) j.cgTab = "wheel"; if (j.rocketAuto === undefined) j.rocketAuto = 0; if (!j.rocketHist) j.rocketHist = []; if (j.cg === undefined) j.cg = null;
       if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; } else j.appr = null; }
@@ -3824,17 +3824,35 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     ["那个地方不问名字，你也没问别人的。", "结钱的时候很爽快。", "回家的路上，你一直低着头。"],
     ["你跟自己说，就这一次。", "钱是真的，别的都不想记得。", "镜子里的人，看着有点陌生。"],
   ];
+  const sickP = () => Math.min(0.4, 0.2 + 0.05 * (S.nightN || 0));
+  const SICK = [
+    ["过了几天，身上开始有点不对劲。", "你挂了一个不用报名字的号。", "医生看了一眼，没多问，开了一大袋药。"],
+    ["你在网上搜了一整晚，越搜越怕。", "第二天一早去了医院，排在一群不说话的人中间。", "化验单出来，医生说还好发现得早。"],
+    ["那几天你谁也不想见。", "药很贵，打针更贵。", "你把那身衣服扔了。"],
+  ];
+  function tickSick() {
+    if (!S.sick || Date.now() < S.sick.at || !$("overlay").hidden || liveGame()) return;
+    const fee = S.sick.fee; S.sick = null;
+    const paid = Math.min(fee, Math.max(0, Math.floor(S.cash))); S.cash -= paid; const short = fee - paid; if (short > 0) { S.debt += short; if (!S.due) S.due = Date.now() + LOAN_MS; }
+    loss(fee); S.stress = clamp((S.stress || 0) + 8, 0, 100);
+    log(`看病花了 ${fmt(fee)}`, "me", "down"); save();
+    const ls = pick(SICK), note = `医药费 ${fmt(fee)}${short > 0 ? `，现金不够，${fmt(short)} 记在了银行欠款上` : ""}，压力 +8`;
+    showCard("身上不对劲", `<div class="ending-lines">${ls.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ls.length * 1.1).toFixed(1)}s">${note}。</p></div>`, [["……", hideCard, ""]]);
+    $("card").classList.add("ending");
+  }
   const nightPay = () => Math.round(clamp(0.3 * (loansOwe() + S.debt + friendOwe()), 3000, 2e4 + 0.05 * S.peak) / 100) * 100;
   function goNight() {
     if (Date.now() < (S.nightAt || 0) + NIGHT_CD) return;
     const go = () => {
       const pay = nightPay(), f = Math.floor(S.fame * 0.03); S.nightAt = Date.now(); S.fame -= f; S.stress = clamp((S.stress || 0) + 12, 0, 100);
-      S.cash += pay; gain(pay); log(`夜里出去了一趟，拿回 ${fmt(pay)}`, "me", "up"); wkSig = ""; save();
+      S.cash += pay; gain(pay); log(`夜里出去了一趟，拿回 ${fmt(pay)}`, "me", "up"); wkSig = "";
+      if (Math.random() < sickP()) { const fee = Math.min(8e4, Math.max(3000, Math.round(pay * 0.6 / 100) * 100)); S.sick = S.sick ? { at: S.sick.at, fee: S.sick.fee + fee } : { at: Date.now() + rnd(10, 30) * 60e3, fee }; }
+      S.nightN = (S.nightN || 0) + 1; save();
       const ls = pick(NIGHT);
       showCard("夜里的兼职", `<div class="ending-lines">${ls.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ls.length * 1.1).toFixed(1)}s">拿到 ${fmt(pay)}。${f ? `名声 -${f}，` : ""}压力 +12。</p></div>`, [["……", hideCard, ""]]);
       $("card").classList.add("ending");
     };
-    showCard("夜里的兼职", `一晚上能拿 ${fmt(nightPay())}，天亮前结钱。<br>名声会掉一点，心里也不会好受。两个小时才能再去一次。`, [["去", go, "hot"], ["算了", hideCard, ""]]);
+    showCard("夜里的兼职", `一晚上能拿 ${fmt(nightPay())}，天亮前结钱。<br>名声会掉一点，心里也不会好受。<br>有 ${Math.round(sickP() * 100)}% 的可能染上病，过些时候发作，要花钱治，去得越多越容易得。两个小时才能再去一次。`, [["去", go, "hot"], ["算了", hideCard, ""]]);
   }
   let wkSig = "";
   function renderWork() {
@@ -3849,7 +3867,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       wkSig = sig;
       $("wkJobs").innerHTML = JOBS.map((x) => { const on = j && j.id === x.id, lock = expH() < x.need;
         return `<div class="lx${on ? " own" : ""}${lock ? " lock" : ""}"><div class="lg">${x.g}</div><div class="lb"><b>${x.name}</b><div class="small">${x.ds}</div><div class="num lp">新人 ${fmt(x.w * 60)} / 小时，最多 ${fmt(x.w * 180)}${lock ? `　要累计工龄 ${x.need} 小时` : ""}</div></div>${on ? `<button class="btn" data-wquit="1">辞职</button>` : `<button class="btn${lock ? "" : " gold"}" data-wjob="${x.id}"${lock ? " disabled" : ""}>${j ? "换这个" : "上班"}</button>`}</div>`; }).join("");
-      $("wkNight").innerHTML = `<div class="lx"><div class="lg">夜</div><div class="lb"><b>夜里的兼职</b><div class="small">天亮前结钱，来得快。名声会掉，压力会涨，两小时一次</div><div class="num lp">一晚上 ${fmt(nightPay())}</div></div><button class="btn" id="wkNightBtn">去</button></div>`;
+      $("wkNight").innerHTML = `<div class="lx"><div class="lg">夜</div><div class="lb"><b>夜里的兼职</b><div class="small">天亮前结钱，来得快。名声会掉，压力会涨，还可能染上病，两小时一次</div><div class="num lp">一晚上 ${fmt(nightPay())}</div></div><button class="btn" id="wkNightBtn">去</button></div>`;
       document.querySelectorAll("[data-wjob]").forEach((b) => { b.onclick = () => takeJob(b.dataset.wjob); });
       document.querySelectorAll("[data-wquit]").forEach((b) => { b.onclick = quitJob; });
       $("wkNightBtn").onclick = goNight;
@@ -4171,7 +4189,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     stepWork(dt);
     if (S.debt > 0) { const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); S.debt += add; loss(add); }
-    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); publishMe(false);
+    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); tickSick(); publishMe(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(22, 38); randomNews(); }
