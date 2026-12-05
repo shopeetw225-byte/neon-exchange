@@ -105,7 +105,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); ou
 .seg button { background: transparent; border: 0; padding: 6px 10px; font-size: 13px; }
 .seg button[aria-pressed="true"] { background: var(--cyan); color: #04121a; font-weight: 700; }
 .btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-weight: 700; }
-.btn:hover:not(:disabled) { border-color: var(--muted); }
+@media (hover: hover) { .btn:hover:not(:disabled) { border-color: var(--muted); } }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn.buy { background: var(--up); border-color: var(--up); color: #fff; }
 .btn.sell { background: var(--down-bg); border-color: var(--down-bg); color: #fff; }
@@ -226,7 +226,7 @@ canvas#rocket { width: 100%; max-width: 640px; height: auto; display: block; bac
 /* 弹窗和提示 */
 .overlay { position: fixed; inset: 0; background: rgba(6,3,14,.86); display: grid; place-items: center; z-index: 30; padding: 16px; }
 .overlay[hidden] { display: none; }
-.card { background: var(--panel); border: 1px solid var(--pink); border-radius: 16px; padding: 22px; max-width: 460px; width: 100%; box-shadow: 0 0 40px rgba(255,46,136,.35); display: grid; gap: 12px; max-height: 90vh; overflow-y: auto; }
+.card { background: var(--panel); border: 1px solid var(--pink); border-radius: 16px; padding: 22px; max-width: 460px; width: 100%; box-shadow: 0 0 40px rgba(255,46,136,.35); display: grid; gap: 12px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; }
 .card h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 30px; color: #ffd6ea; text-shadow: 0 0 10px var(--pink); }
 .card ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .toasts { position: fixed; right: 16px; bottom: 16px; z-index: 25; display: grid; gap: 6px; width: min(340px, calc(100vw - 32px)); }
@@ -269,7 +269,7 @@ canvas#rocket { width: 100%; max-width: 640px; height: auto; display: block; bac
 .shops { display: grid; gap: 14px; min-width: 0; }
 .wardrobe { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
 .wd { display: grid; justify-items: center; align-content: start; gap: 3px; text-align: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; cursor: pointer; }
-.wd:hover { border-color: #7a5ab8; }
+@media (hover: hover) { .wd:hover { border-color: #7a5ab8; } }
 .wd.on { border-color: var(--pink); box-shadow: 0 0 10px rgba(255,46,136,.4); }
 .wd.try { border-color: var(--cyan, #19e6ff); box-shadow: 0 0 10px rgba(25,230,255,.4); }
 .wd.lock svg { filter: saturate(.6) brightness(.82); }
@@ -366,7 +366,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--gold); }
   box-shadow: inset 0 1px 0 rgba(255,230,180,.14), 0 2px 0 #0a0605, 0 3px 6px rgba(0,0,0,.35);
   transition: transform .06s, box-shadow .06s, filter .12s;
 }
-.btn:hover:not(:disabled) { border-color: var(--brass); filter: brightness(1.12); }
+@media (hover: hover) { .btn:hover:not(:disabled) { border-color: var(--brass); filter: brightness(1.12); } }
 .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,230,180,.1), 0 0 0 #0a0605; }
 .btn.buy { background: linear-gradient(180deg, #e2475f, #a81f36); border-color: #ff7a8e; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
 .btn.sell { background: linear-gradient(180deg, #2fa970, #17633f); border-color: #5fd69b; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
@@ -379,7 +379,7 @@ button:focus-visible, summary:focus-visible { outline-color: var(--gold); }
 .item, .index, .merchant, .quote div, .prow:not(.head), .wd, .reveal { background: linear-gradient(180deg, #2d2018, #241912); border-color: var(--line); border-radius: 6px; }
 .item { box-shadow: inset 0 1px 0 rgba(255,230,180,.05); }
 .qrow { border-radius: 4px; }
-.qrow:hover { background: rgba(255,210,122,.05); }
+@media (hover: hover) { .qrow:hover { background: rgba(255,210,122,.05); } }
 .qrow[aria-pressed="true"] { border-color: var(--brass); background: rgba(201,162,90,.12); box-shadow: inset 3px 0 0 var(--gold); }
 .pill.flat { background: #4a3a2e; }
 canvas#chart, .news, .range { background: #0d0907; border-color: var(--line); border-radius: 6px; box-shadow: inset 0 2px 8px rgba(0,0,0,.6); }
@@ -441,7 +441,7 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 /* 分页按钮：图标 + 文字 */
 .tabs .ti { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabs button { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; background: linear-gradient(180deg, #3a2a1f, #261a13); border-color: #5a4030; color: #e8d6bb; box-shadow: inset 0 1px 0 rgba(255,230,180,.1), 0 2px 0 #0a0605; }
-.tabs button:hover { border-color: var(--brass); }
+@media (hover: hover) { .tabs button:hover { border-color: var(--brass); } }
 .tabs button[aria-selected="true"] { background: linear-gradient(180deg, var(--brass-hi), var(--brass) 60%, #9a7436); border-color: #ffe7a8; color: #2a1a08; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 0 #4a3210, 0 0 14px rgba(255,210,122,.3); }
 .tabs .dot { background: #ff5a6e; box-shadow: 0 0 6px #ff5a6e; }
 .tabs .dot.red { background: #ff5a6e; }
@@ -569,7 +569,7 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 .mascot.dragging { cursor: grabbing; }
 .mascot.dragging svg { animation: none; transform: scale(1.06) rotate(-4deg); }
 .m-x { position: absolute; top: -4px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--brass); background: #2a1d15; color: var(--gold); font-size: 15px; line-height: 1; display: grid; place-items: center; cursor: pointer; z-index: 2; opacity: .75; padding: 0; }
-.m-x:hover { opacity: 1; }
+@media (hover: hover) { .m-x:hover { opacity: 1; } }
 .m-back { position: fixed; left: 10px; bottom: 10px; z-index: 20; font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--brass); background: linear-gradient(180deg, #3a2a1f, #1f1611); color: #ffc2de; cursor: pointer; }
 .m-back[hidden] { display: none; }
 .opt-panel .seg button { white-space: nowrap; }
@@ -933,6 +933,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 @media (max-width: 999px) { .tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .tabs button { flex-direction: column; gap: 0; font-size: 11px; min-height: 42px; } .tabs .ti { width: 16px; height: 16px; } body { padding-bottom: calc(108px + env(safe-area-inset-bottom)); } .toasts { bottom: calc(108px + env(safe-area-inset-bottom)); } }
 @media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) { .tabs { grid-template-columns: repeat(13, minmax(0, 1fr)); } }
+@media (max-width: 999px) {
+  .flash { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+  .cg-tabs button, .scratch > *, .wd, .loan-sub button { touch-action: manipulation; }
+  /* 手指点的地方至少 44 高 */
+  .btn, .seg button, .tabs button, .cg-tabs button, .amt-in input, .txt-in, .qrow { min-height: 44px !important; }
+}
 /* MOBILE-PATCH-END */
 </style>
 </head>
@@ -1005,7 +1011,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         <div class="trade">
           <span class="small">用多少现金</span>
           <div class="seg" id="amtSeg"></div>
-          <label class="amt-in"><span>或自己填</span><input id="amtIn" type="text" inputmode="decimal" autocomplete="off" placeholder="比如 5000、1.5万" aria-label="自己填这次用多少现金"></label>
+          <label class="amt-in"><span>或自己填</span><input id="amtIn" type="text" inputmode="decimal" autocomplete="off" placeholder="比如 5000" enterkeyhint="done" aria-label="自己填这次用多少现金"></label>
           <span class="small">倍数</span>
           <div class="seg" id="levSeg"></div>
         </div>
@@ -1041,7 +1047,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <div class="opt-cards" id="optType"></div>
       <div class="opt-step"><b>3</b><span>几天后见分晓</span><div class="seg" id="optDays"></div></div>
       <div class="opt-step"><b>4</b><span id="optKLbl">想稳一点还是博大一点</span><div class="seg" id="optK"></div></div>
-      <div class="opt-step"><b>5</b><label class="amt-in"><span id="optAmtLbl">花多少钱</span><input id="optAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="不填用一成现金" aria-label="期权用多少钱"></label><button class="btn gold" id="optBuy">买</button></div>
+      <div class="opt-step"><b>5</b><label class="amt-in"><span id="optAmtLbl">花多少钱</span><input id="optAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="不填用一成现金" aria-label="期权用多少钱"></label><button class="btn gold" id="optBuy">买</button></div>
       <div class="hint" id="optHint"></div>
       <div class="opt-table" id="optTable"></div>
     </div>
@@ -1340,7 +1346,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     </div>
     <div class="panel" id="onlForm" hidden>
       <h2 class="h-gold" id="onlFormTo">找朋友借钱</h2>
-      <div class="trade"><span class="small">借多少</span><label class="amt-in"><input id="onlAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="比如 5000、1.5万" aria-label="借多少"></label></div>
+      <div class="trade"><span class="small">借多少</span><label class="amt-in"><input id="onlAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="比如 5000" enterkeyhint="done" aria-label="借多少"></label></div>
       <div class="trade"><span class="small">给多少利息</span><div class="seg" id="onlRate"></div></div>
       <div class="trade"><span class="small">多久还</span><div class="seg" id="onlMins"></div></div>
       <div class="trade"><button class="btn hot" id="onlSend">发出请求</button><button class="btn" id="onlCancel">算了</button></div>
@@ -3308,7 +3314,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "海边", l: ["你买了一张去海边的单程票。", "民宿老板说，那位客人傍晚往海边走了，行李都没拿。", "潮水退了又涨，房间一直空着。"] },
     { t: "山里", l: ["你关了手机，一个人进了山。", "护林员说见过你，往没有路的那边去了。", "他们找了七天，只找到一件外套。"] },
   ];
-  const STRESS_AFTER = ["债没有跟着你消失。", "第二天，催债的人敲开了你爸妈家的门。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
+  const STRESS_AFTER = ["债没有跟着你消失。", "手机里，还有几十条没有读的消息。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
   function stressEnding() {
     const e = pick(STRESS_ENDS), lines = [...e.l, ...STRESS_AFTER];
     const lost = Math.floor(S.fame * 0.5); S.fame -= lost; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
@@ -3318,15 +3324,21 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       [["你已重来新的一世", () => { hideCard(); rebirthCard(""); }, "hot"]]);
     $("card").classList.add("ending"); save();
   }
+  // 只有正在播动画的对局才挡；21 点停在半手、刮刮乐没刮完、轮盘留着注，都不算
+  const liveGame = () => spinning || (S.cg && S.cg.g !== "bj" && S.cg.g !== "scratch");
   function tickStress() {
-    const now = Date.now(), dtm = clamp((now - (S.stressAt || now)) / 60e3, 0, 2); S.stressAt = now;
-    const rate = S.dun ? 0.5 + Math.min(1, 0.5 * lateLoans("net").length) + (lateLoans("shark").length ? 1.5 : 0) : -2;
-    S.stress = clamp((S.stress || 0) + rate * dtm, 0, 100);
+    const now = Date.now(), open = !$("overlay").hidden;
+    let rate = S.dun ? 0.5 + Math.min(1, 0.5 * lateLoans("net").length) + (lateLoans("shark").length ? 1.5 : 0) : -2;
+    if (rate > 0 && open) rate = 0; // 弹窗开着时不涨
+    const dtm = clamp((now - (S.stressAt || now)) / 60e3, 0, rate < 0 ? 1e6 : 2); S.stressAt = now; // 降的时候按实际过了多久算
+    const st = S.stress || 0;
+    S.stress = rate > 0 ? Math.min(st + rate * dtm, Math.max(st, 90)) : clamp(st + rate * dtm, 0, 100); // 光靠时间最多涨到 90，最后那一下得是催债上门
+    if (S.stress < 40) S.stressWarned = false; // 缓过来了，下次再到 70 还会提醒
     document.body.classList.toggle("stressed", S.stress >= 60);
-    if (!$("overlay").hidden || S.cg || S.stake || spinning) return;
-    if (S.stress >= 100) return stressEnding();
+    if (open || liveGame()) return;
+    if (S.stress >= 100 && S.stressWarned) return stressEnding();
     if (S.stress >= 70 && !S.stressWarned) {
-      S.stressWarned = true; mascotReact("panic", "你好几天没睡了……我们把钱还了吧");
+      S.stressWarned = true; mascotReact("panic", "好几天没睡了……把钱还了吧");
       showCard("快撑不住了", `<p>电话、敲门声、红漆。你已经很久没有睡过一个整觉了。</p><p>压力到了 <b class="num">${Math.round(S.stress)}</b>，再涨下去，这一世就要到头了。</p><p class="small">把债还下去，催债的人不来了，压力才会降。卖掉家当、卖掉股票，先还最急的那几笔。现在一共欠 ${fmt(owedAll())}。</p>`, [["我知道了", hideCard, "hot"]]);
     }
   }
@@ -3352,7 +3364,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (!want) { if (S.dun) { S.dun = null; if (!out) toast("催债的人没有再出现", "gold"); log("债还下去了，催债的人没有再出现", "me", "up"); } return; }
     if (!S.dun) { S.dun = { lv: 0, n: 0, next: now + rnd(3, 9) * 60e3 }; return; }
     if (out) return; // 离线或切走分页时不上门，等人回来了再说
-    if (now < S.dun.next || !$("overlay").hidden || S.cg || S.stake || spinning) return;
+    if (now < S.dun.next || !$("overlay").hidden || liveGame()) return;
     dunFire();
   }
 
@@ -3432,7 +3444,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function restartLife() {
     hideCard();
     const owe = owedAll(), parents = parentsOwe() > 0, e = pick(STRESS_ENDS);
-    const after = owe > 0 ? [`你还欠着 ${fmt(owe)}。债没有跟着你消失。`, parents ? "爸妈的棺材本，再也没有人还了。" : "第二天，催债的人敲开了你爸妈家的门。", `${pn()}在门口等了很久很久。`, "这一世，到此为止了。"] : RESTART_CLEAN.map((x) => x.replace("霓霓", pn()));
+    const after = owe > 0 ? [`你还欠着 ${fmt(owe)}。债没有跟着你消失。`, parents ? "爸妈的棺材本，再也没有人还了。" : "手机里，还有几十条没有读的消息。", `${pn()}在门口等了很久很久。`, "这一世，到此为止了。"] : RESTART_CLEAN.map((x) => x.replace("霓霓", pn()));
     for (const i in S.pos) sellAll(i, true); closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; save();
     mascotReact("sad", "……");
     const lines = [...e.l, ...after];
