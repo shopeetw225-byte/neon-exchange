@@ -783,7 +783,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 }
 .fcode-box { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 6px; }
 .fcode { font-family: var(--font-num, ui-monospace, monospace); font-size: 20px; letter-spacing: .18em; color: var(--gold, #ffd27a); }
+.fcode.off { font-size: 14px; letter-spacing: 0; color: #a8927a; }
 #onlAddIn { text-transform: uppercase; letter-spacing: .1em; flex: 1 1 140px; min-width: 0; }
+.buffs { display: inline-flex; gap: 6px; margin-right: 8px; }
+.bf { font-size: 12px; padding: 1px 7px; border-radius: 10px; border: 1px solid; }
+.bf.bad { color: #b5f5a0; border-color: #4a6b2a; background: #1b2610; }
+.bf.an { color: #ffb38a; border-color: #7a3a1c; background: #2a140b; }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -964,7 +969,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <div class="stat fame"><label>名声（永久）</label><b class="num" id="hFame">0</b></div>
     </section>
     <div class="strip">
-      <span id="hLife"></span><span id="hSeason"></span><span id="hStress" class="stress" hidden>压力 <i><b id="hStressBar"></b></i> <b class="num" id="hStressN"></b></span>
+      <span id="hLife"></span><span id="hSeason"></span><span id="hBuff" class="buffs" hidden></span><span id="hStress" class="stress" hidden>压力 <i><b id="hStressBar"></b></i> <b class="num" id="hStressN"></b></span>
       <span>下一个目标 <b class="num" id="hGoal"></b> <span id="hGoalTxt"></span></span>
       <div class="goalbar"><i id="hBar"></i></div>
     </div>
@@ -1364,6 +1369,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <div class="trade"><span class="small">多久还</span><div class="seg" id="onlMins"></div></div>
       <div class="trade"><button class="btn hot" id="onlSend">发出请求</button><button class="btn" id="onlCancel">算了</button></div>
       <p class="small">对方点同意，钱才会从他那边转给你。游戏里的钱只是分数，不能充值也不能提现。</p>
+      <details class="help"><summary>不借、不还怎么办？</summary><p class="small">朋友不肯借，可以一直打电话骚扰 TA，每骚扰一次 TA 心烦一层，产业收入少 6%，最多 5 层，两小时后才消。借了钱到期不还，可以往 TA 家门口投屎，或者花钱找人揍 TA 一顿，每小时能出手一次。被投屎、被揍的人倒霉一整天，鉴宝、赌场更难赢，找亲戚朋友也更难借到钱。</p></details>
     </div>
     <div class="two">
       <div class="panel"><h2 class="h-cyan">朋友找我借的</h2><div class="list" id="onlInc"></div></div>
@@ -1583,10 +1589,16 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const bizMood = (id) => (S.bizMood && S.bizMood[id] != null ? S.bizMood[id] : 1);
   // 某种产业今天每家每秒赚多少（负数是亏）；有经理的亏损日少亏一半
   function bizRate(b) { const m = bizMood(b.id); return b.inc * (m > 0 ? m * (1 + 0.1 * perk("income")) : m * (S.mgr[b.id] ? 0.5 : 1)); }
+  // 倒霉（被好友投屎、找人揍）：持续一天，鉴宝、赌场赢钱的机会和找亲友借到钱的机会都变小
+  // 心烦（被好友骚扰）：每层产业收入少 6%，最多 5 层，最后一次骚扰后 2 小时消失
+  const isBad = () => !!(S.bad && Date.now() < S.bad.until);
+  const jinx = () => isBad() && Math.random() < 0.35; // 倒霉时，赢了也有三成多机会被改成重来一次
+  const annoyN = () => (S.annoy && Date.now() < S.annoy.until ? S.annoy.n : 0);
+  const hms = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
   function bizIncome(offline) {
     let v = 0;
     for (const b of BIZ) v += bizCount(b.id) * bizRate(b) * (offline && !S.mgr[b.id] ? OFFLINE_UNMANAGED : 1);
-    return v + S.patentInc;
+    const tot = v + S.patentInc; return tot > 0 ? tot * (1 - 0.06 * annoyN()) : tot;
   }
   function rollBizMood() {
     S.bizMood = {};
@@ -1786,10 +1798,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const u = (m[2] || "").toLowerCase();
     return Math.floor(+m[1] * (u === "万" || u === "w" ? 1e4 : u === "亿" ? 1e8 : u === "k" || u === "千" ? 1e3 : 1));
   }
+  // 买进当天不能卖，等收盘、到下一个交易日才能卖（爆仓、收债、破产这些强制卖出不受限）
+  const SELL_WAIT = "今天刚买的，要等收盘，下一个交易日才能卖";
+  const canSell = (i) => { const p = S.pos[i]; return !p || !(p.day >= S.mkt.day); };
   function open(dir) {
     const i = S.sel, s = S.stocks[i], d = STOCK_DEFS[i];
     const old = S.pos[i];
-    if (old && Math.sign(old.shares) !== dir) sellAll(i);
+    if (old && Math.sign(old.shares) !== dir) { if (!canSell(i)) { toast(SELL_WAIT, "bad"); return; } sellAll(i); }
     let margin = tradeMargin(), fee = tradeFee(i, "buy", margin * S.lev);
     if (margin + fee > S.cash) { margin = Math.floor((S.cash - FEE.min) / (1 + feeRate(i, "buy") * S.lev)); fee = tradeFee(i, "buy", margin * S.lev); }
     if (margin < 100 || margin + fee > S.cash) { toast(margin < 100 && S.cash >= 110 ? "一笔最少买 100" : "现金不够（还要付手续费），可以去借钱页借点", "bad"); return; }
@@ -1800,8 +1815,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       // 加仓按加权均价算成本，市值不跳
       const shares = q.shares + add;
       const entry = s.p - q.shares * (s.p - q.entry) / shares;
-      S.pos[i] = { margin: q.margin + margin, shares, entry, lev: Math.max(q.lev, S.lev), cost: q.cost + margin + fee };
-    } else S.pos[i] = { margin, shares: add, entry: s.p, lev: S.lev, cost: margin + fee };
+      S.pos[i] = { margin: q.margin + margin, shares, entry, lev: Math.max(q.lev, S.lev), cost: q.cost + margin + fee, day: S.mkt.day };
+    } else S.pos[i] = { margin, shares: add, entry: s.p, lev: S.lev, cost: margin + fee, day: S.mkt.day };
     log(`${dir > 0 ? "买入" : "做空"} ${d.name} ${fmt(margin)}，${S.lev} 倍，约 ${Math.abs(Math.round(add))} 股，手续费 ${fmt(fee)}`, "me");
     mascotReact("peace", dir > 0 ? `买了${d.name}，冲！` : `做空${d.name}，跌吧跌吧`);
   }
@@ -2016,7 +2031,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     }
     addWager(stake);
     S.rideColor = color; spinning = true; render();
-    const result = Math.floor(Math.random() * WHEEL.length);
+    let result = Math.floor(Math.random() * WHEEL.length);
+    if (WHEEL[result] === color && jinx()) result = Math.floor(Math.random() * WHEEL.length);
     const seg = (Math.PI * 2) / WHEEL.length, TAU = Math.PI * 2;
     const target = -Math.PI / 2 - (result + 0.5) * seg;
     const start = wheelAngle; const end = start - TAU * 5 - ((((start - target) % TAU) + TAU) % TAU);
@@ -2081,8 +2097,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function showDice(d) { [...$("dice").children].forEach((el, k) => { el.textContent = FACES[d[k] - 1]; }); }
   function rollDice(kind) {
     const stake = takeBet("diceRes"); if (!stake) return;
-    const d = [1, 2, 3].map(() => 1 + Math.floor(Math.random() * 6)), n = d[0] + d[1] + d[2], t = d[0] === d[1] && d[1] === d[2];
     const [name, mult, win] = DICE_BETS[kind];
+    let d, n, t; const roll = () => { d = [1, 2, 3].map(() => 1 + Math.floor(Math.random() * 6)); n = d[0] + d[1] + d[2]; t = d[0] === d[1] && d[1] === d[2]; };
+    roll(); if (win(n, t) && jinx()) roll();
     S.cg = { g: "dice", stake, ret: win(n, t) ? stake * mult : 0 }; $("diceRes").textContent = "摇骰子……"; render();
     const t0 = performance.now(), len = reduced() ? 0 : 900;
     const anim = (now) => {
@@ -2102,7 +2119,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function pickSym() { let r = Math.random() * 100; for (const [x, w] of SYM) { r -= w; if (r < 0) return x; } return "🍒"; }
   function pullSlot() {
     const stake = takeBet("slotRes"); if (!stake) return;
-    const r = [pickSym(), pickSym(), pickSym()];
+    let r = [pickSym(), pickSym(), pickSym()];
+    if ((r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) && jinx()) r = [pickSym(), pickSym(), pickSym()];
     const three = r[0] === r[1] && r[1] === r[2], two = !three && (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]);
     S.cg = { g: "slot", stake, ret: three ? stake * PAY3[r[0]] : two ? stake * 0.6 : 0 }; $("slotRes").textContent = ""; render();
     const reels = [...$("reels").children], stops = reduced() ? [0, 0, 0] : [700, 1050, 1400], t0 = performance.now();
@@ -2189,7 +2207,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function rkGo() {
     if (rkRun) return;
     const stake = takeBet("rkRes"); if (!stake) return;
-    S.cg = { g: "rocket", stake, crash: crashPoint(), auto: S.rocketAuto, ret: 0 }; $("rkRes").textContent = "";
+    S.cg = { g: "rocket", stake, crash: jinx() ? Math.min(crashPoint(), crashPoint()) : crashPoint(), auto: S.rocketAuto, ret: 0 }; $("rkRes").textContent = "";
     rkRun = { t0: performance.now() }; render();
     const anim = (now) => {
       const c = S.cg; if (!c || c.g !== "rocket" || !rkRun) return;
@@ -2220,11 +2238,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const bacV = (h) => h.reduce((a, c) => a + (c.r >= 10 ? 0 : c.r), 0) % 10;
   function playBac(side) {
     const stake = takeBet("bacRes"); if (!stake) return;
-    const used = new Set(), dc = () => { let c; do { c = drawCard(); } while (used.has(c.r * 4 + c.s)); used.add(c.r * 4 + c.s); return c; };
-    const p = [dc(), dc()], b = [dc(), dc()];
-    if (bacV(p) < 8 && bacV(b) < 8) { if (bacV(p) <= 5) p.push(dc()); if (bacV(b) <= 5) b.push(dc()); }
-    const pv = bacV(p), bv = bacV(b), win = pv > bv ? "p" : bv > pv ? "b" : "t";
-    const ret = win === "t" ? (side === "t" ? stake * 9 : stake) : side === win ? stake * (side === "b" ? 1.95 : 1.96) : 0;
+    let p, b, pv, bv, win, ret;
+    for (let tries = 0; tries < 2; tries++) {
+      const used = new Set(), dc = () => { let c; do { c = drawCard(); } while (used.has(c.r * 4 + c.s)); used.add(c.r * 4 + c.s); return c; };
+      p = [dc(), dc()]; b = [dc(), dc()];
+      if (bacV(p) < 8 && bacV(b) < 8) { if (bacV(p) <= 5) p.push(dc()); if (bacV(b) <= 5) b.push(dc()); }
+      pv = bacV(p); bv = bacV(b); win = pv > bv ? "p" : bv > pv ? "b" : "t";
+      ret = win === "t" ? (side === "t" ? stake * 9 : stake) : side === win ? stake * (side === "b" ? 1.95 : 1.96) : 0;
+      if (!(ret > stake && tries === 0 && jinx())) break;
+    }
     S.cg = { g: "bac", stake, ret }; $("bacRes").textContent = "发牌……"; $("bacP").innerHTML = $("bacB").innerHTML = ""; $("bacPv").textContent = $("bacBv").textContent = ""; render();
     const show = (k) => {
       $("bacP").innerHTML = p.slice(0, k).map((c) => cardHtml(c)).join(""); $("bacB").innerHTML = b.slice(0, k).map((c) => cardHtml(c)).join("");
@@ -2243,7 +2265,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function drawTrack(pos) { $("track").innerHTML = HORSES.map((h, k) => `<div class="lane"><span class="hn">${k + 1} ${h[0]}</span><span class="hz" style="left:calc(${(pos ? pos[k] : 0) * 88}% );color:${h[2]}">🐎</span></div>`).join(""); }
   function runHorse(k) {
     const stake = takeBet("horseRes"); if (!stake) return;
-    const win = raceWinner(); S.cg = { g: "horse", stake, ret: win === k ? stake * horsePay(k) : 0 };
+    let win = raceWinner(); if (win === k && jinx()) win = raceWinner(); S.cg = { g: "horse", stake, ret: win === k ? stake * horsePay(k) : 0 };
     $("horseRes").textContent = `押 ${k + 1} 号 ${HORSES[k][0]}，开跑！`; render();
     const len = reduced() ? 0 : 3600, t0 = performance.now(), sp = HORSES.map((h, j) => (j === win ? 1 : rnd(0.78, 0.97))), wob = HORSES.map(() => rnd(0, 6));
     const anim = (now) => {
@@ -2263,7 +2285,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const SC_FACE = [1, 2, 5, 10, 50, 500];
   function buyScratch() {
     const stake = takeBet("scRes"); if (!stake) return;
-    let m = 0, r = Math.random(); for (const [x, p] of SC_PRIZE) { if (r < p) { m = x; break; } r -= p; }
+    const drawM = () => { let r = Math.random(); for (const [x, p] of SC_PRIZE) { if (r < p) return x; r -= p; } return 0; };
+    let m = drawM(); if (m > 1 && jinx()) m = drawM();
     const cells = []; if (m) cells.push(m, m, m);
     const pool = SC_FACE.filter((x) => x !== m), cnt = {};
     while (cells.length < 9) { const x = pick(pool); if ((cnt[x] || 0) >= 2) continue; cnt[x] = (cnt[x] || 0) + 1; cells.push(x); }
@@ -2301,7 +2324,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   function hlGuess(hi) {
     const c = S.cg; if (!c || c.g !== "hilo") return; const m = hlMult(c.card.r, hi); if (!m) return;
-    const nx = drawCard(); hlView.push(nx); if (hlView.length > 6) hlView.shift();
+    let nx = drawCard(); if ((hi ? nx.r > c.card.r : nx.r < c.card.r) && jinx()) nx = drawCard(); hlView.push(nx); if (hlView.length > 6) hlView.shift();
     const ok = hi ? nx.r > c.card.r : nx.r < c.card.r;
     if (!ok) { c.ret = 0; $("hlRes").innerHTML = `开出 ${RANKS[nx.r - 1]}，猜错了，` + winTxt(c); settleCg(); return; }
     c.pot = Math.floor(c.pot * m); c.card = nx; $("hlRes").innerHTML = `开出 ${RANKS[nx.r - 1]}，猜对了！桌上滚到 <b class="num">${fmt(c.pot)}</b>`;
@@ -2714,7 +2737,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const it = ITEMS.find((x) => x.id === id);
     if (S.cash < it.price) { toast("现金不够买这件", "bad"); return; }
     S.cash -= it.price;
-    let tier = weighted();
+    let tier = weighted(); if ((tier.k === "good" || tier.k === "jackpot") && jinx()) tier = weighted();
     if (tier.k === "insider" && !["usb", "pack", "vault"].includes(id)) tier = TIERS[1];
     if (tier.k === "patent" && !["pack", "yacht"].includes(id)) tier = TIERS[2];
     const m = rnd(tier.m[0], tier.m[1]);
@@ -2960,7 +2983,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       amt = Math.floor(Math.min(cap - r.owe, cap * rnd(f.lo, f.hi) * Math.pow(f.shrink, r.n)) / 100) * 100;
       if (f.cap && cap - r.owe < 500) { no(f.dry || "手头也没钱了，先把之前的还上吧", f.cdNo); if (r.late) strike(id, "ask"); render(); return; }
     }
-    if (Math.random() >= (p >= 1 ? 1 : Math.min(0.98, p)) || amt < 500) return no(f.no.length ? pick(f.no) : "不借", f.cdNo);
+    const pLuck = isBad() ? p * 0.6 : p; // 倒霉时亲友更不愿意借
+    if (Math.random() >= (pLuck >= 1 ? 1 : Math.min(0.98, pLuck)) || amt < 500) return no(f.no.length ? pick(f.no) : "不借", f.cdNo);
     if (cf && amt >= cf.left) {
       // 最后一笔：先问一句
       showCard("最后的棺材本", `<p>${f.name}说可以借你 <b class="num">${fmt(amt)}</b>。</p><p>这是${f.name}最后的棺材本了。借走以后，如果你不还，${f.name}就一分钱都没有了。</p><p>你确定要借吗？</p>`,
@@ -3055,6 +3079,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   /* 联机好友：网页放 GitHub Pages，资料放 Firebase。每个人的存档还是存在自己浏览器里，
      Firebase 只放大家的名片（昵称、净资产、穿什么）和借钱请求。没填设定或连不上时照样单机玩。 */
   const FB_CONFIG = {"apiKey": "AIzaSyDdFD0LcslvgMJG-T7t7FcXsGnjcIind7I", "authDomain": "neon-exchange-9ffc7.firebaseapp.com", "databaseURL": "https://neon-exchange-9ffc7-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "neon-exchange-9ffc7", "storageBucket": "neon-exchange-9ffc7.firebasestorage.app", "messagingSenderId": "93072824961", "appId": "1:93072824961:web:2f0bbcc772eaa6debfcb80"};
+  const ONLINE_URL = "https://shopeetw225-byte.github.io/neon-exchange/";
   const ONL = { on: false, uid: "", F: null, db: null, players: {}, out: {}, inc: {}, err: "", lastPub: 0, busy: {}, target: "", rate: 0.05, mins: 30, ready: false };
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const oRef = (p) => ONL.F.ref(ONL.db, p);
@@ -3142,12 +3167,18 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         tx(id, (c) => { if (c.status !== "funded" || c.claimed) return; c.claimed = true; return c; }).then((r) => {
           if (r.committed) { S.cash += q.amt; save(); const t = `${q.toName}借给你 ${fmt(q.amt)}，${q.mins} 分钟内还 ${fmt(oweOf(q))}`; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "朋友真够意思！"); render(); }
         }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
+      } else if (q.status === "declined" && (q.decAt || 0) > Date.now() - 864e5) {
+        // 被拒绝的留一天，可以骚扰
+        if (!(S.declSeen || {})[id]) { S.declSeen = { ...(S.declSeen || {}), [id]: 1 }; const t = `${q.toName}没借给你，可以去好友页骚扰 TA`; log(t, "me", "down"); toast(t, "bad"); mascotReact("sad", "被拒绝了……"); save(); }
       } else if (q.status === "declined" || q.status === "forgiven") {
         ONL.busy[id] = 1;
         const t = q.status === "declined" ? `${q.toName}没借给你` : `${q.toName}说那笔 ${fmt(oweOf(q))} 不用还了`;
         log(t, "me", q.status === "declined" ? "down" : "up"); toast(t, q.status === "declined" ? "bad" : "gold");
         mascotReact(q.status === "declined" ? "sad" : "happy", q.status === "declined" ? "被拒绝了……" : "太感动了！");
         ONL.F.remove(oRef("req/" + id)).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
+      }
+      if (q.status === "funded" && (q.actN || 0) > ((S.actSeen || {})[id] || 0)) {
+        S.actSeen = { ...(S.actSeen || {}), [id]: q.actN }; gotHit(q.act, q.toName);
       } else if (q.status === "funded" && q.nudge && q.nudge > ((S.nudgeSeen || {})[id] || 0)) {
         S.nudgeSeen = { ...(S.nudgeSeen || {}), [id]: q.nudge };
         const t = `${q.toName}在催你还 ${fmt(oweOf(q))}`; log(t, "me", "down"); toast(t, "bad"); mascotReact("panic", "被催债了！");
@@ -3155,8 +3186,39 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     }
   }
   const seenInc = {};
+  const HZ_CD = 60e3, ACT_CD = 60 * 60e3;
+  const hitFee = (q) => Math.max(2000, Math.floor(oweOf(q) * 0.1));
+  const HZ_DO = ["你给 TA 连打了二十个电话", "你给 TA 发了 60 秒语音，一共 30 条", "你在 TA 朋友圈每一条下面都评论了「借我点钱」", "你半夜三点给 TA 发了一句「睡了吗」", "你把 TA 拉进了一个叫「借钱互助」的群"];
+  const HZ_GOT = ["{n}又打电话来了，一连二十个", "{n}给你发了三十条语音，每条 60 秒", "{n}在你朋友圈每一条下面都评论了「借我点钱」", "凌晨三点，{n}发来一句「睡了吗」", "{n}把你拉进了一个叫「借钱互助」的群", "{n}打电话打到了你公司前台"];
+  const POOP = [
+    { t: "门口的大礼", l: ["早上一开门，脚下软软的。", "门口、门把手、地垫上，全是。", "楼道里飘着一股味道，邻居捂着鼻子绕着走。", "门上贴着一张纸，「{n}的钱，什么时候还？」"] },
+    { t: "车上的惊喜", l: ["你走到楼下，车边围了一圈人。", "挡风玻璃上被糊了厚厚一层。", "雨刮器上夹着一张字条，「欠{n}的，记得还。」"] },
+    { t: "快递", l: ["门口放着一个包得很仔细的快递。", "你拆开，屋里一下子全是味道。", "里面的卡片写着，「{n}送你的，钱还了吗？」"] },
+  ];
+  function gotHit(kind, by) {
+    const n = by || "朋友"; S.bad = { until: Date.now() + 864e5, by: n };
+    let ev, note;
+    if (kind === "beat") { const b = pick(BEAT); ev = { t: b.t, l: [...b.l, `后来你才知道，是${n}找来的人。`] }; note = beatFee(); S.stress = clamp((S.stress || 0) + 10, 0, 100); }
+    else { const p = pick(POOP); ev = { t: p.t, l: p.l.map((x) => x.replace("{n}", n)) }; const f = Math.floor(S.fame * 0.03); S.fame -= f; note = `名声 -${f}`; }
+    const t = kind === "beat" ? `欠${n}的钱没还，被${n}找人揍了一顿（${note}）` : `欠${n}的钱没还，${n}往你家门口扔了屎（${note}）`;
+    log(t, "me", "down"); save();
+    hitQ.push({ ev, note, kind });
+  }
+  const hitQ = [];
+  function flushHits() {
+    if (!hitQ.length || !$("overlay").hidden || liveGame()) return;
+    const { ev, note, kind } = hitQ.shift();
+    mascotReact(kind === "beat" ? "panic" : "sad", kind === "beat" ? pick(BEAT_PET) : "好臭……我们快把钱还了吧");
+    showCard(ev.t, `<div class="ending-lines">${ev.l.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ev.l.length * 1.1).toFixed(1)}s">${note}。你倒霉一整天，鉴宝、赌场更难赢，亲戚朋友也更不愿意借钱给你。把钱还了，对方才不会再找你麻烦。</p></div>`, [["……", hideCard, ""]]);
+    $("card").classList.add("ending");
+  }
   function onInc() {
     for (const [id, q] of Object.entries(ONL.inc)) {
+      if (q.status === "declined" && (q.hzN || 0) > ((S.hzSeen || {})[id] || 0)) { // 被骚扰
+        const add = q.hzN - ((S.hzSeen || {})[id] || 0); S.hzSeen = { ...(S.hzSeen || {}), [id]: q.hzN };
+        const an = Math.min(5, annoyN() + add); S.annoy = { n: an, until: Date.now() + 2 * 3600e3 };
+        const t = pick(HZ_GOT).replace("{n}", q.fromName) + `（心烦 ×${an}，产业收入少 ${an * 6}%）`; log(t, "me", "down"); toast(t, "bad"); mascotReact("panic", pick(["又来了……", "手机一直在震……", "要不把 TA 拉黑吧"])); save();
+      }
       if (q.status === "pending" && !seenInc[id]) { seenInc[id] = 1; if (ONL.ready) { toast(`${q.fromName}想找你借 ${fmt(q.amt)}，去好友页看看`, "gold"); mascotReact("think", "有人找我借钱……"); } }
       if (q.status === "repaid" && !q.paidClaimed && !ONL.busy[id]) {
         ONL.busy[id] = 1;
@@ -3205,7 +3267,25 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function onlAction(kind, id) {
     if (kind === "acc") return acceptReq(id);
     if (kind === "pay") return repayReq(id);
-    if (kind === "dec") return setStatus(id, "pending", "declined").catch(() => {});
+    if (kind === "dec") return setStatus(id, "pending", "declined", { decAt: Date.now() }).catch(() => {});
+    if (kind === "hz") { // 不借钱？那就一直骚扰
+      const q = ONL.out[id]; if (!q || q.status !== "declined") return;
+      const wait = (q.hzAt || 0) + HZ_CD - Date.now(); if (wait > 0) { toast(`刚骚扰过，${Math.ceil(wait / 1000)} 秒后再来`); return; }
+      ONL.F.update(oRef("req/" + id), { hzN: (q.hzN || 0) + 1, hzAt: Date.now() }).catch(() => {});
+      const t = pick(HZ_DO).replace("TA", q.toName); log(t, "me"); toast(t); mascotReact("think", pick(["这样真的好吗……", "人家也许是真没钱……", "再打下去要被拉黑了"]));
+      return;
+    }
+    if (kind === "poop" || kind === "beat") { // 借了不还：投屎或者找人揍一顿
+      const q = ONL.inc[id]; if (!q || q.status !== "funded" || Date.now() < q.due) return;
+      const wait = (q.actAt || 0) + ACT_CD - Date.now(); if (wait > 0) { toast(`刚出过手，${Math.ceil(wait / 60e3)} 分钟后再来`); return; }
+      const fee = kind === "beat" ? hitFee(q) : 0;
+      if (fee && S.cash < fee) { toast(`找人要 ${fmt(fee)}，现金不够`, "bad"); return; }
+      S.cash -= fee; loss(fee);
+      ONL.F.update(oRef("req/" + id), { act: kind, actAt: Date.now(), actN: (q.actN || 0) + 1 }).catch(() => {});
+      const t = kind === "poop" ? `你往${q.fromName}家门口扔了一袋屎` : `你花 ${fmt(fee)} 找人把${q.fromName}揍了一顿`;
+      log(t, "me", "down"); toast(t); mascotReact("panic", kind === "poop" ? "好臭好臭！" : "会不会闹出事啊……"); save(); onlSig = ""; render();
+      return;
+    }
     if (kind === "forg") { const q = ONL.inc[id]; return setStatus(id, "funded", "forgiven").then((r) => { if (r.committed && q) { loss(q.amt); log(`那笔借给${q.fromName}的钱不要了`, "me", "down"); } }).catch(() => {}); }
     if (kind === "nudge") { toast("催了一下"); return ONL.F.update(oRef("req/" + id), { nudge: Date.now() }).catch(() => {}); }
     if (kind === "drop") return ONL.F.remove(oRef("req/" + id)).catch(() => {});
@@ -3224,13 +3304,16 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     return (ONL.on && Object.keys(ONL.players).some((id) => theyAdded(id) && !myFr()[id] && !myIgn()[id])) || Object.values(ONL.inc).some((q) => q.status === "pending") || Object.values(ONL.out).some((q) => q.status === "funded" && q.claimed && now > q.due);
   }
   function renderOnline(now) {
-    const st = ONL.on ? `<span class="on-dot"></span>已连线，你叫 <b>${esc(S.nick)}</b>` : ONL.err === "off" ? "这个网址还没开联机，只能单机玩" : ONL.err === "connecting" ? "正在连线……" : esc(ONL.err);
+    const st = ONL.on ? `<span class="on-dot"></span>已连线，你叫 <b>${esc(S.nick)}</b>` : ONL.err === "off" ? `这个网址还没开联机，只能单机玩。联机版在 <a href="${ONLINE_URL}" target="_blank" rel="noopener">${ONLINE_URL}</a>，在那里打开就有自己的好友码` : ONL.err === "connecting" ? "正在连线……" : esc(ONL.err);
     $("onlStatus").innerHTML = st;
-    $("onlMe").hidden = $("onlCodeBox").hidden = $("onlFrPanel").hidden = !ONL.on;
+    $("onlMe").hidden = $("onlFrPanel").hidden = !ONL.on; $("onlCodeBox").hidden = false;
+    $("onlAddBtn").disabled = $("onlCopy").disabled = $("onlAddIn").disabled = !ONL.on;
+    if (!ONL.on) $("onlCode").textContent = ONL.err === "connecting" ? "连线中" : "连上联机后显示";
+    $("onlCode").classList.toggle("off", !ONL.on);
     const P = ONL.players, ps = Object.entries(P).filter(([id, p]) => p && p.name && (id === ONL.uid || isFriend(id))).sort((a, b) => (b[1].net || 0) - (a[1].net || 0));
     const incF = Object.keys(P).filter((id) => id !== ONL.uid && P[id] && theyAdded(id) && !myFr()[id] && !myIgn()[id]);
     const sentF = Object.keys(myFr()).filter((id) => !theyAdded(id));
-    const sig = JSON.stringify([ONL.on, ONL.err, ps.map(([id, p]) => [id, p.name, p.net, p.cash, p.fame, p.life, p.wear, p.acc, p.late, p.online && now - (p.at || 0) < 120e3]), incF.map((id) => [id, P[id].name, P[id].net]), sentF.map((id) => [id, P[id] && P[id].name]), ONL.out, ONL.inc, ONL.target, ONL.rate, ONL.mins, S.cash >= 1, S.nick]);
+    const sig = JSON.stringify([ONL.on, ONL.err, ps.map(([id, p]) => [id, p.name, p.net, p.cash, p.fame, p.life, p.wear, p.acc, p.late, p.online && now - (p.at || 0) < 120e3]), incF.map((id) => [id, P[id].name, P[id].net]), sentF.map((id) => [id, P[id] && P[id].name]), ONL.out, ONL.inc, ONL.target, ONL.rate, ONL.mins, S.cash >= 1, S.nick, Math.floor(now / 5e3), Math.floor(S.cash / 1000)]);
     if (sig !== onlSig) {
       onlSig = sig;
       if (ONL.on) $("onlCode").textContent = fcode(ONL.uid);
@@ -3254,12 +3337,16 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       $("onlInc").innerHTML = inc.length ? inc.map(([id, q]) => {
         const n = esc(q.fromName), d = `借 ${fmt(q.amt)}，${q.mins} 分钟后还 ${fmt(oweOf(q))}（利息 ${Math.round((q.rate || 0) * 100)}%）`;
         if (q.status === "pending") return `<div class="item"><div><b>${n}</b> 想找你借钱<div class="small">${d}</div></div><div class="row"><button class="btn gold" data-onl="acc:${id}" ${S.cash < q.amt ? "disabled" : ""}>借给 TA</button><button class="btn" data-onl="dec:${id}">不借</button></div></div>`;
-        if (q.status === "funded") return `<div class="item${now > q.due ? " late" : ""}"><div><b>${n}</b> 欠你 <b class="num">${fmt(oweOf(q))}</b><div class="small">借出 ${fmt(q.amt)}，${due(q)}</div></div><div class="row"><button class="btn" data-onl="nudge:${id}">催一下</button><button class="btn" data-onl="forg:${id}">算了不要了</button></div></div>`;
+        if (q.status === "funded") { const late = now > q.due, cd = (q.actAt || 0) + ACT_CD - now;
+          const acts = late ? (cd > 0 ? `<button class="btn" disabled>${Math.ceil(cd / 60e3)} 分钟后能再出手</button>` : `<button class="btn" data-onl="poop:${id}">投屎</button><button class="btn hot" data-onl="beat:${id}" ${S.cash < hitFee(q) ? "disabled" : ""}>找人揍一顿（${fmt(hitFee(q))}）</button>`) : "";
+          return `<div class="item${late ? " late" : ""}"><div><b>${n}</b> 欠你 <b class="num">${fmt(oweOf(q))}</b><div class="small">借出 ${fmt(q.amt)}，${due(q)}${q.actN ? `，已经出手 ${q.actN} 次` : ""}</div></div><div class="row"><button class="btn" data-onl="nudge:${id}">催一下</button>${acts}<button class="btn" data-onl="forg:${id}">算了不要了</button></div></div>`; }
         if (q.status === "repaid") return `<div class="item"><div><b>${n}</b> 还了 ${fmt(q.paid || 0)}，正在入账</div></div>`;
         return "";
       }).join("") : `<p class="small">没人找你借钱。</p>`;
       $("onlOut").innerHTML = out.length ? out.map(([id, q]) => {
         const n = esc(q.toName);
+        if (q.status === "declined") { const cd = (q.hzAt || 0) + HZ_CD - now;
+          return `<div class="item"><div><b>${n}</b> 不肯借你 ${fmt(q.amt)}<div class="small">${q.hzN ? `已经骚扰了 ${q.hzN} 次` : "不借？那就一直骚扰 TA"}</div></div><div class="row"><button class="btn hot" data-onl="hz:${id}" ${cd > 0 ? "disabled" : ""}>${cd > 0 ? `${Math.ceil(cd / 1000)} 秒后再骚扰` : "骚扰 TA"}</button><button class="btn" data-onl="drop:${id}">算了</button></div></div>`; }
         if (q.status === "pending") return `<div class="item"><div>问 <b>${n}</b> 借 ${fmt(q.amt)}<div class="small">等 TA 回复，${q.mins} 分钟内还，利息 ${Math.round((q.rate || 0) * 100)}%</div></div><button class="btn" data-onl="drop:${id}">撤回</button></div>`;
         if (q.status === "funded" && q.claimed) return `<div class="item${now > q.due ? " late" : ""}"><div>欠 <b>${n}</b> <b class="num">${fmt(oweOf(q))}</b><div class="small">借了 ${fmt(q.amt)}，${due(q)}</div></div><button class="btn gold" data-onl="pay:${id}" ${S.cash < oweOf(q) ? "disabled" : ""}>还钱</button></div>`;
         return "";
@@ -3576,7 +3663,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     stepMarket(dt); checkLiquidation();
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     if (S.debt > 0) { const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); S.debt += add; loss(add); }
-    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); publishMe(false);
+    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); publishMe(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(22, 38); randomNews(); }
@@ -3769,6 +3856,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     renderNews();
     $("hLife").textContent = `第 ${S.life || 1} 世`;
     { const st = Math.round(S.stress || 0); $("hStress").hidden = st < 1; $("hStressN").textContent = st; $("hStressBar").style.width = st + "%"; }
+    { const bad = isBad(), an = annoyN(), now2 = Date.now(); $("hBuff").hidden = !bad && !an;
+      if (bad || an) $("hBuff").innerHTML = (bad ? `<span class="bf bad" title="鉴宝、赌场更难赢，亲友更难借到钱">倒霉 <b class="num">${hms(S.bad.until - now2)}</b></span>` : "") + (an ? `<span class="bf an" title="产业收入少 ${an * 6}%">心烦 ×${an}</span>` : ""); }
     if (S.tab === "fame") {
       $("prestigeBtn").disabled = net < 1e6;
       $("prestigeNote").textContent = net >= 1e6 ? `现在洗手能拿 ${famGain(net)} 名声。现金、产业、执照清零重来，名声和加成留着。` : `净资产到 100万 才能洗，到时候大约能拿 ${famGain(1e6)} 名声。破产也有名声，但只有一半。`;
@@ -3812,11 +3901,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     $("dayLeft").textContent = `第 ${S.mkt.day} 个交易日，${mmss((DAY_SEC - S.mkt.t) * 1000)} 后收盘`;
     drawChart();
     const margin = tradeMargin(), estFee = margin >= 1 ? tradeFee(i, "buy", margin * S.lev) : 0;
-    $("tradeHint").textContent = margin >= 1 ? `${S.amtFix > S.cash ? `你填了 ${fmt(S.amtFix)}，但现金只有 ${fmt(margin)}，就按全部现金算，` : `这次会用 ${fmt(margin)} 现金，`}${S.lev > 1 ? `再借 ${fmt(margin * (S.lev - 1))}，` : ""}大约买 ${Math.floor(margin * S.lev / s.p)} 股。${S.lev > 1 ? `跌 ${(100 / S.lev).toFixed(0)}% 就会爆仓。` : "1 倍不会爆仓。"} 手续费约 ${fmt(estFee)}${d.fund ? "（基金只收零头）" : "，卖出再收一次"}。` : "现金不够了，可以先卖掉股票或去银行借钱。";
+    $("tradeHint").textContent = margin >= 1 ? `${S.amtFix > S.cash ? `你填了 ${fmt(S.amtFix)}，但现金只有 ${fmt(margin)}，就按全部现金算，` : `这次会用 ${fmt(margin)} 现金，`}${S.lev > 1 ? `再借 ${fmt(margin * (S.lev - 1))}，` : ""}大约买 ${Math.floor(margin * S.lev / s.p)} 股。${S.lev > 1 ? `跌 ${(100 / S.lev).toFixed(0)}% 就会爆仓。` : "1 倍不会爆仓。"} 手续费约 ${fmt(estFee)}${d.fund ? "（基金只收零头）" : "，卖出再收一次"}。买进当天不能卖，收盘以后才能卖。` : "现金不够了，可以先卖掉股票或去银行借钱。";
     $("buyBtn").disabled = margin < 100; $("shortBtn").disabled = margin < 100;
     $("buyBtn").textContent = margin >= 1 ? `买入 约 ${Math.floor(margin * S.lev / s.p)} 股` : "买入";
-    { const sp = S.pos[S.sel], pl = sp ? posValue(S.sel) - sp.cost : 0; $("sellBtn").textContent = sp ? `${sp.shares < 0 ? "平掉做空" : "全部卖出"} ${pl >= 0 ? "+" : ""}${fmt(pl)}` : "卖出这支"; }
-    $("sellBtn").disabled = !S.pos[S.sel]; $("shortBtn").hidden = S.lic < 3;
+    { const sp = S.pos[S.sel], pl = sp ? posValue(S.sel) - sp.cost : 0; $("sellBtn").textContent = sp && !canSell(S.sel) ? `${mmss((DAY_SEC - S.mkt.t) * 1000)} 后收盘才能卖` : sp ? `${sp.shares < 0 ? "平掉做空" : "全部卖出"} ${pl >= 0 ? "+" : ""}${fmt(pl)}` : "卖出这支"; }
+    $("sellBtn").disabled = !S.pos[S.sel] || !canSell(S.sel); $("shortBtn").hidden = S.lic < 3;
     const keys = Object.keys(S.pos), pb = $("posBox");
     if (posSig !== keys.join() + "|") {
       posSig = keys.join() + "|"; pb.innerHTML = "";
@@ -3935,7 +4024,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   segButtons($("betAmt"), [["1/4", 0.25], ["一半", 0.5], ["全押", 1]], () => S.betFrac, (v) => (S.betFrac = v));
   $("buyBtn").onclick = () => { open(1); render(); };
   $("shortBtn").onclick = () => { open(-1); render(); };
-  $("sellBtn").onclick = () => { sellAll(S.sel); render(); };
+  $("sellBtn").onclick = () => { if (!canSell(S.sel)) { toast(SELL_WAIT, "bad"); return; } sellAll(S.sel); render(); };
   const OPT_CARDS = [["call", "📈", "我觉得会涨", "涨了赚差价，没涨最多亏掉花的钱"], ["put", "📉", "我觉得会跌，或者怕它跌", "跌了赚差价，没跌最多亏掉花的钱"], ["sput", "🏠", "不会大跌，我想收租", "先收一笔钱，没大跌就白赚，大跌要赔"]];
   function buildOptUi() {
     $("optType").innerHTML = OPT_CARDS.map(([v, g, t, d]) => `<button class="opt-card" data-ot="${v}" aria-pressed="${S.optType === v}"><span class="og">${g}</span><b>${t}</b><span class="small">${d}</span></button>`).join("");
