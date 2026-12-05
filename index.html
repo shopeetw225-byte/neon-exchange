@@ -2100,7 +2100,11 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
   // Firebase 第一次调用可能给 null（本地还没缓存），返回 null 让它拿到服务器上的真值再重试；只有真的改到了才算成功
   async function tx(id, fn) {
     let did = false;
-    const r = await ONL.F.runTransaction(oRef("req/" + id), (cur) => { did = false; if (cur === null || cur === undefined) return null; const nv = fn(cur); did = nv !== undefined; return nv; });
+    const r = await ONL.F.runTransaction(oRef("req/" + id), (cur) => {
+      // 本机缓存可能是旧的：条件不符时原样写回，Firebase 发现和服务器不一致会拿最新数据重跑；直接放弃的话就不会重跑了
+      did = false; if (cur === null || cur === undefined) return null;
+      const nv = fn(JSON.parse(JSON.stringify(cur))); did = nv !== undefined; return did ? nv : cur;
+    });
     return { committed: !!(r && r.committed && did) };
   }
   function onOut() {
