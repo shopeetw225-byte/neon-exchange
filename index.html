@@ -1248,13 +1248,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <h2 class="h-cyan">网贷 <span>手机上点一下就到账，不看你有没有钱</span></h2>
       <p class="info" id="netInfo"></p>
       <div class="list" id="netList"></div>
-      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">到手先扣一成多的手续费，要还的却按全额再加利息算。逾期以后每分钟再涨 2%，催收电话会打到你的亲戚朋友那里，他们会对你更冷。几家一起逾期，催债的人就会上门，压力也涨得更快。</p></details>
+      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">到手先扣一成多的手续费，要还的却按全额再加利息算。逾期以后每分钟再涨 2%，关掉网页也在涨，最多涨到 5 倍，催收电话会打到你的亲戚朋友那里，他们会对你更冷。几家一起逾期，催债的人就会上门，压力也涨得更快。</p></details>
     </div>
     <div class="panel" data-ls="shark">
       <h2 class="h-pink">高利贷 <span>什么都不问，要多少给多少。九出十三归</span></h2>
       <p class="info" id="sharkInfo"></p>
       <div class="list" id="sharkList"></div>
-      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，两分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
+      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，关掉网页也在涨，最多涨到 5 倍，两分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
     </div>
   </section>
 
@@ -1522,20 +1522,25 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     };
   }
   function load() {
+    let raw = null;
     try {
-      const j = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+      raw = localStorage.getItem(SAVE_KEY);
+      const j = JSON.parse(raw || "null");
       if (!j || j.v !== 3 || !Array.isArray(j.stocks) || j.stocks.length > STOCK_DEFS.length) return null;
       for (let k = j.stocks.length; k < STOCK_DEFS.length; k++) { const p = STOCK_DEFS[k].p; j.stocks.push({ p, prevClose: p, open: p, high: p, low: p, intra: [p], bars: [] }); }
       if (!Array.isArray(j.outfits)) j.outfits = ["hoodie"]; if (!j.wear) j.wear = "hoodie"; if (!Array.isArray(j.accs)) j.accs = []; if (!j.accOn) j.accOn = ""; if (!Array.isArray(j.lends)) j.lends = []; if (!Array.isArray(j.lendOffers)) j.lendOffers = []; if (!j.lendRefreshAt) j.lendRefreshAt = 0; if (!j.bizMood) j.bizMood = {}; if (!j.fr || typeof j.fr !== "object" || !j.frMap) { j.fr = {}; j.frMap = null; } j.amtFix = Math.max(0, +j.amtFix || 0); if (j.patentInc >= 20 && !j.patFix) { j.patentInc /= 100; j.patFix = 1; }
       if (!j.lux) j.lux = { own: [], done: {}, spent: 0 }; if (!j.petName) j.petName = "霓霓"; if (!j.shame) j.shame = 0; if (j.coffin === undefined) j.coffin = null;
       if (j.dun && !(j.dun.lv >= 0 && j.dun.next > 0)) j.dun = null;
-      j.loans = Array.isArray(j.loans) ? j.loans.filter((l) => l && l.id && l.owe > 0 && l.due > 0 && LATE_RATE[l.kind]) : []; if (!j.loanSub) j.loanSub = "bank";
+      j.loans = Array.isArray(j.loans) ? j.loans.filter((l) => l && l.id && l.owe > 0 && l.due > 0 && (l.kind === "net" || l.kind === "shark")) : []; if (!j.loanSub) j.loanSub = "bank";
       if (!Array.isArray(j.opts)) j.opts = []; if (!j.optType) j.optType = "put"; if (j.optK === undefined) j.optK = 0.05; if (!j.optDays) j.optDays = 3; if (!j.life) j.life = 1;
       if (!j.cgTab) j.cgTab = "wheel"; if (j.rocketAuto === undefined) j.rocketAuto = 0; if (!j.rocketHist) j.rocketHist = []; if (j.cg === undefined) j.cg = null;
       if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; } else j.appr = null; }
       j.offer = (j.offer || []).filter((id) => ITEMS.some((x) => x.id === id));
       return j;
-    } catch (e) { storageOk = false; return null; }
+    } catch (e) {
+      try { if (raw) localStorage.setItem(SAVE_KEY + "-bak-" + Date.now(), raw); } catch (e2) {}
+      storageOk = false; return null;
+    }
   }
   function save() {
     try {
@@ -3326,8 +3331,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       [["你已重来新的一世", () => { hideCard(); rebirthCard(""); }, "hot"]]);
     $("card").classList.add("ending"); save();
   }
-  // 只有正在播动画的对局才挡；21 点停在半手、刮刮乐没刮完、轮盘留着注，都不算
-  const liveGame = () => spinning || (S.cg && S.cg.g !== "bj" && S.cg.g !== "scratch");
+  // 只有正在播动画的对局才挡；21 点停在半手、刮刮乐没刮完、猜大小等着猜、轮盘留着注，都不算
+  const liveGame = () => spinning || (S.cg && ["dice", "slot", "rocket", "bac", "horse"].includes(S.cg.g));
   function tickStress() {
     const now = Date.now(), open = !$("overlay").hidden;
     let rate = S.dun ? 0.5 + Math.min(1, 0.5 * lateLoans("net").length) + (lateLoans("shark").length ? 1.5 : 0) : -2;
@@ -3338,9 +3343,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (S.stress < 40) S.stressWarned = false; // 缓过来了，下次再到 70 还会提醒
     document.body.classList.toggle("stressed", S.stress >= 60);
     if (open || liveGame()) return;
-    if (S.stress >= 100 && S.stressWarned) return stressEnding();
+    if (S.stress >= 100 && S.stressWarned && now - (S.stressWarnAt || 0) >= 5 * 60e3) return stressEnding();
     if (S.stress >= 70 && !S.stressWarned) {
-      S.stressWarned = true; mascotReact("panic", "好几天没睡了……把钱还了吧");
+      S.stressWarned = true; S.stressWarnAt = Date.now(); mascotReact("panic", "好几天没睡了……把钱还了吧");
       showCard("快撑不住了", `<p>电话、敲门声、红漆。你已经很久没有睡过一个整觉了。</p><p>压力到了 <b class="num">${Math.round(S.stress)}</b>，再涨下去，这一世就要到头了。</p><p class="small">把债还下去，催债的人不来了，压力才会降。卖掉家当、卖掉股票，先还最急的那几笔。现在一共欠 ${fmt(owedAll())}。</p>`, [["我知道了", hideCard, "hot"]]);
     }
   }
@@ -3364,7 +3369,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function tickDun(out) {
     const want = dunWanted(), now = Date.now();
     if (!want) { if (S.dun) { S.dun = null; if (!out) toast("催债的人没有再出现", "gold"); log("债还下去了，催债的人没有再出现", "me", "up"); } return; }
-    if (!S.dun) { S.dun = { lv: 0, n: 0, next: now + rnd(3, 9) * 60e3 }; return; }
+    if (!S.dun) { S.dun = { lv: 0, n: 0, next: now + (lateLoans("shark").length ? rnd(0.3, 1.2) : rnd(3, 9)) * 60e3 }; return; }
     if (out) return; // 离线或切走分页时不上门，等人回来了再说
     if (now < S.dun.next || !$("overlay").hidden || liveGame()) return;
     dunFire();
