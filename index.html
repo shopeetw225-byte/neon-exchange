@@ -792,6 +792,57 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 .bf { font-size: 12px; padding: 1px 7px; border-radius: 10px; border: 1px solid; }
 .bf.bad { color: #b5f5a0; border-color: #4a6b2a; background: #1b2610; }
 .bf.an { color: #ffb38a; border-color: #7a3a1c; background: #2a140b; }
+/* 换装商场：试衣台 + 分类格子 */
+.mall.dz { grid-template-columns: 280px minmax(0, 1fr); }
+.dz-stage { position: sticky; top: 10px; display: grid; gap: 6px; text-align: center; }
+.dz-stage .fitbox svg { width: 230px; height: 306px; }
+.dz-info { display: grid; gap: 4px; min-width: 0; }
+.dz-name { color: var(--pink); font-size: 16px; }
+.dz-stage .fit-ds { min-height: 0; margin: 0; }
+.dz-btns { justify-content: center; gap: 6px; }
+.dz-btns:empty { display: none; }
+.dz-worn { margin: 0; color: var(--muted); }
+.dz-shop { min-width: 0; }
+.seg.dz-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin-top: 2px; }
+.seg.dz-cats button { padding: 7px 2px; }
+.shop-tip { margin: 0 0 8px; }
+.dz-grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
+.dz-it { position: relative; display: block; padding: 2px 2px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); cursor: pointer; touch-action: manipulation; min-width: 0; }
+.dz-it svg { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; }
+.dz-it .dz-tag { position: absolute; left: 0; right: 0; bottom: 2px; font-size: 11px; line-height: 14px; color: var(--gold); text-align: center; white-space: nowrap; }
+.dz-it.lock svg { opacity: .82; }
+.dz-it.poor .dz-tag { color: var(--muted); }
+.dz-it.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 0 10px rgba(25,230,255,.35); }
+.dz-it.on .dz-tag { color: var(--cyan); }
+.dz-it.cur { border-color: var(--pink); box-shadow: 0 0 0 2px var(--pink), 0 0 12px rgba(255,46,136,.45); }
+.dz-colors { display: grid; gap: 8px; }
+.dz-pet { justify-content: center; }
+.looks { display: grid; gap: 4px; margin: 4px 0 6px; }
+.looks > .small { margin: 0; text-align: center; }
+.lk-row { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); align-items: center; gap: 4px; }
+.lk-row > .small { text-align: right; }
+.sws { display: flex; flex-wrap: wrap; gap: 0; }
+.sw { width: 36px; height: 36px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
+.sw i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.sw[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 2px var(--pink), 0 0 10px var(--pink); }
+@media (max-width: 999px) {
+  .mall.dz { grid-template-columns: minmax(0, 1fr); }
+  .dz-stage { position: static; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 6px 8px; padding: 6px 8px; text-align: left; }
+  .dz-stage .fitbox svg { width: 84px; height: 112px; }
+  .dz-stage .seg.dz-cats { grid-column: 1 / -1; }
+  .dz-info { gap: 2px; }
+  .dz-name { font-size: 15px; }
+  .dz-stage .fit-ds, .dz-worn { text-align: left; font-size: 12px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .dz-btns { justify-content: flex-start; }
+  .dz-btns .btn { flex: 1 1 auto; min-height: 40px; }
+  .dz-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  .sws { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .sws::-webkit-scrollbar { display: none; }
+  .sw { width: 44px; height: 44px; flex: none; } .sw i { width: 28px; height: 28px; }
+}
+@media (min-width: 560px) and (max-width: 999px) { .seg.dz-cats { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 999px) and (min-height: 560px) {
+  .dz-stage { position: sticky; top: var(--hudH, 54px); z-index: 6; background: linear-gradient(180deg, rgba(30,20,14,.98), rgba(20,13,10,.98)); box-shadow: 0 6px 12px rgba(0,0,0,.45); }
+}
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1283,18 +1334,30 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   <!-- 商场 -->
   <section class="page" data-page="mall" id="mallPage" hidden>
-    <div class="mall">
-      <div class="panel">
-        <h2 class="h-pink">试衣间 <span id="fitName"></span></h2>
-        <div class="row" style="justify-content:center;margin-bottom:6px"><span class="small">她叫</span><input class="txt-in" id="petName" maxlength="8" autocomplete="off" aria-label="给她取名"><button class="btn" id="petNameBtn">取名</button></div>
+    <div class="mall dz">
+      <div class="panel dz-stage">
         <div class="fitbox" id="fitSvg"></div>
-        <div class="row" id="fitBtns" style="justify-content:center;margin:8px 0"></div>
-        <p class="small fit-ds" id="fitDs"></p>
-        <p class="small">点衣服试穿，喜欢再买。典当只拿回三成。</p>
+        <div class="dz-info">
+          <b class="dz-name" id="fitName"></b>
+          <p class="small fit-ds" id="fitDs"></p>
+          <div class="row dz-btns" id="fitBtns"></div>
+          <p class="small dz-worn" id="fitWorn"></p>
+        </div>
+        <div class="seg dz-cats" id="shopTabs"></div>
       </div>
-      <div class="shops">
-        <div class="panel"><h2 class="h-cyan">服装店 <span>贵的不一定好看，挑喜欢的穿</span></h2><div class="wardrobe" id="shopWear"></div></div>
-        <div class="panel"><h2 class="h-gold">饰品店 <span>跟衣服一起戴</span></h2><div class="wardrobe" id="shopAcc"></div></div>
+      <div class="panel dz-shop">
+        <h2 class="h-pink">商场 <span>典当只拿回三成</span></h2>
+        <p class="small shop-tip" id="shopTip"></p>
+        <div class="dz-grid" id="shopGrid"></div>
+        <div class="dz-colors" id="dzColors" hidden>
+          <div class="row dz-pet"><span class="small">她叫</span><input class="txt-in" id="petName" maxlength="8" autocomplete="off" aria-label="给她取名"><button class="btn" id="petNameBtn">取名</button></div>
+          <div class="looks">
+            <p class="small">免费换颜色：<span id="lookName"></span></p>
+            <div class="lk-row"><span class="small">发色</span><div class="sws" id="swHair"></div></div>
+            <div class="lk-row"><span class="small">肤色</span><div class="sws" id="swSkin"></div></div>
+            <div class="lk-row"><span class="small">眼睛</span><div class="sws" id="swEye"></div></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1537,7 +1600,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       v: 3, savedAt: now, tab: "stock", chartMode: "intra",
       cash: 10000, debt: 0, due: null, peak: 10000, msDone: 0, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
       biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25,
-      stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: [], accOn: "", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
+      stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: [], accOn: "", hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
       offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], wagered: 0,
       fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0,
       season: { n: 1, start: now, peak: 10000, gain: 0, loss: 0, bankrupts: 0 },
@@ -1555,7 +1618,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       if (!j || j.v !== 3 || !Array.isArray(j.stocks) || j.stocks.length > STOCK_DEFS.length) { backupRaw(raw); return null; }
       if (j.stressWarned && !j.stressWarnAt) j.stressWarnAt = Date.now(); // 旧档出过警告但没记时间，从现在起算 5 分钟
       for (let k = j.stocks.length; k < STOCK_DEFS.length; k++) { const p = STOCK_DEFS[k].p; j.stocks.push({ p, prevClose: p, open: p, high: p, low: p, intra: [p], bars: [] }); }
-      if (!Array.isArray(j.outfits)) j.outfits = ["hoodie"]; if (!j.wear) j.wear = "hoodie"; if (!Array.isArray(j.accs)) j.accs = []; if (!j.accOn) j.accOn = ""; if (!Array.isArray(j.lends)) j.lends = []; if (!Array.isArray(j.lendOffers)) j.lendOffers = []; if (!j.lendRefreshAt) j.lendRefreshAt = 0; if (!j.bizMood) j.bizMood = {}; if (!j.fr || typeof j.fr !== "object" || !j.frMap) { j.fr = {}; j.frMap = null; } j.amtFix = Math.max(0, +j.amtFix || 0); if (j.patentInc >= 20 && !j.patFix) { j.patentInc /= 100; j.patFix = 1; }
+      if (!Array.isArray(j.outfits)) j.outfits = ["hoodie"]; if (!j.wear) j.wear = "hoodie"; if (!Array.isArray(j.accs)) j.accs = []; if (!j.accOn) j.accOn = ""; if (!Array.isArray(j.hairs)) j.hairs = ["long"]; if (!j.look || typeof j.look !== "object") j.look = { hair: "long", hc: "pink", skin: "fair", eye: "violet" }; if (!j.shopTab) j.shopTab = "w"; if (!Array.isArray(j.lends)) j.lends = []; if (!Array.isArray(j.lendOffers)) j.lendOffers = []; if (!j.lendRefreshAt) j.lendRefreshAt = 0; if (!j.bizMood) j.bizMood = {}; if (!j.fr || typeof j.fr !== "object" || !j.frMap) { j.fr = {}; j.frMap = null; } j.amtFix = Math.max(0, +j.amtFix || 0); if (j.patentInc >= 20 && !j.patFix) { j.patentInc /= 100; j.patFix = 1; }
       if (!j.lux) j.lux = { own: [], done: {}, spent: 0 }; if (!j.petName) j.petName = "霓霓"; if (!j.shame) j.shame = 0; if (j.coffin === undefined) j.coffin = null;
       if (j.dun && !(j.dun.lv >= 0 && j.dun.next > 0)) j.dun = null;
       j.loans = Array.isArray(j.loans) ? j.loans.filter((l) => l && l.id && l.owe > 0 && l.due > 0 && (l.kind === "net" || l.kind === "shark")) : []; if (!j.loanSub) j.loanSub = "bank"; if (j.tab === "rank") j.tab = "stock"; // 排行页已拿掉，好友排行在好友页
@@ -2178,7 +2241,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function bjDealer() { const c = S.cg; while (handVal(c.d) < 17) c.d.push(drawCard()); }
   function bjStand() {
     const c = S.cg; if (!c || c.g !== "bj") return;
-    bjDealer(); const p = handVal(c.p), d = handVal(c.d);
+    bjDealer(); const p = handVal(c.p); let d = handVal(c.d);
+    if ((d > 21 || p > d) && jinx()) { c.d = [c.d[0], drawCard()]; bjDealer(); d = handVal(c.d); } // 倒霉时玩家要赢了，庄家暗牌重来一次
     if (d > 21) { c.ret = c.stake * 2; bjFinish(`庄家 ${d} 点爆了`); }
     else if (p > d) { c.ret = c.stake * 2; bjFinish(`你 ${p} 点，庄家 ${d} 点`); }
     else if (p === d) { c.ret = 0; bjFinish(`都是 ${p} 点，平手算庄家赢`); }
@@ -2188,6 +2252,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const stake = takeBet("bjRes"); if (!stake) return;
     S.cg = { g: "bj", stake, p: [drawCard(), drawCard()], d: [drawCard(), drawCard()] }; $("bjRes").textContent = "";
     const c = S.cg;
+    if (handVal(c.p) === 21 && jinx()) c.p = [drawCard(), drawCard()]; // 倒霉时开局 21 点重发一次
     if (handVal(c.p) === 21) { c.ret = handVal(c.d) === 21 ? c.stake : c.stake * 2.5; bjFinish(handVal(c.d) === 21 ? "你和庄家都是开局 21 点" : "开局就是 21 点"); return; }
     drawBj(); render();
   }
@@ -2379,34 +2444,145 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const OUTFITS = [
     { id: "hoodie", name: "霓虹卫衣", price: 0, ds: "开张时穿的，不能当" },
     { id: "tee", name: "夏日T恤短裤", price: 3e3, ds: "印着一根红色涨停箭头，凉快" },
+    { id: "bear", name: "熊市睡衣", price: 5e3, ds: "熊市限定，亏了也要穿得暖暖的" },
     { id: "smaid", name: "夏日女仆装", price: 6e3, ds: "短袖蓬蓬裙配白围裙，夏天端冰饮" },
+    { id: "raincoat", name: "小黄雨衣", price: 7e3, ds: "下雨天也要去交易所" },
     { id: "sailor", name: "水手服夏装", price: 9e3, ds: "短袖水手领，配红色领结" },
+    { id: "track", name: "粉色运动服", price: 1e4, ds: "一路小跑去抢开盘" },
     { id: "overall", name: "背带短裤", price: 1.2e4, ds: "条纹短袖配牛仔背带，跑交易所很方便" },
+    { id: "maid", name: "咖啡厅女仆装", price: 1.5e4, ds: "长裙配围裙，端咖啡也端得稳" },
     { id: "sundress", name: "柠檬无袖裙", price: 1.8e4, ds: "白底小柠檬，看着就清爽" },
     { id: "beach", name: "海边度假装", price: 2.2e4, ds: "草帽配洋装，赚够了就去海边" },
-    { id: "yukata", name: "烟火浴衣", price: 3e4, ds: "看完烟火回来股票涨停" },
-    { id: "tennis", name: "网球裙套装", price: 4e4, ds: "薄荷色短袖 polo 配百褶裙" },
-    { id: "bear", name: "熊市睡衣", price: 5e3, ds: "熊市限定，亏了也要穿得暖暖的" },
-    { id: "maid", name: "咖啡厅女仆装", price: 1.5e4, ds: "长裙配围裙，端咖啡也端得稳" },
+    { id: "tutu", name: "芭蕾纱裙", price: 2.4e4, ds: "踮着脚尖等涨停" },
     { id: "detective", name: "鉴宝侦探风衣", price: 2.5e4, ds: "拿着放大镜，看走眼都显得专业" },
+    { id: "blazer", name: "学院制服", price: 2.6e4, ds: "放学就去看盘" },
+    { id: "cowgirl", name: "西部牛仔装", price: 2.9e4, ds: "专抓欠钱跑路的老板" },
+    { id: "yukata", name: "烟火浴衣", price: 3e4, ds: "看完烟火回来股票涨停" },
+    { id: "coat", name: "冬日大衣", price: 3.2e4, ds: "围巾一裹，熊市也不冷" },
     { id: "suit", name: "交易员西装", price: 3.5e4, ds: "穿上像个正经操盘手" },
+    { id: "tennis", name: "网球裙套装", price: 4e4, ds: "薄荷色短袖 polo 配百褶裙" },
+    { id: "qipao", name: "红旗袍", price: 4.2e4, ds: "开门红就穿它" },
+    { id: "witch", name: "小魔女", price: 5.5e4, ds: "念个咒，绿的全变红" },
     { id: "dealer", name: "荷官马甲", price: 6e4, ds: "赌场里最会发牌的那位" },
+    { id: "magic", name: "星光魔法装", price: 6.2e4, ds: "挥一下魔杖，K 线也不会变红" },
+    { id: "hanfu", name: "桃花汉服", price: 6.8e4, ds: "宽袖子一挥，满屏飘红" },
+    { id: "idol", name: "霓虹偶像打歌服", price: 7.8e4, ds: "舞台装，跳一段股价就涨" },
     { id: "lucky", name: "招财红袄", price: 8.8e4, ds: "过年穿，图个财源滚滚" },
     { id: "biker", name: "霓虹机车夹克", price: 9e4, ds: "夹克边会发蓝光" },
-    { id: "magic", name: "星光魔法装", price: 1.2e5, ds: "挥一下魔杖，K 线也不会变红" },
-    { id: "idol", name: "霓虹偶像打歌服", price: 3e5, ds: "舞台装，跳一段股价就涨" },
-    { id: "gown", name: "香槟晚礼服", price: 5e6, ds: "去霓虹集团年会穿" },
-    { id: "queen", name: "霓虹女王礼装", price: 1e8, ds: "一个亿的披风，站上榜首时穿" },
+    { id: "gown", name: "香槟晚礼服", price: 9.2e4, ds: "去霓虹集团年会穿" },
+    { id: "cyber", name: "赛博战衣", price: 9.6e4, ds: "霓虹灯下的夜班交易员" },
+    { id: "queen", name: "霓虹女王礼装", price: 9.9e4, ds: "霓虹女王的披风，站上榜首时穿" },
   ];
   const ACCS = [
-    { id: "cat", name: "猫耳发箍", price: 3e4, ds: "戴上以后盯盘都变可爱了" },
-    { id: "shades", name: "爱心墨镜", price: 1.2e5, ds: "推在头上，看 K 线不刺眼" },
-    { id: "horns", name: "小恶魔角", price: 8e5, ds: "做空的时候戴，看起来比较凶" },
-    { id: "halo", name: "霓虹光环", price: 3e6, ds: "一直赚钱的人头上会发光" },
+    { id: "ribbon", slot: "head", name: "大红蝴蝶结", price: 8e3, ds: "绑在头顶，开门红" },
+    { id: "flowers", slot: "head", name: "小花环", price: 1.5e4, ds: "春天的味道" },
+    { id: "bunny", slot: "head", name: "兔耳发箍", price: 2.5e4, ds: "竖着耳朵听消息" },
+    { id: "cat", slot: "head", name: "猫耳发箍", price: 3e4, ds: "戴上以后盯盘都变可爱了" },
+    { id: "fox", slot: "head", name: "狐狸耳朵", price: 3.2e4, ds: "狡猾一点才赚得到钱" },
+    { id: "shades", slot: "head", name: "爱心墨镜", price: 4e4, ds: "推在头上，看 K 线不刺眼" },
+    { id: "tophat", slot: "head", name: "迷你礼帽", price: 4.5e4, ds: "歪戴着，像个魔术师" },
+    { id: "horns", slot: "head", name: "小恶魔角", price: 6e4, ds: "做空的时候戴，看起来比较凶" },
+    { id: "halo", slot: "head", name: "霓虹光环", price: 9e4, ds: "一直赚钱的人头上会发光" },
+    { id: "sticker", slot: "face", name: "星星脸贴", price: 3e3, ds: "脸上贴两颗小星星" },
+    { id: "glasses", slot: "face", name: "圆框眼镜", price: 6e3, ds: "看研报专用" },
+    { id: "cattail", slot: "tail", name: "猫尾巴", price: 2e4, ds: "开心的时候会翘起来" },
+    { id: "deviltail", slot: "tail", name: "小恶魔尾巴", price: 3.5e4, ds: "尾巴尖是个黑桃" },
+    { id: "foxtail", slot: "tail", name: "狐狸大尾巴", price: 5e4, ds: "毛茸茸，冬天当围巾" },
+    { id: "butterfly", slot: "back", name: "蝴蝶翅膀", price: 6.6e4, ds: "粉色的，扇一扇就起飞" },
+    { id: "bat", slot: "back", name: "恶魔翅膀", price: 7.5e4, ds: "跟小恶魔角是一套的" },
+    { id: "angel", slot: "back", name: "天使翅膀", price: 8.8e4, ds: "白白的羽毛，借钱从不逾期" },
+    { id: "mech", slot: "back", name: "霓虹机翼", price: 9.9e4, ds: "会发蓝光的机械翅膀" },
+    { id: "balloon", slot: "side", name: "爱心气球", price: 5e3, ds: "飘在旁边，一直跟着" },
+    { id: "ghost", slot: "side", name: "小幽灵跟班", price: 4e4, ds: "一只不吓人的小幽灵" },
   ];
+  const SLOT_NAME = { head: "头上", face: "脸上", back: "背后", tail: "尾巴", side: "身边" };
+  // 发型：back 后面的头发、sides 两边垂下来的、bangs 刘海、x 马尾丸子之类、ahoge 呆毛
+  const HAIRS = [
+    { id: "long", name: "及肩发", price: 0, ds: "一开始就是这个", back: "shoulder", sides: "locks", bangs: "zig" },
+    { id: "bob", name: "波波头", price: 3e3, ds: "短短圆圆的", back: "bob", sides: "short", bangs: "zig" },
+    { id: "pixie", name: "清爽短发", price: 5e3, ds: "夏天剪短最凉快", back: "short", sides: "short", bangs: "side", ahoge: 0 },
+    { id: "sweep", name: "斜刘海", price: 8e3, ds: "刘海往一边拨", back: "shoulder", sides: "locks", bangs: "side" },
+    { id: "bun", name: "单丸子头", price: 9e3, ds: "头顶盘一个圆圆的髻", back: "short", sides: "short", bangs: "part", x: ["topBun"], ahoge: 0 },
+    { id: "pony", name: "高马尾", price: 1e4, ds: "扎起来干活利落", back: "short", sides: "short", bangs: "part", x: ["pony"], ahoge: 0 },
+    { id: "straight", name: "及腰长直", price: 1.2e4, ds: "长长的直发", back: "long", sides: "long", bangs: "zig" },
+    { id: "sidepony", name: "侧马尾", price: 1.2e4, ds: "歪在一边扎", back: "bob", sides: "short", bangs: "side", x: ["sidePony"] },
+    { id: "twinhigh", name: "高双马尾", price: 1.5e4, ds: "两边高高扎起", back: "bob", sides: "locks", bangs: "zig", x: ["twinHigh"] },
+    { id: "twinlow", name: "低双马尾", price: 1.5e4, ds: "两边低低垂下", back: "bob", sides: "short", bangs: "straight", x: ["twinLow"] },
+    { id: "wolf", name: "狼尾", price: 1.8e4, ds: "后面毛毛躁躁的，很酷", back: "wolf", sides: "short", bangs: "messy", ahoge: 2 },
+    { id: "odango", name: "双丸子头", price: 2e4, ds: "两个包子挂头上", back: "bob", sides: "short", bangs: "zig", x: ["buns"] },
+    { id: "curly", name: "蓬蓬卷", price: 2.2e4, ds: "像刚烫完一样蓬", back: "curly", sides: "short", bangs: "zig" },
+    { id: "sidebraid", name: "侧编辫", price: 2.4e4, ds: "一条辫子搭在肩上", back: "shoulder", sides: "locks", bangs: "part", x: ["sideBraid"] },
+    { id: "braids", name: "双麻花辫", price: 2.5e4, ds: "乖乖的两条辫子", back: "bob", sides: "short", bangs: "straight", x: ["braids"] },
+    { id: "hime", name: "公主切", price: 2.8e4, ds: "齐刘海，两边剪得整整齐齐", back: "hime", sides: "hime", bangs: "straight", ahoge: 0 },
+    { id: "halfup", name: "公主头", price: 3e4, ds: "长发扎一半在后面", back: "long", sides: "long", bangs: "zig", x: ["halfUp"] },
+    { id: "wavy", name: "大波浪", price: 3.5e4, ds: "成熟一点的卷发", back: "wavy", sides: "long", bangs: "part" },
+    { id: "buntails", name: "包子双马尾", price: 4.5e4, ds: "丸子下面再垂两条", back: "bob", sides: "locks", bangs: "zig", x: ["buns", "bunTails"] },
+    { id: "drills", name: "大小姐钻头卷", price: 6e4, ds: "有钱人家才留得起", back: "long", sides: "hime", bangs: "straight", x: ["drills"] },
+  ];
+  // 颜色免费换：发色 [渐变上, 渐变下, 主色, 暗色, 亮色]、肤色 [主, 暗]、眼睛 [上, 中, 下]
+  const HAIR_COLORS = [
+    { id: "pink", name: "樱花粉", c: ["#ffb8dc", "#f064ab", "#ff8fc8", "#d9539a", "#ffe0f0"] },
+    { id: "black", name: "乌黑", c: ["#55496e", "#1f1829", "#3b3049", "#16111d", "#9a8fb8"] },
+    { id: "brown", name: "栗棕", c: ["#c08a60", "#6e4128", "#96613f", "#4f2d1a", "#f0d0b0"] },
+    { id: "blonde", name: "奶金", c: ["#fff2b0", "#eab848", "#f6d470", "#c08a24", "#fffbe6"] },
+    { id: "silver", name: "银白", c: ["#ffffff", "#c4c8de", "#e6e8f4", "#9498b4", "#ffffff"] },
+    { id: "red", name: "烈焰红", c: ["#ff9090", "#cc2038", "#ee4a5a", "#961026", "#ffd6d6"] },
+    { id: "orange", name: "蜜橘", c: ["#ffc890", "#ec7420", "#ff9e4a", "#c05810", "#ffe8cc"] },
+    { id: "mint", name: "薄荷绿", c: ["#c0ffe4", "#36c490", "#7aeabe", "#1d946a", "#eafff6"] },
+    { id: "cyan", name: "霓虹青", c: ["#b0f8ff", "#18b0e0", "#5ad8f6", "#0e7aa4", "#e4fdff"] },
+    { id: "blue", name: "深海蓝", c: ["#94b6ff", "#2a46c4", "#5a7ae8", "#1a2c86", "#d6e0ff"] },
+    { id: "purple", name: "葡萄紫", c: ["#d6b0ff", "#7636d0", "#a46af0", "#4e1e94", "#f2e6ff"] },
+    { id: "lilac", name: "雾紫灰", c: ["#ebe0f6", "#9786b6", "#bcaed4", "#6c5c8c", "#f8f4ff"] },
+  ];
+  const SKINS = [
+    { id: "fair", name: "白里透粉", c: ["#ffe6d8", "#f3c2ad"] },
+    { id: "porcelain", name: "冷白", c: ["#fff3ee", "#eed4ca"] },
+    { id: "natural", name: "自然", c: ["#f8d6bc", "#e2ae8c"] },
+    { id: "tan", name: "小麦", c: ["#e8b48a", "#c88a60"] },
+    { id: "bronze", name: "古铜", c: ["#c78a5e", "#9e643e"] },
+    { id: "deep", name: "深棕", c: ["#8c5a3a", "#6a3e24"] },
+  ];
+  const EYES = [
+    { id: "violet", name: "霓虹紫", c: ["#2b1a6e", "#8a45f0", "#3fe6ff"] },
+    { id: "pink", name: "桃粉", c: ["#5a1038", "#ff4fa0", "#ffc8e4"] },
+    { id: "red", name: "宝石红", c: ["#3a0612", "#d8203c", "#ff9a6a"] },
+    { id: "gold", name: "金色", c: ["#5a3200", "#f0a020", "#fff3a6"] },
+    { id: "green", name: "翡翠绿", c: ["#06321e", "#22b866", "#c8ff8a"] },
+    { id: "teal", name: "湖水青", c: ["#043438", "#14a8a0", "#a0f8e8"] },
+    { id: "blue", name: "天空蓝", c: ["#0a1f5a", "#3a7bff", "#a8ecff"] },
+    { id: "brown", name: "琥珀棕", c: ["#2a1408", "#9a5a28", "#f4c88a"] },
+    { id: "gray", name: "银灰", c: ["#1c2030", "#6e7890", "#e6ecf5"] },
+    { id: "black", name: "墨黑", c: ["#08060e", "#2c2440", "#7a6aa0"] },
+  ];
+  const LOOK0 = { hair: "long", hc: "pink", skin: "fair", eye: "violet" };
+  const has = (list, id) => list.some((x) => x.id === id);
+  // look 可以是对象、"发型|发色|肤色|眼睛" 字符串（联机传的），不传就是自己现在的样子
+  function lookOf(l) {
+    if (l === undefined) l = S.look;
+    if (typeof l === "string") { const [hair, hc, skin, eye] = l.split("|"); l = { hair, hc, skin, eye }; }
+    l = l || {};
+    return { hair: has(HAIRS, l.hair) ? l.hair : LOOK0.hair, hc: has(HAIR_COLORS, l.hc) ? l.hc : LOOK0.hc, skin: has(SKINS, l.skin) ? l.skin : LOOK0.skin, eye: has(EYES, l.eye) ? l.eye : LOOK0.eye };
+  }
+  const lookStr = (l) => { const k = lookOf(l); return [k.hair, k.hc, k.skin, k.eye].join("|"); };
+  const accIds = (s) => String(s || "").split(",").filter((id) => ACCS.some((a) => a.id === id));
   const outfitOf = (id) => OUTFITS.find((o) => o.id === id) || OUTFITS[0];
   const accOf = (id) => ACCS.find((o) => o.id === id);
+  const hairOf = (id) => HAIRS.find((h) => h.id === id) || HAIRS[0];
+  // 同一个部位只戴一件：戴新的就把同部位的换下来
+  const withAcc = (s, id) => { const a = accOf(id); if (!a) return accIds(s).join(","); return [...accIds(s).filter((x) => accOf(x).slot !== a.slot), id].join(","); };
+  const withoutAcc = (s, id) => accIds(s).filter((x) => x !== id).join(",");
   function wardrobeValue() { let v = 0; for (const id of S.outfits || []) v += outfitOf(id).price * PAWN; for (const id of S.accs || []) v += (accOf(id) ? accOf(id).price : 0) * PAWN; return v; }
+  // 读档后整理一次：旧档、坏档里认不出的衣服饰品发型都清掉，同部位只留一件
+  function fixWardrobe() {
+    const ok = (list, id) => list.some((x) => x.id === id);
+    S.outfits = [...new Set(["hoodie", ...(Array.isArray(S.outfits) ? S.outfits : []).filter((id) => ok(OUTFITS, id))])];
+    if (!ok(OUTFITS, S.wear)) S.wear = "hoodie";
+    S.accs = [...new Set((Array.isArray(S.accs) ? S.accs : []).filter((id) => ok(ACCS, id)))];
+    S.accOn = accIds(S.accOn).filter((id) => S.accs.includes(id)).reduce((s, id) => withAcc(s, id), "");
+    S.hairs = [...new Set(["long", ...(Array.isArray(S.hairs) ? S.hairs : []).filter((id) => ok(HAIRS, id))])];
+    S.look = lookOf(S.look);
+    if (!["w", "h", "head", "face", "back", "tail", "side", "c"].includes(S.shopTab)) S.shopTab = "w";
+  }
   const LINES = {
     idle: ["盯盘中……", "今天买哪支呢？", "点我去商场逛逛", "别全押嘛，留点本金"],
     wave: ["嗨～今天也要发财", "回来啦！继续搞钱", "准备好了，下单吧"],
@@ -2439,7 +2615,65 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     rub: { L: [[45, 89], [36, 84], [42, 67]], R: [[75, 89], [80, 101], [81, 111]], front: "L" },
     chin: { L: [[45, 89], [40, 101], [39, 111]], R: [[75, 89], [77, 98], [67, 82]], front: "R" },
   };
-  const SKIN = "#ffe6d8", SKIN_D = "#f3c2ad", HAIR = "#ff8fc8", HAIR_D = "#d9539a", HAIR_L = "#ffe0f0", INK = "#3a1838", LIP = "#b0245a";
+  // 颜色跟着 look 换：画每个霓霓之前先 setLook
+  let SKIN = "#ffe6d8", SKIN_D = "#f3c2ad", HAIR = "#ff8fc8", HAIR_D = "#d9539a", HAIR_L = "#ffe0f0", BROW = "#b13a7c", HG = ["#ffb8dc", "#f064ab"], IRIS = ["#2b1a6e", "#8a45f0", "#3fe6ff"];
+  const INK = "#3a1838", LIP = "#b0245a", TIE = "#19e6ff";
+  function setLook(l) {
+    const h = (HAIR_COLORS.find((x) => x.id === l.hc) || HAIR_COLORS[0]).c, s = (SKINS.find((x) => x.id === l.skin) || SKINS[0]).c;
+    HG = [h[0], h[1]]; HAIR = h[2]; HAIR_D = h[3]; HAIR_L = h[4]; BROW = l.hc === "pink" ? "#b13a7c" : dk(h[3], .8);
+    SKIN = s[0]; SKIN_D = s[1]; IRIS = (EYES.find((x) => x.id === l.eye) || EYES[0]).c;
+  }
+  const mirror = (s) => `<g transform="translate(120 0) scale(-1 1)">${s}</g>`;
+  const both = (s) => s + mirror(s);
+  const tie = (x, y, r = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${TIE}" stroke="#fff" stroke-width=".8"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .3}" fill="#fff" opacity=".7"/>`;
+  const strand = (d, o = .5) => `<path d="${d}" stroke="${HAIR_D}" stroke-width="1" fill="none" opacity="${o}" stroke-linecap="round"/>`;
+  const HAIR_BACK = {
+    shoulder: (G) => `<path d="M60 13C33 13 21 32 22.5 56C23 67 25 74 29.5 79C33 81.5 37 80 38.5 76L81.5 76C83 80 87 81.5 90.5 79C95 74 97 67 97.5 56C99 32 87 13 60 13Z" fill="${G}"/><path d="M29 64Q32 79 38.5 76L81.5 76Q88 79 91 64Z" fill="${HAIR_D}" opacity=".45"/>`,
+    bob: (G) => `<path d="M60 13C34 13 22 31 23 54C23.5 62 25 67 28.5 70.5Q35 73 40 69L80 69Q85 73 91.5 70.5C95 67 96.5 62 97 54C98 31 86 13 60 13Z" fill="${G}"/><path d="M27 61Q30 72 40 69L80 69Q90 72 93 61Z" fill="${HAIR_D}" opacity=".4"/>`,
+    short: (G) => `<path d="M60 13C35 13 24 30 25 50C25.5 57 27 61 30 64L90 64C93 61 94.5 57 95 50C96 30 85 13 60 13Z" fill="${G}"/>`,
+    long: (G) => `<path d="M60 13C33 13 21 32 22 56C21 78 20 98 23 118Q31 123 38 117Q45 121 50 116L70 116Q75 121 82 117Q89 123 97 118C100 98 99 78 98 56C99 32 87 13 60 13Z" fill="${G}"/>` + strand("M26 80Q27 100 30 116M94 80Q93 100 90 116"),
+    hime: (G) => `<path d="M60 13C33 13 21 32 22 56C21.5 78 21.5 96 22 112L98 112C98.5 96 98.5 78 98 56C99 32 87 13 60 13Z" fill="${G}"/><path d="M22 108H98V112H22Z" fill="${HAIR_D}" opacity=".35"/>`,
+    wavy: (G) => `<path d="M60 13C31 13 18 33 20 57C16 68 24 77 19 88C15 98 24 106 21 116Q29 122 37 116Q44 121 50 115L70 115Q76 121 83 116Q91 122 99 116C96 106 105 98 101 88C96 77 104 68 100 57C102 33 89 13 60 13Z" fill="${G}"/>` + strand("M24 66Q20 76 24 86Q28 96 24 106M96 66Q100 76 96 86Q92 96 96 106"),
+    curly: (G) => HAIR_BACK.shoulder(G) + [[60, 15, 14], [41, 19, 12], [79, 19, 12], [28, 32, 11], [92, 32, 11], [22, 48, 11], [98, 48, 11], [22, 64, 10.5], [98, 64, 10.5], [27, 78, 9.5], [93, 78, 9.5], [37, 84, 7.5], [83, 84, 7.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${G}"/>`).join("") + strand("M17 46Q20 42 25 44M15 62Q19 58 24 61M103 46Q100 42 95 44M105 62Q101 58 96 61M22 76Q25 73 29 75M98 76Q95 73 91 75"),
+    wolf: (G) => `<path d="M60 13C33 13 21 32 22 54L17 67L26 65L21 80L31 73L32 87L40 76L80 76L88 87L89 73L99 80L94 65L103 67L98 54C99 32 87 13 60 13Z" fill="${G}"/>` + strand("M25 66L29 60M30 74L33 66M95 66L91 60M90 74L87 66"),
+  };
+  const HAIR_SIDE = {
+    locks: (G) => `<path d="M33.5 44C27 56 28 70 31.5 80Q35 78 37 72C37 62 37 52 39 46Z" fill="${G}"/><path d="M86.5 44C93 56 92 70 88.5 80Q85 78 83 72C83 62 83 52 81 46Z" fill="${G}"/>`,
+    short: (G) => both(`<path d="M33.5 44C29 53 29.5 61 32 67Q35.5 66 37 61C37 56 37.5 51 39 46Z" fill="${G}"/>`),
+    hime: (G) => both(`<path d="M33.5 44C31.5 56 31.5 68 31.5 79L38.6 79C38.2 68 38.2 56 39.5 46Z" fill="${G}"/><path d="M31.5 77H38.6V79H31.5Z" fill="${HAIR_D}" opacity=".4"/>`),
+    long: (G) => both(`<path d="M33.5 44C26 60 27 84 29.5 104Q33 106.5 36.5 101C36 82 36.5 60 39 46Z" fill="${G}"/>` + strand("M32 60Q30.5 80 32.5 100")),
+  };
+  const HAIR_BANG = {
+    zig: (G) => `<path d="M30 56C27 30 42 14 60 14C79 14 93 30 90 56Q86 46 82 40Q81 46 78 51Q75 42 71 36Q70 42 66 48Q63 40 60 35Q57 42 54 48Q51 41 48 36Q46 44 41 51Q39 44 37 40Q34 47 30 56Z" fill="${G}"/>` + strand("M48 36Q50 30 55 27M66 27Q70 30 71 36M37 40Q38 34 42 30", .55),
+    straight: (G) => `<path d="M30.5 57C27 30 42 14 60 14C79 14 93 30 89.5 57Q88 50 86 46L34 46Q32 50 30.5 57Z" fill="${G}"/><path d="M34 44.6H86V46H34Z" fill="${HAIR_D}" opacity=".35"/>` + strand("M43 45V37M51 45V34M60 45V33M69 45V34M77 45V37", .4),
+    side: (G) => `<path d="M30 57C27 30 42 14 60 14C79 14 93 30 90 57Q88 47 84 40Q78 46 68 48.5Q55 50.5 45 47Q39 50 36 55Q36.5 46 41 40Q35 46 30 57Z" fill="${G}"/>` + strand("M84 40Q74 30 52 27M70 48Q62 39 46 35M44 46Q40 41 42 34", .5),
+    part: (G) => `<path d="M30 57C27 30 42 14 60 14C79 14 93 30 90 57Q87.5 51 84 53Q80 39 61 27L59 27Q40 39 36 53Q32.5 51 30 57Z" fill="${G}"/>` + strand("M60 15V26.5M41 42Q48 32 57 27M79 42Q72 32 63 27"),
+    messy: (G) => `<path d="M30 58C27 30 42 14 60 14C79 14 93 30 90 58Q85 48 83 38Q80 46 76 53Q74 41 68 34Q67 43 63 50Q61 38 57 33Q55 42 50 48Q49 39 44 35Q43 44 38 51Q37 43 36 38Q33 48 30 58Z" fill="${G}"/>` + strand("M47 36Q49 29 55 26M67 27Q71 31 72 37", .5),
+  };
+  const HAIR_X = {
+    twinHigh: { d: (G) => both(`<path d="M34 28C14 23 5 46 9 68C12 86 7 102 14 119C19 109 21 98 21 86C22 66 25 48 37 37Z" fill="${G}"/>` + strand("M16 50Q13 70 16 92M22 44Q18 66 19 88") + tie(33, 31, 3.4)) },
+    twinLow: { d: (G) => both(`<path d="M32 60C19 66 16 86 18 104C19 112 16 120 21 127C27 119 29 107 29 95C30 83 32 73 37 66Z" fill="${G}"/>` + strand("M22 76Q20 94 22 112") + tie(32.5, 63, 3)) },
+    pony: { d: (G) => `<path d="M72 18C94 8 108 24 104 46C101 64 106 80 99 98C95 86 93 74 93 62C93 46 88 30 76 26Z" fill="${G}"/>` + strand("M96 30Q100 46 97 62M100 54Q102 72 99 88") + tie(74, 21, 3.4) },
+    sidePony: { d: (G) => `<path d="M88 36C105 36 111 55 107 73C104 87 107 100 101 112C97 100 96 88 96 76C96 62 95 50 87 45Z" fill="${G}"/>` + strand("M100 48Q104 64 101 82M97 68Q99 86 99 100") + tie(90, 40, 3.2) },
+    buns: { d: (G) => both(`<circle cx="30" cy="19" r="10.5" fill="${G}"/>` + strand("M24 17Q30 9 36 16Q32 22 27 19", .55) + tie(36.5, 27, 2.6)) },
+    topBun: { d: (G) => `<circle cx="60" cy="9" r="9.5" fill="${G}"/>` + strand("M54 8Q60 1 66 8Q62 13 57 10", .55) + `<path d="M51 15Q60 11 69 15" stroke="${TIE}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` },
+    bunTails: { d: (G) => both(`<path d="M22 24C12 32 10 48 13 62C15 72 12 80 16 88C20 80 21 72 21 64C21 52 24 40 28 30Z" fill="${G}"/>` + strand("M16 40Q14 54 17 70")) },
+    halfUp: { d: (G) => `<path d="M48 13Q60 -2 72 13Q60 7 48 13Z" fill="${G}"/>` + bow(60, 9, .55, TIE) },
+    drills: { d: (G) => both([0, 1, 2, 3, 4].map((i) => `<ellipse cx="${23 - i * .4}" cy="${56 + i * 12.5}" rx="${10 - i * 1.3}" ry="7.2" fill="${G}" stroke="${HAIR_D}" stroke-width=".8"/>`).join("") + `<path d="M31 40C24 44 20 50 22 56" stroke="${G}" stroke-width="7" fill="none"/>` + tie(31, 42, 3)) },
+    braids: { front: true, d: (G) => both([0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="${33.5 + i * .5}" cy="${72 + i * 7.2}" rx="${5 - i * .25}" ry="4.6" fill="${G}" stroke="${HAIR_D}" stroke-width=".8"/>`).join("") + tie(36.4, 114.5, 2.6) + `<path d="M34.5 117Q36.4 124 38.5 117Z" fill="${HAIR}"/>`) },
+    sideBraid: { front: true, d: (G) => [0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="${86 - i * 1.3}" cy="${76 + i * 7}" rx="${5.2 - i * .25}" ry="4.6" fill="${G}" stroke="${HAIR_D}" stroke-width=".8"/>`).join("") + tie(78.3, 118, 2.6) + `<path d="M76.5 120Q78 127 80.3 120Z" fill="${HAIR}"/>` },
+  };
+  function hairParts(h, G) {
+    const xs = (h.x || []).map((k) => HAIR_X[k]).filter(Boolean);
+    const ah = h.ahoge === 0 ? "" : `<path d="M60 15C55 5 62 0 69 3C63 4 62 9 62.5 15Z" fill="${HAIR}"/>` + (h.ahoge === 2 ? `<path d="M57 15C50 8 51 2 56 1C54 5 55 10 59 15Z" fill="${HAIR}"/>` : "");
+    return {
+      back: (HAIR_BACK[h.back] || HAIR_BACK.shoulder)(G) + xs.filter((x) => !x.front).map((x) => x.d(G)).join(""),
+      sides: (HAIR_SIDE[h.sides] || HAIR_SIDE.locks)(G),
+      front: xs.filter((x) => x.front).map((x) => x.d(G)).join(""),
+      shade: h.bangs !== "part",
+      top: ah + (HAIR_BANG[h.bangs] || HAIR_BANG.zig)(G) + `<path d="M38 28Q47 21 57 22M64 21.5Q74 21.5 82 28" stroke="${HAIR_L}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    };
+  }
   let nnU = 0;
   function dk(hex, k = 0.75) { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, "0"); return "#" + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); }
   function starPath(cx, cy, R, r, n = 5) { let d = ""; for (let i = 0; i < n * 2; i++) { const a = (-90 + i * 180 / n) * Math.PI / 180, q = i % 2 ? r : R; d += (i ? "L" : "M") + (cx + q * Math.cos(a)).toFixed(1) + " " + (cy + q * Math.sin(a)).toFixed(1); } return d + "Z"; }
@@ -2590,12 +2824,91 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       hat: `<path d="M45 23L48 9L54 17L60 5L66 17L72 9L75 23Q60 19 45 23Z" fill="url(#go${u})" stroke="#b07a00" stroke-width=".8"/><path d="M45 23Q60 19 75 23L75 26.5Q60 22.5 45 26.5Z" fill="#e0a020"/><circle cx="60" cy="13" r="2" fill="#ff5fa8"/><circle cx="51" cy="18" r="1.3" fill="#19e6ff"/><circle cx="69" cy="18" r="1.3" fill="#19e6ff"/>`,
       item: (x, y) => `<path d="M${x} ${y + 6}L${x + 2} ${y - 20}" stroke="url(#go${u})" stroke-width="2.6" stroke-linecap="round"/><circle cx="${x + 2.2}" cy="${y - 23}" r="4" fill="#ff5fa8" stroke="#f0b429" stroke-width="1.4"/><path d="${starPath(x + 2.2, y - 29.5, 2.6, 1.1)}" fill="#ffd23f"/><circle cx="${x + 1}" cy="${y - 24.4}" r="1.1" fill="#fff" opacity=".8"/>`,
     }),
+    raincoat: (u) => ({
+      legs: leg(SKIN, 118) + [51, 69].map((x) => `<path d="M${x - 5.2} 127H${x + 5.2}L${x + 5.8} 146.5H${x - 5.8}Z" fill="#ffd23f" stroke="#d9a400" stroke-width=".8"/><path d="M${x - 5.4} 130.5H${x + 5.4}" stroke="#d9a400" stroke-width=".8"/>`).join(""),
+      body: `<path d="M43 85Q60 80 77 85L84.5 125Q60 129 35.5 125Z" fill="#ffd23f"/><path d="M60 87V126" stroke="#d9a400" stroke-width="1.1"/><path d="M46 85Q53 82 57 84L60 90L63 84Q67 82 74 85L72 90Q66 87 60 93Q54 87 48 90Z" fill="#ffe680" stroke="#d9a400" stroke-width=".7"/>` + [97, 106, 115].map((y) => `<circle cx="63.5" cy="${y}" r="1.4" fill="#fff" stroke="#d9a400" stroke-width=".6"/>`).join("") + `<path d="M43.5 107H52.5L53 114H44Z" fill="#f2c200"/><path d="M67.5 107H76.5L76 114H67Z" fill="#f2c200"/>`,
+      sleeve: "#ffd23f", cuff: "#f2c200",
+      hat: `<path d="M34 39Q34 14 60 13Q86 14 86 39Q60 32 34 39Z" fill="#ffd23f" stroke="#d9a400" stroke-width=".8"/><path d="M25 41Q60 30 95 41Q97 45.5 91 45Q60 36 29 45Q23 45.5 25 41Z" fill="#ffe680" stroke="#d9a400" stroke-width=".8"/><path d="M44 18Q60 15 76 18" stroke="#fff" stroke-width="1.4" fill="none" opacity=".6"/>`,
+    }),
+    track: (u) => ({
+      legs: leg("#ff5fa8", 110, 141) + `<path d="M48.6 112V140M71.4 112V140" stroke="#fff" stroke-width="1.5"/>` + shoe("#ffffff", "#ff2e88"),
+      body: `<path d="M43 85Q60 80 77 85L79.5 114Q60 118 40.5 114Z" fill="#ff5fa8"/><path d="M60 85V115" stroke="#fff" stroke-width="1.2"/><path d="M46 87L43.6 113M74 87L76.4 113" stroke="#fff" stroke-width="1.8"/><path d="M52.5 84L60 88.5L67.5 84" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M40.6 111Q60 115 79.4 111L79.6 114.5Q60 118.5 40.4 114.5Z" fill="#e0408e"/><rect x="58.8" y="89" width="2.4" height="3.2" rx=".6" fill="#ffd23f"/><path d="M66 96L71 96L69 100Z" fill="#fff" opacity=".8"/>`,
+      sleeve: "#ff5fa8", band: "#ffffff", cuff: "#e0408e",
+      hat: `<path d="M31.5 41Q60 26 88.5 41" stroke="#ffffff" stroke-width="4.2" fill="none" stroke-linecap="round"/><path d="M31.5 41Q60 26 88.5 41" stroke="#ff5fa8" stroke-width="1.2" fill="none" stroke-dasharray="2.6 2.6"/>`,
+      item: (x, y) => `<rect x="${x - 2}" y="${y - 15}" width="8" height="15" rx="2.6" fill="#7fd8ff" fill-opacity=".85" stroke="#fff" stroke-width=".8"/><rect x="${x - .5}" y="${y - 18}" width="5" height="3.6" rx="1" fill="#ff2e88"/><path d="M${x} ${y - 11}H${x + 4}" stroke="#fff" stroke-width=".9" opacity=".7"/>`,
+    }),
+    tutu: (u) => ({
+      legs: leg("#ffd6ea") + shoe("#ffb3d6", "#ff8fc8") + [51, 69].map((x) => `<path d="M${x - 3.4} 137L${x + 3.4} 132M${x + 3.4} 137L${x - 3.4} 132" stroke="#ff8fc8" stroke-width=".9"/>`).join(""),
+      body: torso("#ffb3d6", 110) + `<path d="M53 84.5Q60 89 67 84.5" stroke="#fff" stroke-width="1.6" fill="none"/><ellipse cx="60" cy="111" rx="28" ry="6.4" fill="#ffe8f4" opacity=".95"/><ellipse cx="60" cy="109.2" rx="25" ry="5.2" fill="#ffcbe6"/><ellipse cx="60" cy="107.6" rx="21" ry="3.8" fill="#ffb3d6"/><path d="M36 112Q48 116 60 113Q72 116 84 112" stroke="#fff" stroke-width=".9" fill="none" opacity=".8"/>` + spark4(44, 110, 1.8, "#fff") + spark4(76, 111, 1.6, "#fff") + bow(60, 92, .5, "#ff8fc8"),
+      sleeve: SKIN, puff: "#ffb3d6",
+      hat: `<path d="M49 26L52.5 20.5L56 24L60 17L64 24L67.5 20.5L71 26Q60 23.4 49 26Z" fill="#fffaff" stroke="#ffb3d6" stroke-width=".8"/><circle cx="60" cy="21.6" r="1.6" fill="#ff8fc8"/>`,
+    }),
+    blazer: (u) => ({
+      legs: leg(SKIN) + leg("#1d1830", 127) + shoe("#4a2c1c", "#1f120a"),
+      body: skirt("#2a3a7a", 122.5, "#d8193f") + `<path d="M37.5 116.5Q60 120.5 82.5 116.5" stroke="#d8193f" stroke-width=".8" fill="none" opacity=".75"/>` + torso("#ffffff", 113) + `<path d="M44.5 85Q52 82 56 83.5L59 102L57.5 114.5Q50 116.5 41.5 113.5Z" fill="#2a3a7a"/><path d="M75.5 85Q68 82 64 83.5L61 102L62.5 114.5Q70 116.5 78.5 113.5Z" fill="#2a3a7a"/><path d="M56 83.5L50.5 92.5L55 94L59 102Z" fill="#3a4e9e"/><path d="M64 83.5L69.5 92.5L65 94L61 102Z" fill="#3a4e9e"/>` + bow(60, 88, .62, "#d8193f") + `<circle cx="70.5" cy="98" r="2.2" fill="#ffd23f" stroke="#c98a00" stroke-width=".5"/><circle cx="57.6" cy="107" r="1.1" fill="#ffd23f"/><circle cx="57.6" cy="111" r="1.1" fill="#ffd23f"/>`,
+      sleeve: "#2a3a7a", cuff: "#ffffff",
+      hat: `<path d="M79 31L87.5 27" stroke="#d8193f" stroke-width="2.4" stroke-linecap="round"/>`,
+      item: (x, y) => `<rect x="${x - 4}" y="${y - 16}" width="14" height="17" rx="1.5" fill="#d8193f" stroke="#8a0f26" stroke-width=".8"/><path d="M${x - 1} ${y - 12}H${x + 7}M${x - 1} ${y - 9}H${x + 5}" stroke="#fff" stroke-width=".9" opacity=".8"/>`,
+    }),
+    cowgirl: (u) => ({
+      legs: leg(SKIN, 120) + [51, 69].map((x) => `<path d="M${x - 5.2} 126H${x + 5.2}L${x + 5.8} 146.5H${x - 5.8}Z" fill="#8a5530" stroke="#5a341a" stroke-width=".7"/><path d="${starPath(x, 133, 2.2, 1)}" fill="#ffd23f"/>`).join(""),
+      body: skirt("#4a7fd0", 122, "#2f5ca8") + torso("#ffffff", 112) + `<path d="M44.5 85Q52 82 56 84L58 112Q50 114 42 111Z" fill="#9a6538"/><path d="M75.5 85Q68 82 64 84L62 112Q70 114 78 111Z" fill="#9a6538"/><path d="M43 111V115.5M45.5 111.8V116.3M48 112.4V116.9M50.5 112.8V117.3M53 113V117.5M55.5 113V117.5M64.5 113V117.5M67 113V117.5M69.5 112.8V117.3M72 112.4V116.9M74.5 111.8V116.3M77 111V115.5" stroke="#9a6538" stroke-width="1.1"/><path d="M53 84L60 93L67 84Z" fill="#d8193f"/><circle cx="57.5" cy="87" r=".7" fill="#fff"/><circle cx="62" cy="88" r=".7" fill="#fff"/><path d="${starPath(71, 97, 3.2, 1.4)}" fill="#ffd23f" stroke="#c98a00" stroke-width=".5"/>`,
+      sleeve: SKIN, puff: "#ffffff",
+      hat: `<path d="M38 35Q36 18 46 15Q52 18 60 15Q68 18 74 15Q84 18 82 35Q60 38 38 35Z" fill="#a8703e"/><path d="M38.4 31Q60 34 81.6 31L81.8 34.6Q60 37.6 38.2 34.6Z" fill="#d8193f"/><path d="M21 35.5Q30 42 60 40Q90 42 99 35.5Q97 31.5 89 33.5Q60 38.5 31 33.5Q23 31.5 21 35.5Z" fill="#8a5530" stroke="#5a341a" stroke-width=".7"/>`,
+    }),
+    coat: (u) => ({
+      legs: leg("#3a2a40") + [51, 69].map((x) => `<path d="M${x - 5} 129H${x + 5}L${x + 5.6} 146.5H${x - 5.6}Z" fill="#6b4423"/><path d="M${x - 5.2} 131H${x + 5.2}" stroke="#f3e6d8" stroke-width="2.4"/>`).join(""),
+      body: `<path d="M43.5 85Q60 80 76.5 85L81.5 129Q60 133 38.5 129Z" fill="#c8955a"/><path d="M60 92V130" stroke="#9a6b3c" stroke-width="1.1"/>` + [[56, 100], [64, 100], [56, 110], [64, 110], [56, 120], [64, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#5a3a1e"/>`).join("") + `<path d="M42.5 114H50.5L51 120H43Z" fill="#b5844c"/><path d="M69.5 114H77.5L77 120H69Z" fill="#b5844c"/><path d="M45.5 84Q60 93 74.5 84L75.5 90Q60 99 44.5 90Z" fill="#e0283f"/><path d="M65.5 89L70.5 109L63.5 108L61 91Z" fill="#e0283f"/><path d="M47 87L73 87M64 98L68.4 97.4M64.8 102L69.4 101.4" stroke="#fff" stroke-width="1.1" opacity=".75"/><path d="M63.6 108.2L64 111.6M66 108.6L66.5 112M68.4 109L69 112.4" stroke="#e0283f" stroke-width="1"/>`,
+      sleeve: "#c8955a", cuff: "#9a6b3c",
+      hat: `<path d="M29 50Q28 16 60 14Q92 16 91 50" stroke="#e0283f" stroke-width="2.4" fill="none"/><circle cx="29" cy="55" r="7" fill="#fff6f0" stroke="#e8d6cc" stroke-width="1"/><circle cx="91" cy="55" r="7" fill="#fff6f0" stroke="#e8d6cc" stroke-width="1"/><circle cx="27" cy="53" r="2" fill="#fff"/><circle cx="89" cy="53" r="2" fill="#fff"/>`,
+    }),
+    qipao: (u) => ({
+      legs: leg(SKIN, 118) + shoe("#d8193f", "#7a0a1a"),
+      body: `<path d="M45 85Q60 80.5 75 85L77.5 104L80.5 135Q60 138 39.5 135L42.5 104Z" fill="#d8193f"/><path d="M67.5 113L71.5 135.6" stroke="#ffd23f" stroke-width="1.1"/><path d="M68 113.4L72 136L74 135.8L69.4 113.2Z" fill="${SKIN}"/><path d="M53.5 84Q60 88.5 66.5 84L66 87.6Q60 91.6 54 87.6Z" fill="#ffd23f"/><path d="M60 88Q66 92 74 89.5" stroke="#ffd23f" stroke-width="1.3" fill="none"/><path d="M64.5 90.4H68.5M69 93H73" stroke="#ffd23f" stroke-width="1.4" stroke-linecap="round"/>` + flower(51, 108, 2, "#ff9ab4") + flower(62, 124, 2, "#ff9ab4") + flower(48, 127, 1.4, "#ffd23f") + flower(72, 101, 1.4, "#ffd23f") + `<path d="M40 134Q60 137 80 134" stroke="#ffd23f" stroke-width="1.5" fill="none"/>`,
+      sleeve: SKIN, puff: "#d8193f",
+      hat: `<path d="M79 31L90 41" stroke="#ffd23f" stroke-width="1.7" stroke-linecap="round"/><circle cx="79" cy="31" r="2.6" fill="#ff3b5c" stroke="#ffd23f" stroke-width=".6"/><path d="M90 41V50M88.4 42V49M91.6 42V49" stroke="#ff5fa8" stroke-width=".8"/>`,
+    }),
+    witch: (u) => ({
+      legs: leg("#ffffff") + `<path d="M46.8 117H55.2M64.8 117H73.2M46.9 122H55.1M64.9 122H73.1M47 127H55M65 127H73M47.1 132H54.9M65.1 132H72.9M47.2 137H54.8M65.2 137H72.8" stroke="#7a2bd6" stroke-width="2.2"/>` + shoe("#2a1a3e", "#7a2bd6"),
+      body: `<path d="M44.5 85Q60 80.5 75.5 85L77.5 103L86 126Q60 131 34 126L42.5 103Z" fill="#4b2580"/><path d="M34 126L38.5 130.5L43 127L48 131.5L53 127.8L58 132L62 127.8L67 131.5L72 127L76.5 130.5L81.5 126.4L86 126Q60 131 34 126Z" fill="#3a1a66"/><path d="M43 103Q60 106 77 103L77.3 106.6Q60 109.6 42.7 106.6Z" fill="#ff9a3c"/><rect x="57.6" y="102.8" width="4.8" height="4.4" rx=".8" fill="none" stroke="#ffd23f" stroke-width="1"/><path d="M53 84.5L60 90L67 84.5L64 88.5L60 91.5L56 88.5Z" fill="#fff"/><path d="${starPath(60, 96, 3, 1.3)}" fill="#ffd23f"/>`,
+      sleeve: "#4b2580", cuff: "#ff9a3c", wide: true,
+      hat: `<path d="M23 35Q60 45 97 35Q93 28.5 60 27.5Q27 28.5 23 35Z" fill="#3a1a66"/><path d="M39 31.5Q47 14 58 6Q66 1 75 7Q67 9 66.5 18L81.5 31.5Q60 26.5 39 31.5Z" fill="#4b2580"/><path d="M40 30.5Q60 25.5 80.5 30.5L79 26.5Q60 21.6 41.6 26.6Z" fill="#ff9a3c"/><path d="${starPath(70, 17, 2.8, 1.2)}" fill="#ffd23f"/>`,
+      item: (x, y) => `<path d="M${x + 1} ${y + 2}L${x + 5} ${y - 14}" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/><path d="${starPath(x + 5.6, y - 17, 4.4, 1.9)}" fill="#ffd23f" stroke="#fff" stroke-width=".6"/>`,
+    }),
+    hanfu: (u) => ({
+      legs: shoe("#ff8fc8", "#d9539a"),
+      body: `<path d="M42 104L78 104L88.5 142.5Q60 147.5 31.5 142.5Z" fill="#c8ecff"/><path d="M39 118Q60 121.5 81 118M35.5 131Q60 135 84.5 131" stroke="#9fd0f0" stroke-width=".9" fill="none"/><path d="M44.5 85Q60 80.5 75.5 85L78 106Q60 109 42 106Z" fill="#ffe4ee"/><path d="M53 84L67 104" stroke="#ff8fc8" stroke-width="3.2"/><path d="M67 84L60 94" stroke="#ff8fc8" stroke-width="3.2"/><path d="M42 102Q60 105 78 102L78.4 107.4Q60 110.4 41.6 107.4Z" fill="#ff5fa8"/><path d="M62.5 107.6L60.5 124M65 107.6L67 123" stroke="#ff5fa8" stroke-width="1.7"/>` + flower(48, 95, 1.6, "#ffb3d6") + flower(70, 130, 2, "#ffb3d6") + flower(46, 136, 1.6, "#ffffff"),
+      sleeve: "#ffe4ee", cuff: "#ff8fc8", wide: true,
+      hat: `<path d="M76 27L89 20" stroke="#ffd23f" stroke-width="1.7" stroke-linecap="round"/>` + flower(77, 27, 2.4, "#ff8fc8") + `<path d="M89 20V33M90.6 21V31" stroke="#ff5fa8" stroke-width=".9"/><circle cx="89.8" cy="34" r="1.2" fill="#ffd23f"/>`,
+    }),
+    cyber: (u) => ({
+      legs: leg("#302a52") + `<path d="M49 113V139M71 113V139" stroke="#19e6ff" stroke-width="1.1"/>` + [51, 69].map((x) => `<path d="M${x - 5.2} 129H${x + 5.2}L${x + 5.8} 146.5H${x - 5.8}Z" fill="#3a3462" stroke="#19e6ff" stroke-width=".9"/><path d="M${x - 5.6} 139H${x + 5.6}" stroke="#ff2e88" stroke-width="1.2"/>`).join(""),
+      body: `<path d="M43.5 85Q60 80 76.5 85L79 116Q60 120 41 116Z" fill="#302a52"/><path d="M47 88L52 102L48.5 115M73 88L68 102L71.5 115M52 102H68" stroke="#19e6ff" stroke-width="1.4" fill="none"/><path d="M55 91H65L63 97.5H57Z" fill="#ff2e88" opacity=".9"/><path d="M41 115.5Q60 119.5 79 115.5" stroke="#ff2e88" stroke-width="1.8" fill="none"/><circle cx="60" cy="108" r="2" fill="#19e6ff" opacity=".9"/>`,
+      sleeve: "#302a52", band: "#19e6ff", cuff: "#ff2e88",
+      hat: `<path d="M27.5 54Q27 16 60 14Q93 16 92.5 54" stroke="#2a2235" stroke-width="2.6" fill="none"/><rect x="23" y="49" width="9" height="14" rx="3" fill="#302a52" stroke="#19e6ff" stroke-width="1"/><rect x="88" y="49" width="9" height="14" rx="3" fill="#302a52" stroke="#19e6ff" stroke-width="1"/><path d="M92 62Q90 73 74 74.5" stroke="#19e6ff" stroke-width="1.1" fill="none"/><circle cx="73.5" cy="74.5" r="1.6" fill="#ff2e88"/>`,
+    }),
   };
   const ACC_SVG = {
     cat: `<path d="M33 35Q60 12 87 35" stroke="#2a2235" stroke-width="2.4" fill="none"/><path d="M35 27L37 7L50 18Z" fill="#2a2235"/><path d="M38.5 23L39.5 12.5L46.5 18.5Z" fill="#ff8fc8"/><path d="M85 27L83 7L70 18Z" fill="#2a2235"/><path d="M81.5 23L80.5 12.5L73.5 18.5Z" fill="#ff8fc8"/>`,
     shades: `<path d="M51 22C48 17 41 19 43.5 25L51 31L58.5 25C61 19 54 17 51 22ZM69 22C66 17 59 19 61.5 25L69 31L76.5 25C79 19 72 17 69 22Z" fill="#ff2e88" opacity=".8" stroke="#ffd23f" stroke-width="1"/><path d="M58.5 24Q60 22.5 61.5 24M43.5 23L35 27M76.5 23L85 27" stroke="#ffd23f" stroke-width="1" fill="none"/><path d="M46 21.5Q47.5 20 49.5 20.5" stroke="#fff" stroke-width=".9" fill="none"/>`,
     horns: `<path d="M41 24Q35 14 42 6Q42.5 15 47.5 21Z" fill="#7a2bd6" stroke="#4a148c" stroke-width=".8"/><path d="M79 24Q85 14 78 6Q77.5 15 72.5 21Z" fill="#7a2bd6" stroke="#4a148c" stroke-width=".8"/>`,
     halo: `<g class="nn-bob"><ellipse cx="60" cy="6" rx="17" ry="4" fill="none" stroke="#19e6ff" stroke-width="4" opacity=".35"/><ellipse cx="60" cy="6" rx="17" ry="4" fill="none" stroke="#bff8ff" stroke-width="1.8"/></g>`,
+    bunny: `<path d="M33 35Q60 12 87 35" stroke="#f2eeff" stroke-width="2.6" fill="none"/>` + [[46, -12], [74, 12]].map(([x, r]) => `<g transform="rotate(${r} ${x} 26)"><ellipse cx="${x}" cy="14" rx="5.4" ry="12.5" fill="#ffffff" stroke="#d8d0e6" stroke-width=".8"/><ellipse cx="${x}" cy="15" rx="2.5" ry="9" fill="#ffb3d6"/></g>`).join(""),
+    fox: `<path d="M33 35Q60 12 87 35" stroke="#c46a1e" stroke-width="2.4" fill="none"/><path d="M34.5 28L34 3L51 18Z" fill="#ff9a3c" stroke="#c46a1e" stroke-width=".7"/><path d="M38 24L37.8 10.5L46.5 18.5Z" fill="#fff4e8"/><path d="M85.5 28L86 3L69 18Z" fill="#ff9a3c" stroke="#c46a1e" stroke-width=".7"/><path d="M82 24L82.2 10.5L73.5 18.5Z" fill="#fff4e8"/>`,
+    ribbon: bow(60, 13, 1.3, "#ff3b5c"),
+    flowers: [[35, 33, "#ff8fc8"], [42, 26.5, "#ffffff"], [51, 22, "#ffd23f"], [60, 20.5, "#ff8fc8"], [69, 22, "#7fd8ff"], [78, 26.5, "#ffffff"], [85, 33, "#ffd23f"]].map(([x, y, c], i) => (i % 2 ? `<ellipse cx="${x + 2.6}" cy="${y + 2}" rx="2.4" ry="1.2" transform="rotate(30 ${x + 2.6} ${y + 2})" fill="#5cc46a"/>` : "") + flower(x, y, 2.5, c)).join(""),
+    tophat: `<g transform="rotate(14 79 22)"><ellipse cx="79" cy="25" rx="11.5" ry="3.2" fill="#1a1424"/><path d="M71.5 25V10.5Q79 8.5 86.5 10.5V25Z" fill="#1a1424"/><rect x="71.5" y="19" width="15" height="3.6" fill="#ff2e88"/><path d="M73.5 12.5V17" stroke="#fff" stroke-width="1" opacity=".35"/></g>`,
+    glasses: `<g fill="#ffffff" fill-opacity=".12" stroke="#2a2235" stroke-width="1.8"><circle cx="47" cy="60" r="8.8"/><circle cx="73" cy="60" r="8.8"/></g><path d="M55.8 59Q60 56.6 64.2 59M38.2 58L33.6 55.4M81.8 58L86.4 55.4" stroke="#2a2235" stroke-width="1.6" fill="none"/><path d="M42 55Q44 53 47 53" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/>`,
+    sticker: `<path d="${starPath(82.5, 67.5, 3.8, 1.7)}" fill="#ffd23f" stroke="#fff" stroke-width=".6"/><path d="${starPath(37.5, 66, 2.6, 1.1)}" fill="#19e6ff" stroke="#fff" stroke-width=".5"/><path d="M85.5 73.8c-.8-1.4-3.2-.6-2.2 1.4l2.2 2.1 2.2-2.1c1-2-1.4-2.8-2.2-1.4z" fill="#ff5fa8"/>`,
+    angel: both(`<path d="M49 93C37 76 17 67 5 75C11 79 9 84 5 88C13 90 11 95 8 100C17 101 17 106 15 111C27 109 40 103 50 99Z" fill="#ffffff" stroke="#bfe4ff" stroke-width="1.1"/><path d="M45 92Q30 84 14 82M44 97Q30 93 16 95M42 100Q32 101 22 105" stroke="#cfe8ff" stroke-width="1" fill="none"/>`),
+    bat: both(`<path d="M50 90L35 64L31 77L19 69L18 85L6 82L14 101Q24 93 32 99Q40 94 50 99Z" fill="#3a1d5c" stroke="#7a2bd6" stroke-width="1.1" stroke-linejoin="round"/><path d="M48 92L31 77M47 95L18 85M46 97L14 100" stroke="#7a2bd6" stroke-width=".8" opacity=".7"/>`),
+    butterfly: both(`<ellipse cx="30" cy="80" rx="20" ry="12.5" transform="rotate(-30 30 80)" fill="#ff8fc8" fill-opacity=".9" stroke="#ffffff" stroke-width="1"/><ellipse cx="27" cy="79" rx="9" ry="5.5" transform="rotate(-30 27 79)" fill="#19e6ff" opacity=".7"/><ellipse cx="35" cy="104" rx="11.5" ry="8" transform="rotate(32 35 104)" fill="#b48aff" fill-opacity=".9" stroke="#ffffff" stroke-width="1"/><circle cx="18" cy="72" r="2" fill="#fff"/><circle cx="32" cy="107" r="1.6" fill="#fff"/>`),
+    mech: both(`<path d="M49 92L27 70L10 72L30 86L7 90L31 98L13 109L49 100Z" fill="#1b1530" stroke="#19e6ff" stroke-width="1.3" stroke-linejoin="round"/><path d="M45 93L22 76M44 96L14 90M44 99L20 105" stroke="#19e6ff" stroke-width="1" opacity=".75"/><circle cx="27" cy="70" r="1.6" fill="#ff2e88"/><circle cx="10" cy="72" r="1.4" fill="#19e6ff"/>`),
+    cattail: `<path d="M65 114C84 122 99 114 96 98C94 88 101 82 107 87" stroke="#2a2235" stroke-width="5.6" fill="none" stroke-linecap="round"/><path d="M105.5 85.5Q108.5 86 108.5 89" stroke="#ff8fc8" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    foxtail: `<path d="M63 110C83 123 108 112 108 88C108 75 100 68 93 72C99 80 98 97 85 102C77 105 70 105 63 104Z" fill="#ff9a3c" stroke="#c46a1e" stroke-width=".9"/><path d="M93 72C99 67 107.5 73 108 86C103 81 97 78 93 72Z" fill="#fff4e8"/><path d="M78 106Q90 104 98 94M86 109Q98 104 104 92" stroke="#c46a1e" stroke-width=".8" fill="none" opacity=".6"/>`,
+    deviltail: `<path d="M63 114C80 126 101 118 98 102C97 95 100 90 104 89" stroke="#7a2bd6" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M104 81.5L110 89.5L104.5 92.5L99.5 88Z" fill="#7a2bd6" stroke="#4a148c" stroke-width=".8"/>`,
+    balloon: `<g class="nn-bob"><path d="M14 107Q17 120 22 136" stroke="#ffffff" stroke-width=".8" fill="none" opacity=".7"/><path d="M14 93c-3-6-12-4-11 3 1 5 6 8 11 12 5-4 10-7 11-12 1-7-8-9-11-3z" fill="#ff2e88" stroke="#fff" stroke-width=".7"/><path d="M7.5 94.5Q8.5 92 11 92" stroke="#fff" stroke-width="1.1" fill="none" opacity=".8"/></g>`,
+    ghost: `<g class="nn-bob"><path d="M5 126V113a9 9 0 0 1 18 0V126l-3-2.4-3 2.4-3-2.4-3 2.4-3-2.4Z" fill="#f6f2ff" stroke="#b9a6ff" stroke-width=".9"/><circle cx="11" cy="114" r="1.3" fill="#2a2235"/><circle cx="17" cy="114" r="1.3" fill="#2a2235"/><ellipse cx="14" cy="118.5" rx="1.6" ry="1.2" fill="#ff7aa8"/><ellipse cx="8.5" cy="117" rx="1.4" ry=".8" fill="#ff9ec9" opacity=".7"/><ellipse cx="19.5" cy="117" rx="1.4" ry=".8" fill="#ff9ec9" opacity=".7"/></g>`,
   };
   function armSvg(p, d, hand) {
     const [a, b, c] = p, q = (t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]].map((v) => +v.toFixed(1));
@@ -2621,7 +2934,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const starEye = (cx) => `<path d="${starPath(cx, Y + .5, 8.2, 3.7)}" fill="url(#go${u})" stroke="#e08a00" stroke-width=".9" stroke-linejoin="round"/><circle cx="${cx - 1.6}" cy="${Y - 1.2}" r="1.4" fill="#fff"/>`;
     const swirl = (cx) => { let d = `M${cx} ${Y}`; for (let t = 0; t <= 6 * Math.PI; t += .4) { const r = .2 + t * .27; d += `L${(cx + r * Math.cos(t)).toFixed(1)} ${(Y + r * Math.sin(t)).toFixed(1)}`; } return `<circle cx="${cx}" cy="${Y}" r="6.6" fill="#fff" stroke="${INK}" stroke-width="1.4"/><path d="${d}" stroke="${INK}" stroke-width="1.2" fill="none"/>`; };
     const wet = (cx) => `<ellipse cx="${cx}" cy="${Y + 4.4}" rx="5.4" ry="3.2" fill="#c8f2ff" opacity=".6"/><circle cx="${cx + 2.6}" cy="${Y + .6}" r="1.3" fill="#fff"/>`;
-    const brow = (l, r) => `<path d="${l}" stroke="#b13a7c" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="${r}" stroke="#b13a7c" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    const brow = (l, r) => `<path d="${l}" stroke="${BROW}" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="${r}" stroke="${BROW}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
     const B0 = brow("M41.5 49.5Q46 47.6 51 48.6", "M69 48.6Q74 47.6 78.5 49.5");
     const m = (d, fill) => fill ? `<path d="${d}" fill="${LIP}"/>` : `<path d="${d}" stroke="${LIP}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     const tongue = (d) => `<path d="${d}" fill="#ff7aa2"/>`;
@@ -2649,23 +2962,22 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (fx === "ask") return `<text class="nn-bob" x="97" y="34" font-size="14" font-weight="900" fill="#ffd23f" font-family="sans-serif">?</text>`;
     return "";
   }
-  function mascotSvg(o, act, accId) {
+  function mascotSvg(o, act, accId, look) {
     if (typeof act === "number") act = act > 0 ? "happy" : act < 0 ? "sad" : "idle";
+    const lk = lookOf(look); setLook(lk);
     const A = ACTS[act] || ACTS.idle, P = POSE[A.pose], u = "nn" + (++nnU), d = (DRESS[o.id] || DRESS.hoodie)(u);
     const L = armSvg(P.L, d, P.lHand), R0 = armSvg(P.R, d, P.rHand), R = P.wave ? `<g class="nn-wave">${R0}</g>` : R0;
     const fr = P.front || "", [face, brows] = faceSvg(A.face, u);
     const item = P.item && d.item ? d.item(P.R[2][0], P.R[2][1]) : "";
-    return `<svg viewBox="0 0 120 160" role="img" aria-label="霓霓穿着${o.name}"><defs><linearGradient id="hg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb8dc"/><stop offset="1" stop-color="#f064ab"/></linearGradient><linearGradient id="ir${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a6e"/><stop offset=".55" stop-color="#8a45f0"/><stop offset="1" stop-color="#3fe6ff"/></linearGradient><linearGradient id="go${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#f0a020"/></linearGradient></defs>
+    const G = `url(#hg${u})`, hp = hairParts(hairOf(lk.hair), G);
+    const ac = accIds(accId), at = (slot) => ac.filter((id) => accOf(id).slot === slot).map((id) => ACC_SVG[id] || "").join("");
+    return `<svg viewBox="0 0 120 160" role="img" aria-label="霓霓穿着${o.name}"><defs><linearGradient id="hg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HG[0]}"/><stop offset="1" stop-color="${HG[1]}"/></linearGradient><linearGradient id="ir${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${IRIS[0]}"/><stop offset=".55" stop-color="${IRIS[1]}"/><stop offset="1" stop-color="${IRIS[2]}"/></linearGradient><linearGradient id="go${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#f0a020"/></linearGradient></defs>
       <ellipse cx="60" cy="149" rx="24" ry="3.2" fill="rgba(0,0,0,.3)"/>
-      ${d.back || ""}${d.noHair ? "" : `<path d="M60 13C33 13 21 32 22.5 56C23 67 25 74 29.5 79C33 81.5 37 80 38.5 76L81.5 76C83 80 87 81.5 90.5 79C95 74 97 67 97.5 56C99 32 87 13 60 13Z" fill="url(#hg${u})"/><path d="M29 64Q32 79 38.5 76L81.5 76Q88 79 91 64Z" fill="${HAIR_D}" opacity=".45"/>`}
+      ${at("back")}${at("tail")}${d.back || ""}${d.noHair ? "" : hp.back}
       ${d.legs}<rect x="55.5" y="77" width="9" height="11" rx="3" fill="${SKIN_D}"/>${d.body}${fr.includes("L") ? "" : L}${fr.includes("R") ? "" : R}
-      <path d="M33 54C33 37 45 29 60 29C75 29 87 37 87 54C87 70 76 82 60 83C44 82 33 70 33 54Z" fill="${SKIN}"/><path d="M34 47Q60 39 86 47L86 52Q60 45 34 52Z" fill="${SKIN_D}" opacity=".6"/>
-      ${face}
-      <path d="M33.5 44C27 56 28 70 31.5 80Q35 78 37 72C37 62 37 52 39 46Z" fill="url(#hg${u})"/><path d="M86.5 44C93 56 92 70 88.5 80Q85 78 83 72C83 62 83 52 81 46Z" fill="url(#hg${u})"/>
-      <path d="M60 15C55 5 62 0 69 3C63 4 62 9 62.5 15Z" fill="${HAIR}"/>
-      <path d="M30 56C27 30 42 14 60 14C79 14 93 30 90 56Q86 46 82 40Q81 46 78 51Q75 42 71 36Q70 42 66 48Q63 40 60 35Q57 42 54 48Q51 41 48 36Q46 44 41 51Q39 44 37 40Q34 47 30 56Z" fill="url(#hg${u})"/>
-      <path d="M38 28Q47 21 57 22M64 21.5Q74 21.5 82 28" stroke="${HAIR_L}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M48 36Q50 30 55 27M66 27Q70 30 71 36M37 40Q38 34 42 30" stroke="${HAIR_D}" stroke-width="1" fill="none" opacity=".55"/>
-      ${brows}${d.hat || ""}${accId && ACC_SVG[accId] ? ACC_SVG[accId] : ""}${fr.includes("L") ? L : ""}${fr.includes("R") ? R : ""}${item}${fxSvg(A.fx)}
+      <path d="M33 54C33 37 45 29 60 29C75 29 87 37 87 54C87 70 76 82 60 83C44 82 33 70 33 54Z" fill="${SKIN}"/>${hp.shade ? `<path d="M34 47Q60 39 86 47L86 52Q60 45 34 52Z" fill="${SKIN_D}" opacity=".6"/>` : ""}
+      ${face}${hp.sides}${d.noHair ? "" : hp.front}${hp.top}
+      ${brows}${d.hat || ""}${at("head")}${at("face")}${fr.includes("L") ? L : ""}${fr.includes("R") ? R : ""}${item}${at("side")}${fxSvg(A.fx)}
     </svg>`;
   }
   let nnAct = "idle", nnUntil = 0, netHist = [], lineAt = 0, mSig = "", idleAct = "idle", nnSeen = Date.now(), nnLine = "";
@@ -2685,63 +2997,108 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       nnAct = due || d < -0.08 ? "panic" : d > 0.08 ? "star" : d > 0.01 ? "happy" : d < -0.01 ? "sad" : idleAct;
     }
     if (now < griefUntil) { nnAct = "sad"; nnLine = "……"; }
-    const sig = S.wear + "|" + S.accOn + "|" + nnAct;
+    const sig = S.wear + "|" + S.accOn + "|" + lookStr() + "|" + nnAct;
     if (sig !== mSig) { mSig = sig; $("mSvg").innerHTML = mascotSvg(outfitOf(S.wear), nnAct, S.accOn); lineAt = 0; }
     $("mascot").dataset.act = nnAct; $("mTag").textContent = `${pn()} · 商场`;
     if (now - lineAt > 6000) { lineAt = now; const L = LINES[nnAct] || LINES.idle; $("mBubble").textContent = nnLine || L[Math.floor(Math.random() * L.length)]; nnLine = ""; }
   }
-  /* 商场：服装店和饰品店，先试穿再买；典当只拿回三成 */
-  let tryOn = null;
-  const shopList = (k) => (k === "w" ? OUTFITS : ACCS);
-  const owns = (k, id) => (k === "w" ? S.outfits : S.accs).includes(id);
+  /* 商场：像换装游戏，上面试衣台，下面按分类点小格子；没买的点了先试穿，买过的点了直接换上。
+     发色肤色眼睛免费换；典当只拿回三成（发型不能当） */
+  let tryOn = null; // 现在选中的那件 { k: "w"|"h"|"a", id }
+  const CATS = [["衣服", "w"], ["发型", "h"], ["头饰", "head"], ["脸上", "face"], ["翅膀", "back"], ["尾巴", "tail"], ["身边", "side"], ["颜色", "c"]];
+  const CAT_TIP = { w: "点一下试穿，喜欢再买；买过的点一下就换上", h: "买过的发型随时换回来", head: "头上戴一件", face: "脸上戴一件", back: "背后的翅膀", tail: "屁股后面的尾巴", side: "飘在身边的小东西", c: "发色、肤色、眼睛都免费换" };
+  const CROP = { h: "0 -2 120 130", head: "12 -4 96 88", face: "22 26 76 64" };
+  const catKind = (c) => (c === "w" || c === "h" ? c : "a");
+  const catList = (c) => (c === "w" ? OUTFITS : c === "h" ? HAIRS : ACCS.filter((a) => a.slot === c));
+  const shopList = (k) => (k === "w" ? OUTFITS : k === "h" ? HAIRS : ACCS);
+  const owns = (k, id) => (k === "w" ? S.outfits : k === "h" ? S.hairs : S.accs).includes(id) || (k === "h" && hairOf(id).price === 0);
+  const isOn = (k, id) => (k === "w" ? S.wear === id : k === "h" ? lookOf().hair === id : accIds(S.accOn).includes(id));
+  function putOn(k, id) { if (k === "w") S.wear = id; else if (k === "h") S.look = { ...lookOf(), hair: id }; else S.accOn = withAcc(S.accOn, id); }
   function buyThing(k, id) {
     const o = shopList(k).find((x) => x.id === id); if (!o || owns(k, id) || S.cash < o.price) return;
-    S.cash -= o.price; (k === "w" ? S.outfits : S.accs).push(id); if (k === "w") S.wear = id; else S.accOn = id;
-    tryOn = null; toast(`给霓霓买了 ${o.name}`, "gold"); mascotReact("peace", "新衣服！好看吗？");
+    S.cash -= o.price; (k === "w" ? S.outfits : k === "h" ? S.hairs : S.accs).push(id); putOn(k, id);
+    toast(`给${pn()}${k === "h" ? "换了" : "买了"} ${o.name}`, "gold"); mascotReact("peace", k === "h" ? "新发型！好看吗？" : "新衣服！好看吗？");
   }
   function pawnThing(k, id, quiet) {
+    if (k === "h") return;
     const o = shopList(k).find((x) => x.id === id); if (!o || !o.price || !owns(k, id)) return;
     const got = Math.floor(o.price * PAWN); S.cash += got; loss(o.price - got);
     if (k === "w") { S.outfits = S.outfits.filter((x) => x !== id); if (S.wear === id) S.wear = "hoodie"; }
-    else { S.accs = S.accs.filter((x) => x !== id); if (S.accOn === id) S.accOn = ""; }
-    if (!quiet) { toast(`把霓霓的 ${o.name} 当了 ${fmt(got)}`, "bad"); mascotReact("sad", "呜……我的" + o.name); }
+    else { S.accs = S.accs.filter((x) => x !== id); S.accOn = withoutAcc(S.accOn, id); }
+    if (!quiet) { toast(`把${pn()}的 ${o.name} 当了 ${fmt(got)}`, "bad"); mascotReact("sad", "呜……我的" + o.name); }
   }
   const pawnables = () => [...OUTFITS.filter((o) => o.price && S.outfits.includes(o.id)).map((o) => ({ k: "w", ...o })), ...ACCS.filter((o) => S.accs.includes(o.id)).map((o) => ({ k: "a", ...o }))].sort((a, b) => b.price - a.price);
   const buyOutfit = (id) => buyThing("w", id), pawnOutfit = (id, quiet) => pawnThing("w", id, quiet);
   function goMall() { tryOn = null; mallSig = ""; setTab("mall"); }
-  let mallSig = "";
-  function renderMall() {
-    const sig = JSON.stringify([S.wear, S.accOn, S.outfits, S.accs, tryOn, [...OUTFITS, ...ACCS].map((o) => S.cash >= o.price)]);
-    if (sig === mallSig) return; mallSig = sig;
-    const wear = tryOn && tryOn.k === "w" ? tryOn.id : S.wear, acc = tryOn && tryOn.k === "a" ? tryOn.id : S.accOn;
-    $("fitSvg").innerHTML = mascotSvg(outfitOf(wear), tryOn ? "peace" : "wave", acc);
-    const t = tryOn && shopList(tryOn.k).find((x) => x.id === tryOn.id);
-    $("fitName").textContent = t ? `试穿：${t.name}` : `穿着：${outfitOf(S.wear).name}${S.accOn ? " + " + accOf(S.accOn).name : ""}`;
-    { const fd = $("fitDs"); if (fd) fd.textContent = t ? t.ds : outfitOf(S.wear).ds || ""; }
-    const fb = $("fitBtns"); fb.innerHTML = "";
-    if (t) {
-      const mine = owns(tryOn.k, t.id);
-      const b1 = document.createElement("button"); b1.className = "btn " + (mine ? "hot" : "buy"); b1.textContent = mine ? "就穿这个" : `买下 ${fmtP(t.price)}`; b1.disabled = !mine && S.cash < t.price;
-      b1.onclick = () => { if (mine) { if (tryOn.k === "w") S.wear = t.id; else S.accOn = t.id; tryOn = null; mascotReact("peace"); } else buyThing(tryOn.k, t.id); render(); };
-      const b2 = document.createElement("button"); b2.className = "btn"; b2.textContent = "不试了"; b2.onclick = () => { tryOn = null; render(); };
-      fb.append(b1, b2);
-    }
-    const tile = (k, o) => {
-      const own = owns(k, o.id), on = k === "w" ? S.wear === o.id : S.accOn === o.id, tr = tryOn && tryOn.k === k && tryOn.id === o.id;
-      const pv = k === "w" ? mascotSvg(o, own ? "happy" : "idle", "") : mascotSvg(outfitOf(S.wear), "idle", o.id);
-      const btns = own
-        ? (on ? (k === "a" ? `<button class="btn" data-off="${o.id}">摘下</button>` : `<span class="small">穿着</span>`) : `<button class="btn" data-wear="${k}:${o.id}">${k === "w" ? "换上" : "戴上"}</button>`) + (o.price ? `<button class="btn sell" data-pawn="${k}:${o.id}">典当 ${fmt(o.price * PAWN)}</button>` : "")
-        : `<button class="btn buy" data-buy="${k}:${o.id}" ${S.cash < o.price ? "disabled" : ""}>买 ${fmtP(o.price)}</button>`;
-      return `<div class="wd${on ? " on" : ""}${tr ? " try" : ""}${own ? "" : " lock"}" data-try="${k}:${o.id}" title="点一下试穿">${pv}<b>${o.name}</b><div class="ds">${o.ds}</div><div class="row">${btns}</div></div>`;
+  let mallSig = "", dzJump = false; // 换分类后把格子开头捲到试衣台下面
+  function wornText() {
+    const a = accIds(S.accOn).map((id) => accOf(id).name);
+    return `${outfitOf(S.wear).name} · ${hairOf(lookOf().hair).name}${a.length ? " · " + a.join("、") : ""}`;
+  }
+  const thumb = (svg, vb) => (vb ? svg.replace('viewBox="0 0 120 160"', `viewBox="${vb}"`) : svg);
+  function renderLooks() {
+    const lk = lookOf();
+    const row = (box, list, key, sw) => {
+      $(box).innerHTML = list.map((c) => `<button class="sw" type="button" data-look="${key}:${c.id}" aria-pressed="${lk[key] === c.id}" aria-label="${c.name}" title="${c.name}"><i style="background:${sw(c)}"></i></button>`).join("");
     };
-    $("shopWear").innerHTML = OUTFITS.map((o) => tile("w", o)).join("");
-    $("shopAcc").innerHTML = ACCS.map((o) => tile("a", o)).join("");
+    row("swHair", HAIR_COLORS, "hc", (c) => `linear-gradient(${c.c[0]}, ${c.c[1]})`);
+    row("swSkin", SKINS, "skin", (c) => `radial-gradient(circle at 40% 35%, ${c.c[0]} 55%, ${c.c[1]})`);
+    row("swEye", EYES, "eye", (c) => `linear-gradient(${c.c[0]}, ${c.c[1]} 55%, ${c.c[2]})`);
+    const nm = (list, id) => (list.find((x) => x.id === id) || list[0]).name;
+    $("lookName").textContent = `${nm(HAIR_COLORS, lk.hc)} · ${nm(SKINS, lk.skin)} · ${nm(EYES, lk.eye)}眼睛`;
+  }
+  function renderMall() {
+    const cat = CATS.some(([, v]) => v === S.shopTab) ? S.shopTab : "w", list = cat === "c" ? [] : catList(cat);
+    const sig = JSON.stringify([S.wear, S.accOn, S.look, S.outfits, S.accs, S.hairs, cat, tryOn, list.map((o) => S.cash >= o.price)]);
+    if (sig === mallSig) return; mallSig = sig;
+    { const h = document.querySelector(".hud"); if (h) document.documentElement.style.setProperty("--hudH", h.offsetHeight + "px"); }
+    const sel = tryOn && shopList(tryOn.k).find((x) => x.id === tryOn.id);
+    const trying = sel && !owns(tryOn.k, sel.id);
+    const wear = trying && tryOn.k === "w" ? tryOn.id : S.wear, acc = trying && tryOn.k === "a" ? withAcc(S.accOn, tryOn.id) : S.accOn;
+    const look = trying && tryOn.k === "h" ? { ...lookOf(), hair: tryOn.id } : lookOf();
+    $("fitSvg").innerHTML = mascotSvg(outfitOf(wear), trying ? "peace" : "wave", acc, look);
+    $("fitName").textContent = sel ? (trying ? "试穿：" : "") + sel.name : pn();
+    $("fitDs").textContent = sel ? sel.ds : "点下面的格子，马上换上看看";
+    $("fitWorn").textContent = "穿着：" + wornText();
+    const fb = $("fitBtns"); fb.innerHTML = "";
+    const add = (txt, cls, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + cls; b.textContent = txt; b.disabled = !!dis; b.onclick = () => { fn(); render(); }; fb.append(b); };
+    if (sel) {
+      const k = tryOn.k, on = isOn(k, sel.id);
+      if (trying) { add(`买下 ${fmtP(sel.price)}`, "buy", () => buyThing(k, sel.id), S.cash < sel.price); add("不试了", "", () => { tryOn = null; }); }
+      else {
+        if (!on) add(k === "a" ? "戴上" : "换上", "hot", () => { putOn(k, sel.id); mascotReact("peace"); });
+        else if (k === "a") add("摘下", "", () => { S.accOn = withoutAcc(S.accOn, sel.id); });
+        if (k !== "h" && sel.price) add(`典当 ${fmt(sel.price * PAWN)}`, "sell", () => { pawnThing(k, sel.id); tryOn = null; });
+      }
+    }
+    segButtons($("shopTabs"), CATS, () => cat, (v) => { S.shopTab = v; tryOn = null; mallSig = ""; dzJump = true; });
+    $("shopTip").textContent = CAT_TIP[cat];
+    $("dzColors").hidden = cat !== "c"; $("shopGrid").hidden = cat === "c";
+    if (cat === "c") renderLooks();
+    else {
+      const k = catKind(cat);
+      $("shopGrid").innerHTML = list.map((o) => {
+        const own = owns(k, o.id), on = isOn(k, o.id), cur = tryOn && tryOn.k === k && tryOn.id === o.id;
+        const svg = k === "w" ? mascotSvg(o, "idle", "", lookOf()) : k === "h" ? thumb(mascotSvg(OUTFITS[0], "idle", "", { ...lookOf(), hair: o.id }), CROP.h) : thumb(mascotSvg(outfitOf(S.wear), "idle", o.id), CROP[cat]);
+        const tag = on ? (k === "a" ? "戴着" : k === "h" ? "现在" : "穿着") : own ? "已有" : fmtP(o.price);
+        return `<button type="button" class="dz-it${on ? " on" : ""}${cur ? " cur" : ""}${own ? "" : " lock"}${!own && S.cash < o.price ? " poor" : ""}" data-pick="${k}:${o.id}" aria-label="${o.name}" title="${o.name}">${svg}<span class="dz-tag">${tag}</span></button>`;
+      }).join("");
+    }
     const pg = $("mallPage"), sp = (s) => s.split(":");
-    pg.querySelectorAll("[data-try]").forEach((el) => { el.onclick = (e) => { if (e.target.closest("button")) return; const [k, id] = sp(el.dataset.try); tryOn = (k === "w" ? S.wear : S.accOn) === id ? null : { k, id }; render(); }; });
-    pg.querySelectorAll("[data-buy]").forEach((b) => { b.onclick = () => { buyThing(...sp(b.dataset.buy)); render(); }; });
-    pg.querySelectorAll("[data-wear]").forEach((b) => { b.onclick = () => { const [k, id] = sp(b.dataset.wear); if (k === "w") S.wear = id; else S.accOn = id; tryOn = null; mascotReact("peace"); render(); }; });
-    pg.querySelectorAll("[data-off]").forEach((b) => { b.onclick = () => { S.accOn = ""; render(); }; });
-    pg.querySelectorAll("[data-pawn]").forEach((b) => { b.onclick = () => { pawnThing(...sp(b.dataset.pawn)); render(); }; });
+    pg.querySelectorAll("[data-pick]").forEach((b) => { b.onclick = () => {
+      const [k, id] = sp(b.dataset.pick), again = tryOn && tryOn.k === k && tryOn.id === id;
+      if (owns(k, id)) {
+        if (!isOn(k, id)) { putOn(k, id); mascotReact("peace"); }
+        else if (k === "a" && again) S.accOn = withoutAcc(S.accOn, id); // 戴着的饰品再点一下就摘掉
+      }
+      tryOn = again && !owns(k, id) ? null : { k, id }; render();
+    }; });
+    if (dzJump) {
+      dzJump = false;
+      const st = pg.querySelector(".dz-stage"), tip = $("shopTip");
+      if (st && tip && getComputedStyle(st).position === "sticky") { const gap = tip.getBoundingClientRect().top - st.getBoundingClientRect().bottom - 6; if (gap < 0) window.scrollBy(0, gap); }
+    }
+    pg.querySelectorAll("[data-look]").forEach((b) => { b.onclick = () => { const [k, id] = sp(b.dataset.look); S.look = { ...lookOf(), [k]: id }; mallSig = ""; render(); }; });
   }
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, () => { nnSeen = Date.now(); if (idleAct === "sleepy") { idleAct = "idle"; lineAt = 0; } }, true));
   $("mascot").onanimationend = (e) => { if (e.animationName === "hop") $("mascot").classList.remove("hop"); };
@@ -3166,7 +3523,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const now = Date.now(); if (!force && now - ONL.lastPub < 15e3) return;
     ONL.lastPub = now;
     const late = Object.values(ONL.out).filter((q) => q.status === "funded" && q.claimed && now > q.due).length;
-    ONL.F.set(oRef("players/" + ONL.uid), { name: S.nick, net: Math.round(netWorth()), cash: Math.floor(S.cash), wear: S.wear, acc: S.accOn || "", fame: S.fame, late, bling: bestLux(), life: S.life || 1, code: fcode(ONL.uid), friends: myFr(), online: true, at: ONL.F.serverTimestamp() }).catch(() => {});
+    ONL.F.set(oRef("players/" + ONL.uid), { name: S.nick, net: Math.round(netWorth()), cash: Math.floor(S.cash), wear: S.wear, acc: S.accOn || "", look: lookStr(), fame: S.fame, late, bling: bestLux(), life: S.life || 1, code: fcode(ONL.uid), friends: myFr(), online: true, at: ONL.F.serverTimestamp() }).catch(() => {});
   }
   // 我欠别人的（已经到手的），我借出去还没收回的
   function onlineOwe() { let v = 0; for (const q of Object.values(ONL.out)) if (q.status === "funded" && q.claimed) v += oweOf(q); return v; }
@@ -3366,7 +3723,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const P = ONL.players, ps = Object.entries(P).filter(([id, p]) => p && p.name && (id === ONL.uid || isFriend(id))).sort((a, b) => (b[1].net || 0) - (a[1].net || 0));
     const incF = Object.keys(P).filter((id) => id !== ONL.uid && P[id] && theyAdded(id) && !myFr()[id] && !myIgn()[id]);
     const sentF = Object.keys(myFr()).filter((id) => !theyAdded(id));
-    const sig = JSON.stringify([ONL.on, ONL.err, ps.map(([id, p]) => [id, p.name, p.net, p.cash, p.fame, p.life, p.wear, p.acc, p.late, p.online && now - (p.at || 0) < 120e3]), incF.map((id) => [id, P[id].name, P[id].net]), sentF.map((id) => [id, P[id] && P[id].name]), ONL.out, ONL.inc, ONL.target, ONL.rate, ONL.mins, S.cash >= 1, S.nick, Math.floor(now / 5e3), Math.floor(S.cash / 1000)]);
+    const sig = JSON.stringify([ONL.on, ONL.err, ps.map(([id, p]) => [id, p.name, p.net, p.cash, p.fame, p.life, p.wear, p.acc, p.look, p.late, p.online && now - (p.at || 0) < 120e3]), incF.map((id) => [id, P[id].name, P[id].net]), sentF.map((id) => [id, P[id] && P[id].name]), ONL.out, ONL.inc, ONL.target, ONL.rate, ONL.mins, S.cash >= 1, S.nick, Math.floor(now / 5e3), Math.floor(S.cash / 1000)]);
     if (sig !== onlSig) {
       onlSig = sig;
       if (ONL.on) $("onlCode").textContent = fcode(ONL.uid);
@@ -3374,7 +3731,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         + sentF.map((id) => `<div class="item"><div>已邀请 <b>${esc((P[id] && P[id].name) || "朋友")}</b><div class="small">等 TA 同意</div></div><button class="btn" data-onl="fcan:${esc(id)}">撤回</button></div>`).join("");
       $("onlPlayers").innerHTML = !ONL.on ? "" : ps.length > 1 ? ps.map(([id, p], i) => {
         const me = id === ONL.uid, live = p.online && now - (p.at || 0) < 120e3;
-        return `<div class="pl${me ? " me" : ""}"><div class="pl-av">${mascotSvg(outfitOf(p.wear), "idle", accOf(p.acc) ? p.acc : "")}</div><div class="pl-body">
+        return `<div class="pl${me ? " me" : ""}"><div class="pl-av">${mascotSvg(outfitOf(p.wear), "idle", p.acc || "", p.look || "")}</div><div class="pl-body">
           <div><b class="pl-rank">${i + 1}</b> <b>${esc(p.name)}</b>${p.bling && /^[^<>&"]{1,4}$/.test(p.bling) ? ` <span class="pl-bling">${p.bling}</span>` : ""}${me ? ` <span class="small">（你）</span>` : ""} <span class="pl-live${live ? " on" : ""}">${live ? "在线" : "离线"}</span></div>
           <div class="small">净资产 <b class="num">${fmt(p.net || 0)}</b>　现金 <b class="num">${fmt(p.cash || 0)}</b></div>
           <div class="small">名声 <b class="num">${fmt(p.fame || 0)}</b>${p.life > 1 ? `　第 ${p.life} 世` : ""}</div>
@@ -4277,6 +4634,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   };
   $("onlNickBtn").onclick = () => { const v = String($("onlNick").value || "").trim().slice(0, 12); if (!v) return; S.nick = v; publishMe(true); onlSig = ""; save(); render(); toast("昵称改好了"); };
   onlineInit().then(() => { $("onlNick").value = S.nick || ""; onlSig = ""; render(); });
+  fixWardrobe();
   setInterval(tick, TICK * 1000);
   setInterval(save, 5000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
