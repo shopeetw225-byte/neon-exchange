@@ -737,6 +737,11 @@ select.txt-in { min-width: 160px; }
 .ot-head { padding: 6px 10px; font-size: 12px; color: var(--muted); background: rgba(0,0,0,.25); }
 .ot-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-top: 1px solid var(--line); }
 @media (max-width: 700px) { .opt-cards { grid-template-columns: minmax(0, 1fr); } .opt-card { grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; } .opt-card .og { grid-row: 1 / span 2; } .opt-step { margin: 10px 0 4px; } }
+.stress { display: inline-flex; align-items: center; gap: 6px; color: #ff8a98; }
+.stress[hidden] { display: none; }
+.stress i { display: inline-block; width: 90px; height: 7px; border-radius: 4px; background: #2a0d10; border: 1px solid #5a1c24; overflow: hidden; }
+.stress i b { display: block; height: 100%; background: linear-gradient(90deg, #c2410c, #e11d48); }
+body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 24; box-shadow: inset 0 0 140px rgba(120, 0, 12, .5); }
 /* ===== 手机：顶部压成一条，分页挪到底部，桌宠变小放右下 ===== */
 @media (max-width: 700px), (max-width: 999px) and (max-height: 500px) {
   .topbar { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
@@ -926,7 +931,7 @@ select.txt-in { min-width: 160px; }
       <div class="stat fame"><label>名声（永久）</label><b class="num" id="hFame">0</b></div>
     </section>
     <div class="strip">
-      <span id="hLife"></span><span id="hSeason"></span>
+      <span id="hLife"></span><span id="hSeason"></span><span id="hStress" class="stress" hidden>压力 <i><b id="hStressBar"></b></i> <b class="num" id="hStressN"></b></span>
       <span>下一个目标 <b class="num" id="hGoal"></b> <span id="hGoalTxt"></span></span>
       <div class="goalbar"><i id="hBar"></i></div>
     </div>
@@ -3172,16 +3177,49 @@ select.txt-in { min-width: 160px; }
     { t: "他们搬空了家", l: ["你回到家，门是开着的。", "柜子倒在地上，抽屉全被抽了出来。", "值钱的东西一件都不剩。", "墙上用红漆写着，「东西先拿走。下次来，找的是你本人。」", "霓霓抱着你的胳膊，一句话也不说。"], m: "他们……他们还会再来吗", fx: () => { let got = 0; const c = Math.floor(S.cash); S.cash -= c; got += c; for (const id of [...S.lux.own]) { got += Math.floor(luxOf(id).price * 0.3); } S.lux.own = []; spSig = ""; for (const x of pawnables()) { const b = S.cash; pawnThing(x.k, x.id, true); got += S.cash - b; S.cash = b; } const paid = payDown(got); loss(got - paid); const n = Math.floor(S.fame * 0.2); S.fame -= n; return `现金、家当、衣服全被拿走，一共 ${fmt(got)}，抵掉 ${fmt(paid)} 的债。名声 -${n}`; } },
   ];
   const DUN_PLEAD = ["手机又在震了……我们接一下，好好跟人家说吧", "我不要新衣服了，先把钱还给人家好不好", "欠人家的钱，是不是还了就没事了", "我把存钱罐拿出来了，虽然只有一点点", "你别怕，我陪你一起想办法"];
+
+  /* 压力：只有被催债才会涨，催得越久越高。把债还下去就慢慢降；涨满了，这一世就到头了。
+     结局只写去了哪里、留下了什么，不写过程。债不会跟着人消失，这是要让玩家看到的。 */
+  const STRESS_ENDS = [
+    { t: "天台", l: ["那天晚上风很大。", "你说上天台透透气。", "天台的门，一直开到了天亮。", "你没有再下来。"] },
+    { t: "末班车", l: ["末班车进站的时候，你站得离黄线很近。", "车开走以后，站台上只剩下一只手机，屏幕还亮着。", "上面是三十七个未接来电。"] },
+    { t: "桥", l: ["你在江边的桥上站了很久。", "第二天早上，栏杆边有一双鞋，摆得整整齐齐。", "鞋里压着一张纸，上面写满了数字。"] },
+    { t: "国道", l: ["你说累了，想找个地方躺一会儿。", "凌晨的国道上，车开得很快。", "天亮以后，那一段路封了半天。"] },
+    { t: "海边", l: ["你买了一张去海边的单程票。", "民宿老板说，那位客人傍晚往海边走了，行李都没拿。", "潮水退了又涨，房间一直空着。"] },
+    { t: "山里", l: ["你关了手机，一个人进了山。", "护林员说见过你，往没有路的那边去了。", "他们找了七天，只找到一件外套。"] },
+  ];
+  const STRESS_AFTER = ["债没有跟着你消失。", "第二天，催债的人敲开了你爸妈家的门。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
+  function stressEnding() {
+    const e = pick(STRESS_ENDS), lines = [...e.l, ...STRESS_AFTER];
+    const lost = Math.floor(S.fame * 0.5); S.fame -= lost; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
+    for (const i in S.pos) sellAll(i, true); closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1;
+    log(`被债压垮了。这一世到此为止，名声扣掉 ${lost}`, "me", "down"); griefUntil = Date.now() + 5 * 60e3; mascotReact("sad", "……");
+    showCard(e.t, `<div class="ending-lines">${lines.map((x, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">名声扣掉 ${lost}。游戏里可以重来，现实里不能。如果你正被债务压得喘不过气，请一定告诉家人朋友，或者打心理援助热线，债可以慢慢还，总有人愿意帮你。</p></div>`,
+      [["你已重来新的一世", () => { hideCard(); rebirthCard(""); }, "hot"]]);
+    $("card").classList.add("ending"); save();
+  }
+  function tickStress() {
+    const now = Date.now(), dtm = clamp((now - (S.stressAt || now)) / 60e3, 0, 2); S.stressAt = now;
+    S.stress = clamp((S.stress || 0) + (S.dun ? 0.5 : -2) * dtm, 0, 100);
+    document.body.classList.toggle("stressed", S.stress >= 60);
+    if (!$("overlay").hidden || S.cg || S.stake || spinning) return;
+    if (S.stress >= 100) return stressEnding();
+    if (S.stress >= 70 && !S.stressWarned) {
+      S.stressWarned = true; mascotReact("panic", "你好几天没睡了……我们把钱还了吧");
+      showCard("快撑不住了", `<p>电话、敲门声、红漆。你已经很久没有睡过一个整觉了。</p><p>压力到了 <b class="num">${Math.round(S.stress)}</b>，再涨下去，这一世就要到头了。</p><p class="small">把债还下去，催债的人不来了，压力才会降。卖掉家当、卖掉股票，先还最急的那几笔。现在一共欠 ${fmt(owedAll())}。</p>`, [["我知道了", hideCard, "hot"]]);
+    }
+  }
   function dunFire(out) {
     const D = S.dun; D.lv += 1; D.n = (D.n || 0) + 1;
     const k = D.lv <= DUN.length ? D.lv - 1 : 3 + Math.floor(Math.random() * 4); // 走完一轮以后，在后面几种里随机来
     const ev = DUN[k], note = ev.fx ? ev.fx() : "";
+    S.stress = clamp((S.stress || 0) + 8 + Math.min(D.lv, 8), 0, 100);
     D.next = Date.now() + rnd(D.lv <= 2 ? 4 : 2.5, D.lv <= 2 ? 11 : 8) * 60e3;
     const t = `催债的又来了：${ev.t}。${ev.l[ev.l.length - 1]}`; log(t, "me", "down");
     if (out) { out.push(t + (note ? `（${note}）` : "")); return; }
     mascotReact("panic", Math.random() < 0.5 ? ev.m : pick(DUN_PLEAD));
     if (!reduced()) { document.body.classList.add("dun-shake"); setTimeout(() => document.body.classList.remove("dun-shake"), 900); }
-    showCard(ev.t, `<div class="ending-lines">${ev.l.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ev.l.length * 1.1).toFixed(1)}s">${note ? note + "。" : ""}你现在一共欠 ${fmt(owedAll())}。把债还下去，他们才会停。</p></div>`,
+    showCard(ev.t, `<div class="ending-lines">${ev.l.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ev.l.length * 1.1).toFixed(1)}s">${note ? note + "。" : ""}你现在一共欠 ${fmt(owedAll())}。把债还下去，他们才会停。压力 ${Math.round(S.stress)} / 100。</p></div>`,
       [["……", hideCard, ""]]);
     $("card").classList.add("ending", "dun");
     save();
@@ -3228,7 +3266,7 @@ select.txt-in { min-width: 160px; }
 
   /* 破产、洗手、赛季 */
   function resetRun() {
-    S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null;
+    S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = 0; S.lends = []; S.fr = {}; rollFriendMap();
     S.lux = { own: [], done: {}, spent: 0 }; spSig = ""; optSig = "";
     hlView = []; scLast = null; scSig = ""; bjView = null; for (const id of ["hlRes", "scRes", "bacRes", "horseRes", "bjRes", "diceRes", "slotRes", "wheelRes", "rkRes"]) $(id).textContent = "";
@@ -3307,7 +3345,7 @@ select.txt-in { min-width: 160px; }
     stepMarket(dt); checkLiquidation();
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     if (S.debt > 0) { const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); S.debt += add; loss(add); }
-    settleLends(); settleFriends(); tickDun(); publishMe(false);
+    settleLends(); settleFriends(); tickDun(); tickStress(); publishMe(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(22, 38); randomNews(); }
@@ -3496,6 +3534,7 @@ select.txt-in { min-width: 160px; }
     if (S.tab === "opt") renderOpts();
     renderNews();
     $("hLife").textContent = `第 ${S.life || 1} 世`;
+    { const st = Math.round(S.stress || 0); $("hStress").hidden = st < 1; $("hStressN").textContent = st; $("hStressBar").style.width = st + "%"; }
     if (S.tab === "fame") {
       $("prestigeBtn").disabled = net < 1e6;
       $("prestigeNote").textContent = net >= 1e6 ? `现在洗手能拿 ${famGain(net)} 名声。现金、产业、执照清零重来，名声和加成留着。` : `净资产到 100万 才能洗，到时候大约能拿 ${famGain(1e6)} 名声。破产也有名声，但只有一半。`;
