@@ -898,6 +898,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 .net-pop .np-t { border-top: 1px solid rgba(201,162,90,.45); margin-top: 4px; padding-top: 5px; }
 .net-pop .np-t span { color: var(--fg); font-weight: 700; } .net-pop .np-t b { font-weight: 700; }
 /* ===== 三号 净资产明细 结束 ===== */
+/* ===== 三号 现金明细 开始（整段由 patch_现金明细.py 生成，重跑会整段换新）===== */
+#hCashBox { cursor: pointer; }
+#hCashBox:hover, #hCashBox[aria-expanded="true"] { border-color: var(--brass, #c9a25a); }
+#hCashBox:focus-visible { outline: 2px solid var(--brass, #c9a25a); outline-offset: 2px; }
+.net-pop .np-g { font-size: 11px; color: var(--brass, #c9a25a); margin: 6px 0 1px; letter-spacing: 1px; }
+#cashPop { max-height: calc(100vh - 140px); overflow-y: auto; }
+/* ===== 三号 现金明细 结束 ===== */
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1072,7 +1079,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   <div class="topbar">
     <section class="hud" aria-label="资金">
-      <div class="stat"><label>现金</label><b class="num" id="hCash">0</b></div>
+      <div class="stat" id="hCashBox" role="button" tabindex="0" aria-expanded="false" title="点一下看这一世现金进出"><label>现金 ▾</label><b class="num" id="hCash">0</b></div>
       <div class="stat debt"><label id="hDebtL">欠债</label><b class="num" id="hDebt">0</b></div>
       <div class="stat net" id="hNetBox" role="button" tabindex="0" aria-expanded="false" title="点一下看明细"><label>净资产 ▾</label><b class="num" id="hNet">0</b></div>
       <div class="stat fame"><label>名声（永久）</label><b class="num" id="hFame">0</b></div>
@@ -1745,6 +1752,51 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
   let S = load(); const fresh = !S; if (!S) S = newState();
+  /* 三号 现金明细：S.cash 换成存取器，记下这一世每一类进了多少、出了多少（S.cashBook 跟存档走）；点顶部现金看 */
+  const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", collect: "被追债变卖", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
+  let cashCtx = ""; const asCash = (c, f) => { const o = cashCtx; cashCtx = c; try { return f(); } finally { cashCtx = o; } };
+  function cashWho() {
+    if (cashCtx) return cashCtx;
+    const st = (new Error().stack || "").split("\n");
+    for (let i = 1; i < st.length; i++) {
+      const m = st[i].match(/(?:at\s+(?:async\s+)?(?:Object\.|new\s+)?|^)([\w$]+)\s*(?:\[|\(|@)/);
+      if (m && Object.prototype.hasOwnProperty.call(CASH_WHO, m[1])) return CASH_WHO[m[1]] || null;
+    }
+    return "其他";
+  }
+  function cashNote(d) {
+    const who = cashWho(); if (who === null) return;
+    const life = S.life || 1; let b = S.cashBook;
+    if (!b || b.life !== life) b = S.cashBook = { life, start: S.cash - d, inn: {}, out: {} };
+    const k = d > 0 ? "inn" : "out"; b[k][who] = (b[k][who] || 0) + Math.abs(d);
+  }
+  function cashTap(mid) {
+    const d = Object.getOwnPropertyDescriptor(S, "cash"); if (!d || d.get) return;
+    if (!S.cashBook || S.cashBook.life !== (S.life || 1)) S.cashBook = { life: S.life || 1, start: S.cash, inn: {}, out: {}, mid: !!mid };
+    let v = S.cash; const me = S;
+    Object.defineProperty(S, "cash", { enumerable: true, configurable: true, get: () => v, set: (n) => { const dl = n - v; v = n; if (me === S && dl && isFinite(dl)) cashNote(dl); } });
+  }
+  cashTap(!fresh);
+  const cashPop = document.createElement("div"); cashPop.className = "net-pop"; cashPop.id = "cashPop"; cashPop.hidden = true; document.body.appendChild(cashPop);
+  function cashPopFill() {
+    const life = S.life || 1; let b = S.cashBook; if (!b || b.life !== life) b = { start: S.cash, inn: {}, out: {} };
+    const sum = (o) => Object.values(o).reduce((a, x) => a + x, 0), inn = { ...b.inn }, out = { ...b.out };
+    const diff = S.cash - b.start - sum(inn) + sum(out);
+    if (diff >= 1) inn["其他"] = (inn["其他"] || 0) + diff; else if (diff <= -1) out["其他"] = (out["其他"] || 0) - diff;
+    const rows = (o, sg) => Object.entries(o).filter(([, v]) => v >= 0.5).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<div class="np-r${sg < 0 ? " neg" : ""}"><span>${k}</span><b class="num">${sg < 0 ? "−" : "+"}${fmt(v)}</b></div>`).join("");
+    const ri = rows(inn, 1), ro = rows(out, -1);
+    cashPop.innerHTML = `<div class="np-h">这一世现金进出</div><div class="np-r"><span>${b.mid ? "开始记账时" : "这一世开局"}</span><b class="num">${fmt(b.start)}</b></div>`
+      + (ri ? `<div class="np-g">进账</div>${ri}` : "") + (ro ? `<div class="np-g">花出去</div>${ro}` : "")
+      + `<div class="np-r np-t"><span>现金</span><b class="num">${fmt(S.cash)}</b></div>`;
+  }
+  function cashPopPlace() { const r = $("hCashBox").getBoundingClientRect(); cashPop.style.top = Math.round(r.bottom + 6) + "px"; cashPop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - cashPop.offsetWidth - 8))) + "px"; }
+  function cashPopShow(on) { cashPop.hidden = !on; $("hCashBox").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { if (typeof netPopShow === "function") netPopShow(false); cashPopFill(); cashPopPlace(); } }
+  $("hCashBox").addEventListener("click", (e) => { e.stopPropagation(); cashPopShow(cashPop.hidden); });
+  $("hCashBox").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cashPopShow(cashPop.hidden); } });
+  document.addEventListener("click", (e) => { if (!cashPop.hidden && !cashPop.contains(e.target) && !$("hCashBox").contains(e.target)) cashPopShow(false); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !cashPop.hidden) cashPopShow(false); });
+  window.addEventListener("resize", () => { if (!cashPop.hidden) cashPopPlace(); });
+  window.addEventListener("scroll", () => { if (!cashPop.hidden) cashPopPlace(); }, { passive: true });
   if (loadBak) setTimeout(() => toast("之前的存档读不出来，已经另外备份了一份，现在从头开始", "bad"), 1500);
   const shocks = {}; let spinning = false;
 
@@ -4143,8 +4195,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     tx(id, (c) => { if (c.status !== "funded" && c.status !== "void") return; if (c.voidDone) return; c.status = "void"; c.voidDone = true; return c; }).then((r) => {
       if (!r.committed) return;
       if (q.claimed) {
-        const amt = q.amt; S.cash -= amt; loss(amt); let short = 0;
-        if (S.cash < 0) { short = -S.cash; S.cash = 0; S.debt += short; if (!S.due) S.due = Date.now() + LOAN_MS; }
+        const amt = q.amt; asCash("联机好友", () => { S.cash -= amt; }); loss(amt); let short = 0;
+        if (S.cash < 0) { short = -S.cash; asCash("联机好友", () => { S.cash = 0; }); S.debt += short; if (!S.due) S.due = Date.now() + LOAN_MS; }
         const t = `${q.toName}重开了，TA 借给你的 ${fmt(amt)} 也跟着没了`; log(t, "me", "down");
         voidQ.push({ n: q.toName, amt, short }); save(); render();
       }
@@ -4169,7 +4221,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       if (q.status === "funded" && !q.claimed) {
         ONL.busy[id] = 1;
         tx(id, (c) => { if (c.status !== "funded" || c.claimed) return; c.claimed = true; c.bl = myLk(); return c; }).then((r) => {
-          if (r.committed) { S.cash += q.amt; save(); const t = `${q.toName}借给你 ${fmt(q.amt)}，${q.mins} 分钟内还 ${fmt(oweOf(q))}`; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "朋友真够意思！"); render(); }
+          if (r.committed) { asCash("联机好友", () => { S.cash += q.amt; }); save(); const t = `${q.toName}借给你 ${fmt(q.amt)}，${q.mins} 分钟内还 ${fmt(oweOf(q))}`; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "朋友真够意思！"); render(); }
         }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
       } else if (q.status === "declined" && (q.decAt || 0) > Date.now() - 864e5) {
         // 被拒绝的留一天，可以骚扰
@@ -4273,7 +4325,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       if (q.status === "repaid" && !q.paidClaimed && !ONL.busy[id]) {
         ONL.busy[id] = 1;
         tx(id, (c) => { if (c.status !== "repaid" || c.paidClaimed) return; c.paidClaimed = true; return c; }).then((r) => {
-          if (r.committed) { S.cash += q.paid; gain(q.paid - q.amt); save(); const t = `${q.fromName}还了你 ${fmt(q.paid)}`; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "钱回来了！"); ONL.F.remove(oRef("req/" + id)).catch(() => {}); render(); }
+          if (r.committed) { asCash("联机好友", () => { S.cash += q.paid; }); gain(q.paid - q.amt); save(); const t = `${q.fromName}还了你 ${fmt(q.paid)}`; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "钱回来了！"); ONL.F.remove(oRef("req/" + id)).catch(() => {}); render(); }
         }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
       }
     }
@@ -4992,7 +5044,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     renderMascot();
     $("hCash").textContent = fmt(S.cash);
     $("hDebt").textContent = fmt(S.debt); $("hDebt").parentNode.classList.toggle("zero", !(S.debt > 0)); $("hDebtL").textContent = S.due ? (isPhone() ? `欠债 ${mmss(S.due - now)}` : `欠债（${mmss(S.due - now)} 后到期）`) : "欠债";
-    $("hNet").textContent = fmt(net); $("hFame").textContent = S.fame; if (!netPop.hidden) netPopFill();
+    $("hNet").textContent = fmt(net); $("hFame").textContent = S.fame; if (!netPop.hidden) netPopFill(); cashTap(false); if (!cashPop.hidden) cashPopFill();
     $("hSeason").innerHTML = `第 <b>${sn.n}</b> 季 · 还剩 ${dur((seasonEnd() - now) / 1000)}`;
     const ms = MILESTONES[S.msDone];
     if (ms) { $("hGoal").textContent = fmt(ms[0]); $("hGoalTxt").textContent = ms[1]; $("hBar").style.width = clamp(net / ms[0] * 100, 0, 100) + "%"; }
