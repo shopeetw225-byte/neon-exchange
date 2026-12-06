@@ -5092,18 +5092,20 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const addStress = (n) => { S.stress = clamp((S.stress || 0) + n, 0, 100); };
   const addBad = (by) => { const now = Date.now(); S.bad = { until: Math.max(isBad() ? S.bad.until : 0, now + 864e5), by }; }; // 跟被投屎、被揍同一个倒霉，一天
   const kidPick = () => { const w = KID_ASK.map((x) => 1 / Math.sqrt(x.a)), t = w.reduce((a, b) => a + b, 0); let r = Math.random() * t; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return KID_ASK[i]; } return KID_ASK[0]; }; // 小钱常见、大钱少见
-  let kidSeen = 0, kidLife = null, kidLifeAt = 0;
-  const kidNext = (now) => { S.kidAt = now + rnd(10, 25) * 60e3; }; // 三号 12-07：原本 40～140 分钟，没人遇到过
+  /* 二号 12-07 倦猫「按累计在的时间，大部分都是玩几分钟就下了」：只算网页开着、看得到的时间（S.kidLeft 存进存档），
+     关掉、切到别的分页都不算，下次打开接着倒数。累计玩满 6～12 分钟来一次（三号原本按钟点 10～25 分钟，玩几分钟就走的人碰不到）。
+     这次打开先玩满 20 秒才来；到点时被弹窗、赌局、刚结局挡住，再玩 15 秒就再看，不往后推几分钟；刚重开的一世先玩满 3 分钟 */
+  let kidSeen = 0, kidLife = null, kidOpen = 0;
+  const kidNext = () => { S.kidLeft = rnd(6, 12) * 60e3; };
   function tickKid() {
-    const now = Date.now();
-    if (kidLife !== null && S.life !== kidLife) kidLifeAt = now; // 刚结局、刚重开
+    const now = Date.now(), step = kidSeen && !document.hidden ? Math.min(now - kidSeen, 5e3) : 0; kidSeen = now;
+    if (typeof S.kidLeft !== "number" || isNaN(S.kidLeft)) { kidNext(); delete S.kidAt; } // 老存档（按钟点排的 kidAt）改成从现在起累计
+    if (kidLife !== null && S.life !== kidLife) S.kidLeft = Math.max(S.kidLeft, 3 * 60e3); // 刚结局、刚重开
     kidLife = S.life;
-    if (!S.kidAt) kidNext(now); // 老存档还没排过：从现在起排
-    else if ((!kidSeen || now - kidSeen > 60e3) && now > S.kidAt) S.kidAt = now + rnd(1, 3) * 60e3; // 刚打开网页时已经过点：1～3 分钟后来一次，不补发；还没到点的保留不重排
-    kidSeen = now;
-    if (now < S.kidAt) return;
-    if (!$("overlay").hidden || liveGame() || now < griefUntil || now - kidLifeAt < 5 * 60e3) { S.kidAt = now + rnd(1, 3) * 60e3; return; } // 三号：赌场页、桌上有局不再挡
-    kidNext(now); kidAsk();
+    if (step > 0) { kidOpen += step; S.kidLeft -= step; }
+    if (S.kidLeft > 0 || kidOpen < 20e3) return;
+    if (!$("overlay").hidden || liveGame() || now < griefUntil) { S.kidLeft = 15e3; return; } // 三号：赌场页、桌上有局不再挡
+    kidNext(); kidAsk();
   }
   function kidAsk(x) {
     x = x || kidPick();
