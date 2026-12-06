@@ -157,7 +157,7 @@ details.help ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; 
 .news { background: #0e0820; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; max-height: 260px; overflow-y: auto; display: grid; gap: 4px; }
 .news .t { color: var(--muted); font-family: var(--font-num); margin-right: 6px; }
 .tg { font-size: 11px; border-radius: 4px; padding: 0 5px; margin-right: 6px; color: #fff; }
-.tg.good { background: var(--up); } .tg.bad { background: var(--down-bg); } .tg.rumor { background: #8a6a00; } .tg.macro { background: #3b5bd6; } .tg.me { background: var(--pink); }
+.tg.good { background: var(--up); } .tg.bad { background: var(--down-bg); } .tg.rumor { background: #8a6a00; } .tg.co { background: #6b4fa8; } .tg.macro { background: #3b5bd6; } .tg.me { background: var(--pink); }
 
 /* 鉴宝 */
 .glyph { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 1px solid var(--gold); border-radius: 10px; font-family: var(--font-display); font-size: 24px; color: #fff0b8; text-shadow: 0 0 8px rgba(255,210,63,.7); background: rgba(255,210,63,.06); }
@@ -753,7 +753,7 @@ details.help p { margin: 6px 0 0; }
 .opt-step > b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, var(--brass-hi), var(--brass)); color: #2a1a08; font: 700 13px var(--font-num); flex: none; }
 .opt-step > span { font-weight: 700; }
 select.txt-in { min-width: 160px; }
-.opt-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.opt-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .opt-card { display: grid; gap: 3px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: linear-gradient(180deg, #2d2018, #241912); color: var(--fg); cursor: pointer; }
 .opt-card .og { font-size: 22px; }
 .opt-card[aria-pressed="true"] { border-color: var(--brass-hi); box-shadow: 0 0 0 1px var(--brass), 0 0 14px rgba(255,210,122,.25); background: linear-gradient(180deg, #3d2c1c, #2a1d12); }
@@ -865,6 +865,37 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 @media (max-width: 999px) and (min-height: 560px) {
   .dz-stage { position: sticky; top: var(--hudH, 54px); z-index: 6; background: linear-gradient(180deg, rgba(30,20,14,.98), rgba(20,13,10,.98)); box-shadow: 0 6px 12px rgba(0,0,0,.45); }
 }
+/* 期货 */
+.fut-goods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fut-g { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--line); background: linear-gradient(180deg, #2d2018, #241912); color: var(--fg); cursor: pointer; touch-action: manipulation; min-width: 0; }
+.fut-g[aria-pressed="true"] { border-color: var(--brass-hi); box-shadow: 0 0 0 1px var(--brass), 0 0 14px rgba(255,210,122,.25); background: linear-gradient(180deg, #3d2c1c, #2a1d12); }
+.fg-n { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.fg-p { font-size: 18px; color: var(--gold); }
+.fg-c { font-size: 12px; } .fg-c.up { color: var(--up); } .fg-c.down { color: var(--down); }
+.fg-sp { width: 100%; height: 28px; } .fg-sp svg { width: 100%; height: 28px; display: block; }
+.fut-ds { margin: 6px 0 0; }
+.fut-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fut-btns .btn { min-height: 48px; font-size: 16px; font-weight: 700; border: 0; }
+.fut-btns .fut-up { background: linear-gradient(180deg, #ff5a74, #d42a48); color: #fff; }
+.fut-btns .fut-dn { background: linear-gradient(180deg, #3fe89a, #16a862); color: #06301a; }
+.fut-btns .btn:disabled { opacity: .45; cursor: default; }
+.fut-panel .seg button { white-space: nowrap; }
+.prow.fut .a .up { color: var(--up); } .prow.fut .a .down { color: var(--down); }
+@media (max-width: 700px) { .fut-goods { gap: 6px; } .fut-g { padding: 7px 8px; } .fg-n { font-size: 13px; } .fg-p { font-size: 16px; } }
+/* ===== 三号 净资产明细 开始（整段由 patch_净资产明细.py 生成，重跑会整段换新）===== */
+#hNetBox { cursor: pointer; }
+#hNetBox:hover, #hNetBox[aria-expanded="true"] { border-color: var(--brass, #c9a25a); }
+#hNetBox:focus-visible { outline: 2px solid var(--brass, #c9a25a); outline-offset: 2px; }
+.net-pop { position: fixed; z-index: 28; width: min(280px, calc(100vw - 16px)); background: #1f150e; color: var(--fg); border: 1px solid var(--brass, #c9a25a); border-radius: 8px; padding: 8px 12px; box-shadow: 0 10px 26px rgba(0,0,0,.55); font-size: 13px; }
+.net-pop[hidden] { display: none !important; }
+.net-pop .np-h { font-weight: 700; color: var(--brass-hi, #ffe7a8); margin-bottom: 4px; }
+.net-pop .np-r { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.net-pop .np-r span { color: var(--muted); }
+.net-pop .np-r b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.net-pop .np-r.neg b { color: #ff7a8e; }
+.net-pop .np-t { border-top: 1px solid rgba(201,162,90,.45); margin-top: 4px; padding-top: 5px; }
+.net-pop .np-t span { color: var(--fg); font-weight: 700; } .net-pop .np-t b { font-weight: 700; }
+/* ===== 三号 净资产明细 结束 ===== */
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1041,7 +1072,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     <section class="hud" aria-label="资金">
       <div class="stat"><label>现金</label><b class="num" id="hCash">0</b></div>
       <div class="stat debt"><label id="hDebtL">欠债</label><b class="num" id="hDebt">0</b></div>
-      <div class="stat net"><label>净资产</label><b class="num" id="hNet">0</b></div>
+      <div class="stat net" id="hNetBox" role="button" tabindex="0" aria-expanded="false" title="点一下看明细"><label>净资产 ▾</label><b class="num" id="hNet">0</b></div>
       <div class="stat fame"><label>名声（永久）</label><b class="num" id="hFame">0</b></div>
     </section>
     <div class="strip">
@@ -1073,7 +1104,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
             <li>1 倍是用自己的钱买，2 倍、3 倍、10 倍是借钱一起买，赚亏都跟着翻倍</li>
             <li>亏到投进去的本金没了，系统会强制卖掉，叫爆仓，持仓里有写跌到多少会爆。借钱的仓位爆仓时卖得更亏，亏穿的部分会变成欠银行的钱</li>
             <li>做空是赌它跌，跌了你赚，涨了你亏</li>
-            <li>消息出来十几秒后股价才开始动，一分钟左右走完。财报和政策大多是真的，偶尔会被辟谣；传闻一半是假的，假消息被辟谣后会反着走回去。大盘消息会让所有股票一起动</li>
+            <li>公司消息不会点名，只说是做什么的公司，要自己对上是哪一支。新闻不分真假，要自己对：同一件事过一两分钟有别的报道对得上，多半是真的；一直没有别的报道对得上的，股价不会理它，过几天还可能出来一条说根本没这回事。真的事有的报道出来前股价就已经走完了，有的出来十几秒后才动，有的要过两三天才慢慢走到位。大盘消息会让所有股票一起动</li>
             <li>主力资金是大户最近一分钟在这支股票上净买还是净卖。大户在买，常常是要拉升，但也可能是诱多，骗人进来再砸；大户在卖，可能是出货，也可能是洗盘，吓跑散户再拉。大约六成准</li>
             <li>单子越大，自己就会把股价推得越多，成交价比现价差一点。几万几十万没感觉，上百万就明显了</li>
             <li>每天收盘会给买进满一天的股票分红，股票每天 0.6%，指数基金 0.4%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
@@ -1130,7 +1161,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   <!-- 期权 -->
   <section class="page" data-page="opt" hidden>
     <div class="panel opt-panel">
-      <h2 class="h-gold">期权 <span id="optCnt">花小钱押方向，亏损有上限</span></h2>
+      <h2 class="h-gold">期权 <span id="optCnt">花小钱押方向，也能收租</span></h2>
       <p class="info"><span>一句话：先付一笔小钱，押某支股票几天后是涨还是跌。押对了赚差价，押错了最多亏掉这笔小钱。</span></p>
       <div class="opt-step"><b>1</b><span>选一支股票</span><select id="optStock" class="txt-in" aria-label="选一支股票"></select></div>
       <div class="opt-step"><b>2</b><span>你觉得它接下来会怎样？</span></div>
@@ -1151,7 +1182,37 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         <li><b>押它涨</b>，像付订金订一套房。房价涨了，你按原来说好的价买，赚差价；房价没涨，你不买了，只亏订金</li>
         <li><b>押它跌</b>，像给手上的股票买保险。股票大跌，保险赔你；没跌，保费就花掉了。手上没有这支股票也能买，纯粹押它跌</li>
         <li><b>收租</b>，像你来当保险公司。先收别人一笔保费，这几天没出事（没大跌）保费就归你；真出事了（大跌）你要赔，跌得越多赔得越多</li>
+        <li><b>赌横盘</b>（卖宽跨），像同时卖两份保险，一份保大涨、一份保大跌。几天里它不温不火，两份保费都归你；不管往哪边大动，都要赔，走得越远赔得越多，没有上限。只押现价两成当保证金，赔到不够就当场爆仓，亏穿的部分变成欠银行的钱</li>
         <li>到期那天按收盘价自动算钱，也可以提前平掉。买的时候比公道价贵 8%，提前平掉便宜 7%，这就是手续费</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 期货 -->
+  <section class="page" data-page="fut" hidden>
+    <div class="panel fut-panel">
+      <h2 class="h-gold">期货 <span id="futCnt">押涨押跌，赚赔都放大 3 倍</span></h2>
+      <p class="info"><span>一句话：选一样东西，押它接下来涨还是跌。押对了赚涨跌的 3 倍，押错了也是 3 倍地亏，往反方向走三分之一押金就亏光。</span></p>
+      <div class="opt-step"><b>1</b><span>选一样东西</span></div>
+      <div class="fut-goods" id="futGoods"></div>
+      <p class="small fut-ds" id="futDs"></p>
+      <div class="opt-step"><b>2</b><span>押多少钱</span><div class="seg" id="futFrac"></div><label class="amt-in"><span>或自己填</span><input id="futAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="比如 5000" aria-label="期货押多少钱"></label></div>
+      <div class="opt-step"><b>3</b><span>押涨还是押跌</span></div>
+      <div class="fut-btns"><button class="btn fut-up" id="futLong" type="button">押涨 ▲</button><button class="btn fut-dn" id="futShort" type="button">押跌 ▼</button></div>
+      <div class="hint" id="futHint"></div>
+    </div>
+    <div class="panel">
+      <h2 class="h-gold">我手上的期货 <span>想平就平，没有到期日</span></h2>
+      <div class="pos" id="futBox"></div>
+    </div>
+    <details class="panel help">
+      <summary>还是没看懂？</summary>
+      <ul>
+        <li><b>押涨</b>：觉得它会涨就押涨。它涨 1%，你赚押金的 3%；跌 1%，亏押金的 3%</li>
+        <li><b>押跌</b>：反过来，它跌 1% 你赚押金的 3%，涨 1% 亏 3%</li>
+        <li><b>爆仓</b>：往你押的反方向走 33%，押金正好亏光，会自动帮你平掉。最多亏掉押金，不会倒欠钱</li>
+        <li><b>怎么猜</b>：原油跟着石油股、粮食跟着农业股一起动（动得比股票小一点），新闻说油价粮价要涨要跌的时候最好押；黄金在大盘跌的时候反而涨</li>
+        <li>开的时候收合约金额千分之五当手续费（等于押金的 1.5%），平掉不收钱</li>
       </ul>
     </details>
   </section>
@@ -1524,7 +1585,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const TICK = 0.2, SAVE_KEY = "neon-exchange-save-v3";
   const SEASON_MS = 28 * 864e5, LOAN_MS = 60 * 60e3, RESTOCK_MS = 10 * 60e3, DAY_SEC = 300;
   const INTEREST_PER_MIN = 0.005, OFFLINE_UNMANAGED = 0.3;
-  const TABS = [["stock", "股市"], ["opt", "期权"], ["appr", "鉴宝"], ["casino", "赌场"], ["biz", "产业"], ["loan", "借钱"], ["work", "打工"], ["lend", "放贷"], ["mall", "商场"], ["spend", "爽花"], ["newsp", "新闻"], ["friends", "好友"], ["fame", "名声"]];
+  const TABS = [["stock", "股市"], ["opt", "期权"], ["fut", "期货"], ["appr", "鉴宝"], ["casino", "赌场"], ["biz", "产业"], ["loan", "借钱"], ["work", "打工"], ["lend", "放贷"], ["mall", "商场"], ["spend", "爽花"], ["newsp", "新闻"], ["friends", "好友"], ["fame", "名声"]];
   const STOCK_DEFS = [
     { name: "霓虹芯片", code: "NEON", p: 42, vol: 0.045, beta: 1.3, need: 0, sector: "科技", ds: "做芯片的科技股，跟着行情大起大落" },
     { name: "午夜外卖", code: "MDNT", p: 18, vol: 0.028, beta: 0.7, need: 0, sector: "消费", ds: "送外卖的，走势比较稳，适合新手" },
@@ -1726,7 +1787,32 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   function posValue(i) { const p = S.pos[i]; if (!p) return 0; return p.margin + p.shares * (S.stocks[i].p - p.entry); }
   const liqPrice = (i) => { const p = S.pos[i]; return p.entry - p.margin / p.shares; };
-  function netWorth() { let v = S.cash - S.debt + bizValue() + S.stake + (S.cg ? S.cg.stake : 0) + wardrobeValue() + luxValue() - friendOwe() - loansOwe() + lendValue() + onlineLent() - onlineOwe() + (S.appr ? S.appr.offer : 0); for (const i in S.pos) v += Math.max(0, posValue(i)); return v + optsValue(); }
+  function netWorth() { let v = futsValue() + S.cash - S.debt + bizValue() + S.stake + (S.cg ? S.cg.stake : 0) + wardrobeValue() + luxValue() - friendOwe() - loansOwe() + lendValue() + onlineLent() - onlineOwe() + (S.appr ? S.appr.offer : 0); for (const i in S.pos) v += Math.max(0, posValue(i)); return v + optsValue(); }
+  /* 三号 净资产明细：点顶部净资产，弹出一张卡列出是怎么加减出来的（项目和 netWorth() 一一对应） */
+  function netParts() {
+    let pos = 0; for (const i in S.pos) pos += Math.max(0, posValue(i));
+    return [
+      ["现金", S.cash], ["股票持仓", pos], ["期权", optsValue()], ["期货", futsValue()], ["产业（按六成估）", bizValue()],
+      ["赌桌上押着的", S.stake + (S.cg ? S.cg.stake : 0)], ["鉴宝买家出价", S.appr ? S.appr.offer : 0],
+      ["衣柜（典当价）", wardrobeValue()], ["家当（五折）", luxValue()],
+      ["放出去的贷", lendValue()], ["借给好友的", onlineLent()],
+      ["欠钱庄", -S.debt], ["欠亲友", -friendOwe()], ["欠网贷和高利贷", -loansOwe()], ["欠好友", -onlineOwe()],
+    ];
+  }
+  const netPop = document.createElement("div"); netPop.className = "net-pop"; netPop.id = "netPop"; netPop.hidden = true; document.body.appendChild(netPop);
+  function netPopFill() {
+    const rows = netParts().filter(([, v]) => Math.abs(v) >= 0.5);
+    netPop.innerHTML = `<div class="np-h">净资产怎么算的</div>` + (rows.length ? rows : [["现金", 0]]).map(([k, v]) => `<div class="np-r${v < 0 ? " neg" : ""}"><span>${k}</span><b class="num">${v < 0 ? "−" : ""}${fmt(Math.abs(v))}</b></div>`).join("")
+      + `<div class="np-r np-t"><span>净资产</span><b class="num">${fmt(netWorth())}</b></div>`;
+  }
+  function netPopPlace() { const r = $("hNetBox").getBoundingClientRect(); netPop.style.top = Math.round(r.bottom + 6) + "px"; netPop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - netPop.offsetWidth - 8))) + "px"; }
+  function netPopShow(on) { netPop.hidden = !on; $("hNetBox").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { netPopFill(); netPopPlace(); } }
+  $("hNetBox").addEventListener("click", (e) => { e.stopPropagation(); netPopShow(netPop.hidden); });
+  $("hNetBox").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); netPopShow(netPop.hidden); } });
+  document.addEventListener("click", (e) => { if (!netPop.hidden && !netPop.contains(e.target)) netPopShow(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !netPop.hidden) netPopShow(false); });
+  window.addEventListener("resize", () => { if (!netPop.hidden) netPopPlace(); });
+  window.addEventListener("scroll", () => { if (!netPop.hidden) netPopPlace(); }, { passive: true });
   const vipLv = () => { let k = 0; VIP.forEach((x, i) => { if (S.wagered >= x.need) k = i; }); return k; };
   const apprLv = () => APPR_XP.filter((t) => S.apprXp >= t).length;
   const eyeMult = () => 1.3 - 0.1 * apprLv();
@@ -1740,7 +1826,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function loss(v) { if (v > 0) S.season.loss += v; }
 
   /* 消息和提示 */
-  const TAGS = { good: "利好", bad: "利空", rumor: "传闻", macro: "大盘", me: "你", world: "大事" };
+  const TAGS = { good: "利好", bad: "利空", rumor: "传闻", co: "公司", macro: "大盘", me: "你", world: "大事" };
   // 新闻分四个板块：国际大事、政策大盘、公司行业（含传闻）、我的动态
   const NEWS_BOARDS = [["world", "国际大事", "战争、选举、原材料，一件事会让好几个行业一起动"], ["macro", "政策大盘", "利率、收盘，所有股票一起动"], ["biz", "公司行业", "财报、政策、传闻，只动一两支"], ["me", "我的动态", "买卖、借钱、花钱"]];
   const boardOf = (tag) => (tag === "world" ? "world" : tag === "macro" ? "macro" : tag === "me" || !tag ? "me" : "biz");
@@ -1775,13 +1861,20 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
   /* 股市：大盘情绪带着所有股票走，每支再有自己的波动和消息，每天涨跌不超过涨跌停 */
+  /* 大盘长期慢慢涨，但个股有强有弱（12-06 倦猫「设定个缓慢增长别老是在1000上下波动」「但别让所有股票都涨」）：
+     每支股票有自己的长期走向，有的一直涨、有的不动、有的慢慢跌，平均每个交易日大约 +0.025%（不复利，一个现实日指数大约涨 7%）。
+     走向隔一阵子会重抽，强弱会轮动；平常照样波动 */
+  const TREND_DAY = 0.00025;
+  const trendRoll = () => TREND_DAY * pick([-2, -1.5, -1, -0.5, 0, 1, 1.5, 2, 3, 4, 5]);
+  function trendInit() { const M = S.mkt; if (!Array.isArray(M.tr) || M.tr.length !== STOCK_DEFS.length) M.tr = STOCK_DEFS.map((d, i) => (M.tr && M.tr[i] && M.tr[i].L > 0 ? M.tr[i] : { L: 1, r: trendRoll() })); }
   function stepMarket(dt) {
-    const M = S.mkt; M.t += dt;
+    const M = S.mkt; M.t += dt; trendInit();
     const mr = gauss() * 0.0012 * Math.sqrt(dt) + M.mood * 0.00005 * dt; // 大盘一天大约动 2%
     S.stocks.forEach((s, i) => {
       const d = STOCK_DEFS[i];
       if (d.fund) return;
-      let r = d.beta * mr + gauss() * d.vol * Math.sqrt(dt) * 0.05 + (Math.log(d.p) - Math.log(s.p)) * 0.0002 * dt; // 平时一天大约动 2% 到 8%；大行情靠消息（12-05 倦猫：消息要有用）
+      const tr = M.tr[i]; tr.L = Math.max(0.3, tr.L + tr.r * dt / DAY_SEC);
+      let r = d.beta * mr + gauss() * d.vol * Math.sqrt(dt) * 0.05 + (Math.log(d.p * tr.L) - Math.log(s.p)) * 0.0002 * dt; // 平时一天大约动 2% 到 8%；大行情靠消息（12-05 倦猫：消息要有用）
       const sh = shocks[i];
       if (sh) {
         if (sh.delay > 0) sh.delay -= dt;
@@ -1814,6 +1907,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     });
     log(`第 ${M.day} 个交易日收盘，霓虹指数 ${idx.toFixed(0)}，${chg >= 0 ? "涨" : "跌"} ${(Math.abs(chg) * 100).toFixed(2)}%`, "macro");
     M.idxPrev = idx; M.day += 1; M.t = 0; M.lastPush = 0;
+    for (const tr of M.tr || []) if (Math.random() < 1 / 1000) tr.r = trendRoll(); // 平均三四个现实日换一次走向
     rollBizMood();
     if (--M.moodDays <= 0) { M.mood = pick([-1, -0.5, 0, 0, 0.5, 1]); M.moodDays = 2 + Math.floor(Math.random() * 4); }
   }
@@ -1853,40 +1947,69 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     s.p = clamp(s.p * (1 + dir * imp), Math.max(0.2, s.prevClose * (1 - lim)), s.prevClose * (1 + lim)); if (s.p > s.high) s.high = s.p; if (s.p < s.low) s.low = s.p;
   }
   function shock(i, p, len, delay) { shocks[i] = { rate: Math.log(1 + p) / len, left: len, delay: delay || 0 }; }
-  // 假消息：先照着消息的方向小动一下（有人信了），过一阵被辟谣，涨的跌回去、跌的涨回来，还多跌/多涨一点
-  const newsPending = [];
-  function fakeNews(i, p, why) { shock(i, p * 0.5, rnd(20, 40), rnd(10, 20)); newsPending.push({ i, p, why, left: rnd(65, 95) }); }
+  /* 公司消息（12-06 倦猫）：不点名是哪支股票，只说是做什么的公司；没有辟谣反走，也不标真假。
+     只有一个来源、别处对不上的是假的，股价不理它；真的会有第二个来源换个说法印证。
+     真消息三种时间：照常（出来十几秒后动）、提前（发布前股价已经走完）、慢慢来（要过两三天才走到位） */
+  const HINT = { NEON: "做芯片的", MDNT: "送外卖的", LUCK: "挖矿的", REDL: "盖楼的", SHIP: "跑船的", NCAT: "办电竞的", SBNK: "开银行的", NRGY: "卖电的", QLOT: "卖彩票的", CMED: "做新药的", CYBR: "造电动车的", MARS: "造火箭的", NHLD: "城里最大的那家集团", FARM: "种粮食的", SWET: "做零食饮料的", MEOW: "卖猫粮狗粮的", LOGI: "送快递的", OILX: "采石油的", STEL: "炼钢的", WING: "开航空公司的", TRVL: "做旅游的", SAFE: "卖保险的", RARE: "挖稀土的", DFNS: "造武器的", SOLR: "做太阳能板的", LITH: "做电池的" };
+  const hintOf = (i) => HINT[STOCK_DEFS[i].code] || `做${STOCK_DEFS[i].sector}的`;
+  /* 12-06 倦猫：不要说什么是假消息、还没证实，参考现实新闻。真的会有别的报道对得上，假的过几天会出一条新报道说没这回事 */
+  const OUTLETS = ["《霓虹晚报》报道", "《财经日报》消息", "星港电视台报道", "有网友发帖称", "据知情人士透露"];
+  const STORIES = [
+    { up: 1, ev: "正在洽谈被大公司收购", clue: "交易所公告，一家{h}公司股票今天停牌，说是在筹划重大事项", no: "一家{h}公司发布声明，没有在谈收购" },
+    { up: 1, ev: "拿下一笔大订单", clue: "{h}行业的上游供应商说，最近订单排不过来了", no: "一家{h}公司表示，近期并没有签下新的大订单" },
+    { up: 1, ev: "新品卖到断货", clue: "电商平台数据显示，一家{h}公司的新品连续三天缺货", no: "一家{h}公司回应，新品销量正常，没有断货" },
+    { up: 1, ev: "这一季利润大涨", clue: "招聘网站数据显示，一家{h}公司这个月的招聘岗位翻了一倍", no: "一家{h}公司公布季报，利润跟去年差不多" },
+    { up: 1, ev: "新技术快要成功了", clue: "专利局公示，一家{h}公司一口气通过了十几项新专利", no: "一家{h}公司表示，新技术还在实验阶段，离量产还早" },
+    { up: -1, ev: "老板疑似失联", clue: "一家{h}公司突然宣布，由副总暂时代理老板的工作", no: "一家{h}公司的老板今天公开露面，说一切正常" },
+    { up: -1, ev: "被查账", clue: "监管部门公告，对一家{h}公司立案调查", no: "一家{h}公司回应，只是例行检查，没有发现问题" },
+    { up: -1, ev: "大股东打算卖股票", clue: "交易所披露，一家{h}公司的大股东这周卖出了一大笔股票", no: "一家{h}公司的大股东表示，没有卖股票的打算" },
+    { up: -1, ev: "这一季亏损扩大", clue: "供应商说，一家{h}公司的货款已经拖了三个月", no: "一家{h}公司公布季报，经营平稳，没有亏损" },
+    { up: -1, ev: "产品出了问题要召回", clue: "质检部门通报，一家{h}公司的一批产品不合格，要求召回", no: "一家{h}公司回应，产品检测合格，没有召回计划" },
+  ];
+  const newsQ = []; // 晚一点才出来的报道
+  const newsLater = (sec, fn) => newsQ.push({ left: sec, fn });
+  const FAKE_NO = () => rnd(600, 1200); // 假的过两到四个交易日才出相反的报道
   function randomNews() {
-    const i = pick(avail().filter((k) => !STOCK_DEFS[k].fund)), d = STOCK_DEFS[i], good = Math.random() < 0.5, kind = pick(["earn", "earn", "rumor", "rumor", "sector", "macro"]);
-    const r = Math.random();
-    if (kind === "earn") {
-      log(`${d.name} 发财报，${good ? "赚得比大家预期的多" : "亏得比大家预期的多"}`, good ? "good" : "bad");
-      const p = good ? rnd(0.05, 0.1) : -rnd(0.05, 0.1);
-      if (r < 0.3) fakeNews(i, p, `${d.name} 的财报数字算错了，其实${good ? "没赚那么多" : "没亏那么多"}`);
-      else shock(i, p, rnd(40, 80), rnd(10, 20));
-    } else if (kind === "rumor") {
-      log(`${d.name}${good ? pick(["要被大公司收购", "拿下一笔大订单", "新品卖断货"]) : pick(["老板要跑路", "被查账", "大股东要卖股票"])}，真假未知`, "rumor");
-      const p = good ? rnd(0.06, 0.12) : -rnd(0.06, 0.12);
-      if (r < 0.4) shock(i, p, rnd(40, 70), rnd(12, 25));
-      else if (r < 0.85) fakeNews(i, p, `${d.name}${good ? "那个好消息" : "那个坏消息"}是假的，公司出来辟谣了`);
-    } else if (kind === "sector") {
-      log(`${d.sector}行业${good ? "拿到政策扶持" : "被要求整顿"}，${d.name} 受影响`, good ? "good" : "bad");
-      const p = good ? rnd(0.04, 0.08) : -rnd(0.04, 0.08);
-      if (r < 0.3) fakeNews(i, p, `${d.sector}行业那条消息是假的，官方说根本没这回事`);
-      else shock(i, p, rnd(50, 90), rnd(10, 20));
-    } else {
+    const pool = avail().filter((k) => !STOCK_DEFS[k].fund && !shocks[k]); if (!pool.length) return;
+    const i = pick(pool), d = STOCK_DEFS[i], h = hintOf(i), kind = pick(["story", "story", "story", "sector", "macro"]);
+    if (kind === "macro") {
+      const good = Math.random() < 0.5;
       log(good ? "央行降息，市场上的钱变多了，大盘普遍上涨" : "央行加息，市场上的钱变少了，大盘普遍下跌", "macro");
-      S.mkt.mood = clamp(S.mkt.mood + (good ? 0.8 : -0.8), -1, 1); S.mkt.moodDays = 2;
+      S.mkt.mood = clamp(S.mkt.mood + (good ? 0.8 : -0.8), -1, 1); S.mkt.moodDays = 2; return;
+    }
+    let head, clue, no, p;
+    if (kind === "sector") {
+      const good = Math.random() < 0.5;
+      head = `${pick(OUTLETS)}，${d.sector}行业可能要被${good ? "重点扶持" : "严格整顿"}`;
+      clue = () => `官方发布文件，${d.sector}行业的${good ? "扶持政策" : "整顿方案"}正式出台`;
+      no = () => `有关部门表示，近期没有针对${d.sector}行业的新政策`;
+      p = (good ? 1 : -1) * rnd(0.04, 0.08);
+    } else {
+      const st = pick(STORIES);
+      head = `${pick(OUTLETS)}，一家${h}公司${st.ev}`;
+      clue = () => st.clue.replace("{h}", h);
+      no = () => st.no.replace("{h}", h);
+      p = st.up * rnd(0.06, 0.12);
+    }
+    if (Math.random() < 0.4) { log(head, "co"); newsLater(FAKE_NO(), () => log(no(), "co")); return; } // 假的：没有别的报道对得上，过几天出一条相反的
+    const t = Math.random();
+    if (t < 0.3) { // 先动：股价先走完，报道才出来
+      shock(i, p, rnd(60, 90), 0);
+      newsLater(rnd(80, 110), () => log(head, "co"));
+      newsLater(rnd(160, 260), () => log(clue(), "co"));
+    } else if (t < 0.75) { // 照常：报道出来十几秒后开始动，走两三分钟
+      log(head, "co"); shock(i, p, rnd(150, 240), rnd(15, 30));
+      newsLater(rnd(60, 150), () => log(clue(), "co"));
+    } else { // 慢慢来：要过两三个交易日才走到位
+      log(head, "co"); shock(i, p, rnd(600, 1000), rnd(20, 40));
+      newsLater(rnd(60, 150), () => log(clue(), "co"));
     }
   }
   function tickNewsFake(dt) {
-    for (let k = newsPending.length - 1; k >= 0; k--) {
-      const w = newsPending[k]; w.left -= dt; if (w.left > 0) continue; newsPending.splice(k, 1);
-      log(`辟谣，${w.why}`, w.p > 0 ? "bad" : "good"); shock(w.i, -w.p * 0.8, rnd(30, 50), rnd(1, 3));
-    }
+    for (let k = newsQ.length - 1; k >= 0; k--) { const w = newsQ[k]; w.left -= dt; if (w.left > 0) continue; newsQ.splice(k, 1); w.fn(); }
   }
 
-  /* 世界大事：战争、政治、原材料……同一件事有的行业涨、有的跌。30% 先以传闻出现，之后证实或辟谣 */
+  /* 世界大事：战争、政治、原材料……同一件事有的行业涨、有的跌。30% 先是一家之言，真的过两三分钟官方确认才动，没这回事的过几天出一条相反的报道 */
   const LANDS = ["北礁国", "赤沙联邦", "霜港共和国", "银湾王国", "铁原国", "雾岛联盟"];
   const WORLD = [
     { t: "{a}和{b}在边境开火，局势一下子紧张起来", fx: { 军工: [0.07, 0.14], 石油: [0.05, 0.1], 矿业: [0.03, 0.07], 稀土: [0.03, 0.06], 农业: [0.02, 0.05], 航空: [-0.12, -0.06], 旅游: [-0.12, -0.06], 航运: [-0.08, -0.03] }, mood: -0.6 },
@@ -1918,34 +2041,44 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "医保把一大批新药纳入报销", fx: { 医药: [0.06, 0.12], 保险: [-0.05, -0.02] } },
     { t: "黄金价格创新高，大家都在避险", fx: { 矿业: [0.05, 0.1], 银行: [-0.03, -0.01] }, mood: -0.3 },
   ];
+  const WORLD_NO = {"{a}和{b}在边境开火，局势一下子紧张起来": "{a}和{b}边境一切平静，双方都说没开过火", "{a}和{b}签了停火协议，打不起来了": "{a}和{b}的停火谈判没谈成，协议并没有签", "几个产油大国联手减产，油价要涨": "产油国开完会，决定照常生产，不减产", "产油国谈崩了，大家抢着多卖油，油价大跌": "产油国最后谈妥了，油价也稳住了", "{a}宣布限制稀土出口": "{a}表示稀土照常出口，没有限制", "南方大旱，今年粮食要减产": "南方连下了几场大雨，今年粮食不减产", "风调雨顺，粮食大丰收，粮价往下走": "最新统计出来，今年粮食产量跟去年差不多", "大选结果出来了，新上台的说要大搞新能源": "新政府公布施政计划，新能源没有排在前面", "新政府宣布减税，还发消费券": "财政部说，减税和消费券都还没定", "{a}对咱们加关税，贸易战开打": "{a}说加关税只是谈判筹码，并没有真的加", "和{a}签了自由贸易协定，关税全免": "和{a}的贸易谈判卡住了，协定没签成", "铁矿石一个月涨了一倍": "铁矿石价格回到原来的水平，之前的数字统计错了", "政府放宽买房限制，楼市要热起来": "住建部门说，买房限制不会放宽", "{a}北部发现超大锂矿": "复查发现，{a}北部那个锂矿远没有说的那么大", "锂矿工人大罢工，锂价暴涨": "锂矿工人已经复工，锂价回落", "流感大爆发，大家都不出门了": "卫生部门说，这次只是普通流感，不用太紧张", "运河被一艘大货船堵死了": "运河其实没堵，那艘货船早就开走了", "超强台风登陆沿海城市": "台风半路转向，没有登陆", "{a}被好几个国家联手制裁": "几个国家都否认要联手制裁{a}", "{a}宣布五年内登陆火星，太空竞赛开始了": "{a}说登陆火星只是远期设想，没有具体时间表", "全球最大的晶圆厂失火停工": "晶圆厂的火很快就扑灭了，生产没受影响", "新游戏审批一口气批了一大批": "这批游戏审批其实只批了几个", "新规出台，未成年人每周只能玩三小时游戏": "那条游戏新规只是征求意见稿，还没有正式实施", "彩票严管新规出台": "彩票严管新规暂缓，还在讨论", "彩票奖池滚到天价，全城排队买彩票": "彩票奖池被人一次中走了，排队的人都散了", "热浪来袭，全城空调开到最大": "冷空气南下，热浪提前结束了", "医保把一大批新药纳入报销": "医保名单还没定，新药能不能报销还不知道", "黄金价格创新高，大家都在避险": "金价冲高以后很快又掉了回来"};
   let worldClock = 25; const worldLast = [], worldPending = [];
-  function applyWorld(fx, scale) {
+  function applyWorld(fx, scale, len, delay) {
     const up = [], dn = [], open = avail();
     STOCK_DEFS.forEach((d, i) => {
       let lo = 0, hi = 0, hit = false;
       for (const t of d.tags) if (fx[t]) { lo += fx[t][0]; hi += fx[t][1]; hit = true; }
       if (!hit) return;
       let p = rnd(lo, hi) * scale; if (scale > 0 && Math.random() < 0.08) p = -p * 0.4; // 偶尔市场不按常理走
-      shock(i, Math.max(-0.5, p), rnd(50, 100), rnd(10, 20));
+      shock(i, Math.max(-0.5, p), len || rnd(50, 100), delay === undefined ? rnd(10, 20) : delay);
       if (open.includes(i)) (lo + hi > 0 ? up : dn).push(d.name);
     });
     return { up, dn };
   }
-  function fireWorld(ev, text, scale) {
-    const { up, dn } = applyWorld(ev.fx, scale);
+  // 分析师只说行业，不点名股票
+  function worldTip(fx) { const up = [], dn = []; for (const t in fx) (fx[t][0] + fx[t][1] > 0 ? up : dn).push(t); return [up.length ? `${up.join("、")}可能受益` : "", dn.length ? `${dn.join("、")}可能受损` : ""].filter(Boolean).join("，"); }
+  function fireWorld(ev, text, scale, len, delay, noLog) {
+    applyWorld(ev.fx, scale, len, delay);
     if (ev.mood) { S.mkt.mood = clamp(S.mkt.mood + ev.mood * scale, -1, 1); S.mkt.moodDays = Math.max(S.mkt.moodDays, 2); }
-    log(text, "world");
-    const tip = [up.length ? `可能受益 ${up.join("、")}` : "", dn.length ? `可能受损 ${dn.join("、")}` : ""].filter(Boolean).join("，");
-    if (tip) log(`分析师说，${tip}`, "world");
+    if (!noLog) worldNews(ev, text);
+  }
+  function worldNews(ev, text) {
+    log(text, "world"); const tip = worldTip(ev.fx); if (tip) log(`分析师说，${tip}`, "world");
     toast(`大事，${text}`, "gold"); mascotReact("think", "出大事了，看看手里的股票……");
   }
   function worldEvent() {
     let k; do { k = Math.floor(Math.random() * WORLD.length); } while (worldLast.includes(k));
     worldLast.push(k); if (worldLast.length > 8) worldLast.shift();
     const ev = WORLD[k], a = pick(LANDS); let b = pick(LANDS); while (b === a) b = pick(LANDS);
-    const text = ev.t.replace("{a}", a).replace("{b}", b);
-    if (Math.random() < 0.3) { log(`${text}，还没证实`, "rumor", "", "world"); applyWorld(ev.fx, 0.35); worldPending.push({ ev, text, left: rnd(40, 70) }); return; }
-    if (Math.random() < 0.2) { fireWorld(ev, text, 0.6); worldPending.push({ ev, text, left: rnd(110, 150), fake: true }); return; }
+    const text = ev.t.replace("{a}", a).replace("{b}", b), r = Math.random();
+    if (r < 0.3) { // 先是一家之言：真的过两三分钟官方确认才动，假的过几天出相反的报道
+      const real = Math.random() < 0.6, no = (WORLD_NO[ev.t] || "").replace("{a}", a).replace("{b}", b);
+      log(`${pick(["有外媒报道", "网上有人发帖说", "据知情人士透露"])}，${text}`, "world");
+      if (real || !no) worldPending.push({ ev, text, left: rnd(120, 240), real: true }); else newsLater(rnd(600, 1200), () => log(no, "world"));
+      return;
+    }
+    if (r < 0.5) { fireWorld(ev, text, 1, rnd(40, 60), 0, true); worldPending.push({ ev, text, left: rnd(55, 80), late: true }); return; } // 提前：股价先动，新闻后到
+    if (r < 0.65) { fireWorld(ev, text, 1, rnd(600, 1000), rnd(20, 40)); return; } // 慢慢来
     fireWorld(ev, text, 1);
   }
   function tickWorld(dt) {
@@ -1953,9 +2086,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     tickNewsFake(dt);
     for (let k = worldPending.length - 1; k >= 0; k--) {
       const w = worldPending[k]; w.left -= dt; if (w.left > 0) continue; worldPending.splice(k, 1);
-      if (w.fake) { log(`辟谣，${w.text}是假新闻`, "world"); toast(`辟谣，${w.text}是假新闻`, "bad"); applyWorld(w.ev.fx, -0.75); continue; }
-      if (Math.random() < 0.65) fireWorld(w.ev, `证实了，${w.text}`, 0.75);
-      else { log(`辟谣，${w.text}是假消息`, "world"); applyWorld(w.ev.fx, -0.3); }
+      if (w.late) { worldNews(w.ev, w.text); continue; }
+      if (w.real) fireWorld(w.ev, `官方确认，${w.text}`, 1);
     }
   }
 
@@ -2019,6 +2151,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         if (p.lev > 1) { blown = true; hurt += p.cost + owe; mascotReact("panic", owe >= 1 ? "爆仓了，还倒欠钱……" : "爆仓了！！"); }
       }
     }
+    for (const o of [...(S.opts || [])]) {
+      if (o.type !== "strg" || optValue(o) > 0) continue;
+      const r = closeOpt(o.id, false, true); if (!r) continue;
+      toast(r.t, "bad"); if (out) out.push(r.t); blown = true; hurt += o.coll + r.owe;
+      mascotReact("panic", r.owe >= 1 ? "期权爆了，还倒欠钱……" : "期权爆仓了！！");
+    }
     if (blown && !out && hurt >= 0.3 * (Math.max(0, netWorth()) + hurt) && Math.random() < 0.05 && $("overlay").hidden && !liveGame()) { stressEnding(); return; }
     checkBroke(out, blown ? "借钱炒股爆仓，输得一分不剩" : "钱全没了，一分不剩");
   }
@@ -2035,39 +2173,51 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
   /* 期权：花权利金买“到期按约定价买卖”的权利，最多亏掉权利金；或者押保证金卖看跌期权，稳稳收租 */
-  const OPT_TYPES = { call: "看涨", put: "看跌", sput: "卖看跌" };
+  const OPT_TYPES = { call: "看涨", put: "看跌", sput: "卖看跌", strg: "卖宽跨" };
+  // 卖宽跨按真实波动定价：消息只打已解锁的股票，开局 7 支时每支每天多出约 5% 的波动（12-06 实测），解锁越多摊得越薄
+  const strgSd = (i) => { const d = STOCK_DEFS[i]; if (d.fund) return sigmaDay(i); const n = Math.max(7, avail().filter((k) => !STOCK_DEFS[k].fund).length); return STRG_EDGE * Math.sqrt(sigmaDay(i) ** 2 + 0.0025 * 7 / n); };
+  const STRG_EDGE = 1.15; // 再多收一点：真实涨跌有肥尾，爆仓还要多赔滑点
+  const STRG_M = 0.2; // 卖宽跨每股只押现价两成当保证金，赔到保证金不够就强制爆仓，亏穿的变成欠债
+  const isSell = (t) => t === "sput" || t === "strg";
   const OPT_ASK = 1.08, OPT_BID = 0.93; // 买贵一成多、卖便宜一成，这个价差就是手续费
   const ncdf = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
   function sigmaDay(i) { const d = STOCK_DEFS[i]; if (d.fund) return 0.025; return Math.sqrt(Math.pow(d.vol * 0.05, 2) + Math.pow(d.beta * 0.0012, 2)) * Math.sqrt(DAY_SEC); }
   const optDaysLeft = (o) => Math.max(0, o.exp - S.mkt.day + (DAY_SEC - S.mkt.t) / DAY_SEC);
-  function optFair(o) {
-    const sp = S.stocks[o.i].p, T = optDaysLeft(o), put = o.type !== "call";
-    if (T <= 1e-6) return Math.max(0, put ? o.K - sp : sp - o.K);
-    const sg = sigmaDay(o.i) * Math.sqrt(T), d1 = (Math.log(sp / o.K) + sg * sg / 2) / sg, d2 = d1 - sg;
-    return put ? o.K * ncdf(-d2) - sp * ncdf(-d1) : sp * ncdf(d1) - o.K * ncdf(d2);
+  function legFair(i, put, K, T, sd) {
+    const sp = S.stocks[i].p;
+    if (T <= 1e-6) return Math.max(0, put ? K - sp : sp - K);
+    const sg = (sd || sigmaDay(i)) * Math.sqrt(T), d1 = (Math.log(sp / K) + sg * sg / 2) / sg, d2 = d1 - sg;
+    return put ? K * ncdf(-d2) - sp * ncdf(-d1) : sp * ncdf(d1) - K * ncdf(d2);
   }
-  function optValue(o) { const f = optFair(o) * o.qty; return o.type === "sput" ? Math.max(0, o.coll - f * OPT_ASK) : f * OPT_BID; }
+  // 卖宽跨 = 同时卖一个低处的看跌和一个高处的看涨，价格待在两个约定价中间就白赚
+  function optFair(o) { const T = optDaysLeft(o); return o.type === "strg" ? legFair(o.i, true, o.K, T, strgSd(o.i)) + legFair(o.i, false, o.K2, T, strgSd(o.i)) : legFair(o.i, o.type !== "call", o.K, T); }
+  const strgIntr = (o, sp) => Math.max(0, o.K - sp) + Math.max(0, sp - o.K2);
+  // 卖宽跨的现值可以是负数（亏穿保证金），净资产照算
+  function optValue(o) { const f = optFair(o) * o.qty; return o.type === "sput" ? Math.max(0, o.coll - f * OPT_ASK) : o.type === "strg" ? o.coll - f * OPT_ASK : f * OPT_BID; }
   const optsValue = () => (S.opts || []).reduce((a, o) => a + optValue(o), 0);
   function optQuote() {
-    const i = S.sel, sp = S.stocks[i].p, put = S.optType !== "call";
-    const K = Math.max(0.01, +(sp * (1 + (put ? -1 : 1) * S.optK)).toFixed(2));
+    const i = S.sel, sp = S.stocks[i].p, put = S.optType !== "call", strg = S.optType === "strg";
+    const off = strg ? S.optK + 0.05 : S.optK; // 卖宽跨的两个约定价离现价 5%、10%、15%
+    const K = Math.max(0.01, +(sp * (1 + (put ? -1 : 1) * off)).toFixed(2));
     const o = { i, type: S.optType, K, exp: S.mkt.day + S.optDays, qty: 1 };
-    const f = optFair(o), per = S.optType === "sput" ? f * OPT_BID : f * OPT_ASK;
+    if (strg) o.K2 = +(sp * (1 + off)).toFixed(2);
+    const f = optFair(o), per = isSell(S.optType) ? f * OPT_BID : f * OPT_ASK, mPer = strg ? sp * STRG_M : K;
     const typed = parseAmt($("optAmt").value), amt = Math.floor(Math.min(S.cash, typed || S.cash * 0.25));
-    const qty = S.optType === "sput" ? Math.floor(amt / K) : per > 0.0001 ? Math.floor(amt / per) : 0;
-    return { ...o, per, qty, amt, typed };
+    const qty = isSell(S.optType) ? Math.floor(amt / mPer) : per > 0.0001 ? Math.floor(amt / per) : 0;
+    return { ...o, per, qty, amt, typed, mPer };
   }
   function buyOpt() {
     const q = optQuote(), d = STOCK_DEFS[q.i];
     if ((S.opts || []).length >= 8) { toast("期权最多同时拿 8 张，先平掉几张", "bad"); return; }
     if (q.qty < 1) { toast("钱不够买一股的期权", "bad"); return; }
     const id = Date.now() + Math.random();
-    if (q.type === "sput") {
-      const coll = q.K * q.qty, prem = Math.floor(q.per * q.qty); if (coll > S.cash) return;
+    if (isSell(q.type)) {
+      const strg = q.type === "strg", coll = strg ? Math.ceil(q.mPer * q.qty) : q.K * q.qty, prem = Math.floor(q.per * q.qty); if (coll > S.cash) return;
       if (prem < 1) { toast("这个选项收不到租金，换一个试试", "bad"); return; }
-      S.cash += prem - coll; S.opts.push({ id, i: q.i, type: "sput", K: q.K, exp: q.exp, qty: q.qty, coll, prem });
-      log(`卖出 ${d.name} 看跌期权 ${q.qty} 股，约定价 ${q.K.toFixed(2)}，先收 ${fmt(prem)}，押了 ${fmt(coll)} 保证金`, "me");
-      mascotReact("happy", `先收 ${fmt(prem)} 租金～`);
+      S.cash += prem - coll; S.opts.push({ id, i: q.i, type: q.type, K: q.K, ...(strg ? { K2: q.K2 } : {}), exp: q.exp, qty: q.qty, coll, prem });
+      if (strg) { log(`卖出 ${d.name} 宽跨期权 ${q.qty} 股，到期在 ${q.K.toFixed(2)} 到 ${q.K2.toFixed(2)} 之间就白赚，先收 ${fmt(prem)}，押了 ${fmt(coll)} 保证金`, "me"); mascotReact("think", `先收 ${fmt(prem)}……可千万别大涨大跌`); }
+      else { log(`卖出 ${d.name} 看跌期权 ${q.qty} 股，约定价 ${q.K.toFixed(2)}，先收 ${fmt(prem)}，押了 ${fmt(coll)} 保证金`, "me");
+      mascotReact("happy", `先收 ${fmt(prem)} 租金～`); }
     } else {
       const cost = Math.ceil(q.per * q.qty); if (cost > S.cash || cost < 1) return;
       S.cash -= cost; S.opts.push({ id, i: q.i, type: q.type, K: q.K, exp: q.exp, qty: q.qty, prem: cost });
@@ -2076,17 +2226,22 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     }
     optSig = ""; $("optAmt").value = ""; save(); render();
   }
-  function closeOpt(id, atExpiry) {
+  function closeOpt(id, atExpiry, blow) {
     const k = (S.opts || []).findIndex((o) => o.id === id); if (k < 0) return null;
     const o = S.opts[k], d = STOCK_DEFS[o.i], sp = S.stocks[o.i].p; let back, pnl;
     if (atExpiry) {
-      const intr = Math.max(0, o.type === "call" ? sp - o.K : o.K - sp) * o.qty;
-      if (o.type === "sput") { back = Math.max(0, o.coll - intr); pnl = o.prem - Math.min(o.coll, intr); } else { back = intr; pnl = intr - o.prem; }
-    } else { back = optValue(o); pnl = o.type === "sput" ? o.prem - (o.coll - back) : back - o.prem; }
-    back = Math.floor(back); pnl = Math.round(pnl); S.cash += back; S.opts.splice(k, 1); optSig = "";
+      const intr = (o.type === "strg" ? strgIntr(o, sp) : Math.max(0, o.type === "call" ? sp - o.K : o.K - sp)) * o.qty;
+      if (o.type === "sput") { back = Math.max(0, o.coll - intr); pnl = o.prem - Math.min(o.coll, intr); } else if (o.type === "strg") { back = o.coll - intr; pnl = o.prem - intr; } else { back = intr; pnl = intr - o.prem; }
+    } else {
+      back = optValue(o); if (blow) back -= o.qty * sp * rnd(0.01, 0.05); // 爆仓强平，慌乱中买回来更贵
+      pnl = isSell(o.type) ? o.prem - (o.coll - back) : back - o.prem;
+    }
+    const owe = back < 0 ? Math.round(-back) : 0; if (owe >= 1) { S.debt += owe; if (!S.due) S.due = Date.now() + LOAN_MS; }
+    back = Math.max(0, Math.floor(back)); pnl = Math.round(pnl); S.cash += back; S.opts.splice(k, 1); optSig = "";
     if (pnl >= 0) gain(pnl); else loss(-pnl);
-    const t = `${d.name} ${OPT_TYPES[o.type]}期权${atExpiry ? "到期了" : "提前平掉"}，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}`;
-    log(t, "me", pnl >= 0 ? "up" : "down"); return { t, pnl };
+    const t = blow ? `${d.name} 宽跨期权爆仓了，${fmt(o.coll)} 保证金全没了` + (owe >= 1 ? `，强平还倒亏 ${fmt(owe)}，记在银行的欠债上` : "")
+      : `${d.name} ${OPT_TYPES[o.type]}期权${atExpiry ? "到期了" : "提前平掉"}，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}` + (owe >= 1 ? `，亏穿保证金倒欠 ${fmt(owe)}，记在银行的欠债上` : "");
+    log(t, "me", pnl >= 0 ? "up" : "down"); return { t, pnl, owe };
   }
   function closeAllOpts() { for (const o of [...(S.opts || [])]) closeOpt(o.id, false); }
   let optSig = "";
@@ -2094,8 +2249,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function renderOpts() {
     const ids = avail(), ssig = ids.join() + "|" + S.sel;
     if (ssig !== optStockSig) { optStockSig = ssig; $("optStock").innerHTML = ids.map((k) => `<option value="${k}" ${k === S.sel ? "selected" : ""}>${STOCK_DEFS[k].name}</option>`).join(""); }
-    const q = optQuote(), d = STOCK_DEFS[q.i], sp = S.stocks[q.i].p, tot = q.per * q.qty, sell = q.type === "sput";
-    const cost = sell ? q.K * q.qty : Math.ceil(tot), prem = Math.floor(tot);
+    const q = optQuote(), d = STOCK_DEFS[q.i], sp = S.stocks[q.i].p, tot = q.per * q.qty, sell = isSell(q.type), strg = q.type === "strg";
+    const cost = strg ? Math.ceil(q.mPer * q.qty) : sell ? q.K * q.qty : Math.ceil(tot), prem = Math.floor(tot);
     $("optAmtLbl").textContent = sell ? "押多少保证金" : "花多少钱";
     $("optAmt").classList.toggle("bad", !!$("optAmt").value.trim() && !q.typed);
     $("optBuy").textContent = q.qty < 1 ? "钱不够" : sell ? `押 ${fmt(cost)}，先收 ${fmt(prem)}` : `花 ${fmt(cost)} 买`;
@@ -2105,26 +2260,123 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       ? `${d.name} 现在 ${sp.toFixed(2)}。${S.optDays} 天后收盘时，它高过 ${q.K.toFixed(2)} 你就有钱拿，涨得越多拿得越多；没到这个价，花的 ${fmt(cost)} 就没了，但也只亏这么多。`
       : q.type === "put"
       ? `${d.name} 现在 ${sp.toFixed(2)}。${S.optDays} 天后收盘时，它低过 ${q.K.toFixed(2)} 你就有钱拿，跌得越多拿得越多；没跌到这个价，花的 ${fmt(cost)} 就没了，但也只亏这么多。`
+      : strg
+      ? `${d.name} 现在 ${sp.toFixed(2)}。你押 ${fmt(cost)}，马上收到 ${fmt(prem)}。${S.optDays} 天后收盘时，它待在 ${q.K.toFixed(2)} 到 ${q.K2.toFixed(2)} 之间，押的钱全数退回，${fmt(prem)} 白赚；涨破或跌破，走多远赔多少，没有上限。中途亏到保证金不够就当场爆仓，亏穿的变成欠银行的钱。`
       : `${d.name} 现在 ${sp.toFixed(2)}。你押 ${fmt(cost)}，马上收到 ${fmt(prem)}。${S.optDays} 天后收盘时，它没跌破 ${q.K.toFixed(2)}，押的钱全数退回，${fmt(prem)} 白赚；跌破了，跌多少赔多少。`);
     // 三种情况算给你看
-    const rows = q.qty < 1 ? [] : [[0.1, "涨 10%"], [0, "没怎么动"], [-0.1, "跌 10%"]].map(([m, lb]) => {
-      const p2 = sp * (1 + m), intr = Math.max(0, q.type === "call" ? p2 - q.K : q.K - p2) * q.qty;
-      const pnl = sell ? prem - Math.min(cost, intr) : intr - cost;
-      return `<div class="ot-row"><span>${lb}，到 ${p2.toFixed(2)}</span><b class="num ${pnl >= 0 ? "up" : "down"}">${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(Math.round(pnl)))}</b></div>`;
+    const rows = q.qty < 1 ? [] : (strg ? [[0.2, "涨 20%"], [0.1, "涨 10%"], [0, "没怎么动"], [-0.1, "跌 10%"], [-0.2, "跌 20%"]] : [[0.1, "涨 10%"], [0, "没怎么动"], [-0.1, "跌 10%"]]).map(([m, lb]) => {
+      const p2 = sp * (1 + m), intr = (strg ? strgIntr(q, p2) : Math.max(0, q.type === "call" ? p2 - q.K : q.K - p2)) * q.qty;
+      const pnl = strg ? prem - intr : sell ? prem - Math.min(cost, intr) : intr - cost, boom = strg && intr - prem >= cost;
+      return `<div class="ot-row"><span>${lb}，到 ${p2.toFixed(2)}</span><b class="num ${pnl >= 0 ? "up" : "down"}">${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(Math.round(pnl)))}${boom ? "（爆仓，倒欠）" : ""}</b></div>`;
     });
     $("optTable").innerHTML = rows.length ? `<div class="ot-head">${S.optDays} 天后如果它……</div>` + rows.join("") : "";
     const list = S.opts || [], box = $("optBox"), sig = "L" + list.map((o) => o.id).join();
     if (sig !== optSig) {
       optSig = sig;
-      box.innerHTML = list.length ? list.map((o) => `<div class="prow opt" data-oid="${o.id}"><span class="a"><b>${STOCK_DEFS[o.i].name}</b><br><span class="small">${OPT_TYPES[o.type]} ${o.qty} 股 · 约定价 ${o.K.toFixed(2)}</span></span><span class="b small"></span><span class="e num"></span><button class="btn" data-ocl="${o.id}">平掉</button></div>`).join("") : `<div class="small">还没有期权。</div>`;
+      box.innerHTML = list.length ? list.map((o) => `<div class="prow opt" data-oid="${o.id}"><span class="a"><b>${STOCK_DEFS[o.i].name}</b><br><span class="small">${OPT_TYPES[o.type]} ${o.qty} 股 · 约定价 ${o.K.toFixed(2)}${o.K2 ? ` 到 ${o.K2.toFixed(2)}` : ""}</span></span><span class="b small"></span><span class="e num"></span><button class="btn" data-ocl="${o.id}">平掉</button></div>`).join("") : `<div class="small">还没有期权。</div>`;
       box.querySelectorAll("[data-ocl]").forEach((b) => { b.onclick = () => { const r = closeOpt(+b.dataset.ocl, false); if (r) toast(r.t, r.pnl >= 0 ? "gold" : "bad"); save(); render(); }; });
     }
-    { const oc = $("optCnt"); if (oc) oc.textContent = list.length ? `你手上有 ${list.length} 份` : "花小钱押方向，亏损有上限"; }
+    { const oc = $("optCnt"); if (oc) oc.textContent = list.length ? `你手上有 ${list.length} 份` : "花小钱押方向，也能收租"; }
     box.querySelectorAll("[data-oid]").forEach((r) => {
       const o = list.find((x) => String(x.id) === r.dataset.oid); if (!o) return;
-      const v = optValue(o), pnl = o.type === "sput" ? o.prem - (o.coll - v) : v - o.prem, left = optDaysLeft(o);
+      const v = optValue(o), pnl = isSell(o.type) ? o.prem - (o.coll - v) : v - o.prem, left = optDaysLeft(o);
       r.querySelector(".b").textContent = left >= 1 ? `还剩 ${left.toFixed(1)} 天` : `还剩 ${mmss(left * DAY_SEC * 1000)}`;
       const e = r.querySelector(".e"); e.className = "e num " + (pnl >= 0 ? "up" : "down"); e.innerHTML = `现值 ${fmt(v)}<br>${pnl >= 0 ? "+" : ""}${fmt(pnl)}`;
+    });
+  }
+
+  /* 期货：押原油、黄金、粮食接下来涨还是跌，赚赔都放大 3 倍；往反方向走三分之一押金就亏光，自动爆仓，不会倒欠（所以不影响能不能转生）。
+     价格不另外算行情：原油、粮食跟着黑金石油、绿野农业动六成，黄金跟大盘反着走，再加一点自己的波动。
+     倍数和跟随比例压低，是为了不比炒股好赚太多（股票有收盘才能卖的限制，期货没有） */
+  const FUT_LEV = 3, FUT_FEE = 0.005, FUT_MAX = 6;
+  const CMDS = [
+    { name: "原油", g: "🛢️", p: 72, ref: "OILX", beta: 0.6, ds: "跟着石油股走，产油国减产就涨" },
+    { name: "黄金", g: "🥇", p: 480, ref: "", beta: -0.5, ds: "大盘一跌，大家抢黄金避险，它反而涨" },
+    { name: "粮食", g: "🌾", p: 26, ref: "FARM", beta: 0.6, ds: "闹天灾就涨，大丰收就跌" },
+  ];
+  const cmdRef = (C) => { if (!C.ref) return indexVal(); const i = STOCK_DEFS.findIndex((d) => d.code === C.ref); return i >= 0 ? S.stocks[i].p : 1; };
+  function cmdInit() {
+    if (!Array.isArray(S.cmd) || S.cmd.length !== CMDS.length || !S.cmd.every((c) => c && c.p > 0)) S.cmd = CMDS.map((C) => ({ p: C.p, r: cmdRef(C), o: C.p, d: S.mkt.day, h: [C.p], hs: 0 }));
+    if (!Array.isArray(S.futs)) S.futs = [];
+    S.futs = S.futs.filter((f) => f && S.cmd[f.k] && f.m > 0 && f.e > 0 && (f.dir === 1 || f.dir === -1) && f.lev > 0);
+    if (!(S.futK >= 0 && S.futK < CMDS.length)) S.futK = 0; if (![0.25, 0.5, 1].includes(S.futFrac)) S.futFrac = 0.25;
+  }
+  // 现在这笔值多少（押金加上放大后的盈亏，亏穿就是 0 以下）；写成函数声明，净资产早早调用也不出错
+  function futVal(f, p) { return f.m + f.m * f.lev * f.dir * (p / f.e - 1); }
+  function futsValue() { let v = 0; for (const f of (S && S.futs) || []) { const c = S.cmd && S.cmd[f.k]; if (c) v += Math.max(0, futVal(f, c.p)); } return v; }
+  function futStep(dt, rep) {
+    if (!S.cmd || !Array.isArray(S.futs)) cmdInit();
+    S.cmd.forEach((c, k) => {
+      const C = CMDS[k], r = cmdRef(C), ratio = c.r > 0 && r > 0 ? r / c.r : 1; c.r = r;
+      const p = c.p * Math.pow(ratio, C.beta) * Math.exp(0.0012 * Math.sqrt(Math.min(dt, 3600)) * gauss());
+      c.p = +clamp(p, C.p * 0.2, C.p * 5).toFixed(2);
+      if (c.d !== S.mkt.day) { c.d = S.mkt.day; c.o = c.p; }
+      c.hs += dt; if (c.hs >= 10) { c.hs = 0; c.h.push(c.p); if (c.h.length > 60) c.h.splice(0, c.h.length - 60); }
+    });
+    for (const f of [...S.futs]) if (futVal(f, S.cmd[f.k].p) <= 0) { const t = closeFut(f.id, true); if (t && rep) rep.push(t); else if (t) toast(t, "bad"); }
+  }
+  function futAmt() { const typed = parseAmt($("futAmt").value); return { typed, amt: Math.floor(Math.min(S.cash, typed || S.cash * S.futFrac)) }; }
+  function openFut(dir) {
+    const k = S.futK, c = S.cmd[k], C = CMDS[k], { amt } = futAmt(), fee = Math.ceil(amt * FUT_LEV * FUT_FEE), m = amt - fee;
+    if (S.futs.length >= FUT_MAX) { toast(`期货最多同时拿 ${FUT_MAX} 笔，先平掉几笔`, "bad"); return; }
+    if (m < 100) { toast("钱太少了，至少要押一百多块", "bad"); return; }
+    S.cash -= amt; S.futs.push({ id: Date.now() + Math.random(), k, dir, lev: FUT_LEV, m, paid: amt, e: c.p });
+    log(`押${C.name}${dir > 0 ? "涨" : "跌"}，押金 ${fmt(m)}，放大 ${FUT_LEV} 倍，开在 ${c.p.toFixed(2)}`, "me");
+    mascotReact("think", dir > 0 ? `${C.name}给我涨！` : `${C.name}快跌！`);
+    $("futAmt").value = ""; futSig = ""; save(); render();
+  }
+  function closeFut(id, blow) {
+    const k = (S.futs || []).findIndex((f) => f.id === id); if (k < 0) return null;
+    const f = S.futs[k], C = CMDS[f.k], back = blow ? 0 : Math.max(0, Math.floor(futVal(f, S.cmd[f.k].p))), pnl = back - f.paid;
+    S.cash += back; S.futs.splice(k, 1); futSig = "";
+    if (pnl >= 0) gain(pnl); else loss(-pnl);
+    const t = blow ? `${C.name}期货爆仓了，押的 ${fmt(f.m)} 全没了` : `${C.name}期货平掉了，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}`;
+    log(t, "me", pnl >= 0 ? "up" : "down"); if (blow) mascotReact("sad", "爆仓了……"); return t;
+  }
+  function closeAllFuts() { for (const f of [...(S.futs || [])]) closeFut(f.id, false); }
+  let futSig = "", futBuilt = false;
+  const futPct = (x) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(2)}%`;
+  function futSpark(h, up) {
+    if (h.length < 2) return "";
+    const lo = Math.min(...h), hi = Math.max(...h), sp = hi - lo || 1;
+    return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${h.map((v, i) => `${(i / (h.length - 1) * 100).toFixed(1)},${(28 - (v - lo) / sp * 26).toFixed(1)}`).join(" ")}" fill="none" stroke="${up ? "var(--up)" : "var(--down)"}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  function renderFut() {
+    if (!S.cmd || !Array.isArray(S.futs)) cmdInit();
+    if (!futBuilt) {
+      futBuilt = true;
+      $("futGoods").innerHTML = CMDS.map((C, k) => `<button type="button" class="fut-g" data-fk="${k}"><span class="fg-n">${C.g} ${C.name}</span><b class="num fg-p"></b><span class="num fg-c"></span><span class="fg-sp"></span></button>`).join("");
+      $("futGoods").querySelectorAll("[data-fk]").forEach((b) => { b.onclick = () => { S.futK = +b.dataset.fk; render(); }; });
+      segButtons($("futFrac"), [["1/4", 0.25], ["一半", 0.5], ["全部", 1]], () => S.futFrac, (v) => { S.futFrac = v; $("futAmt").value = ""; });
+      $("futLong").onclick = () => openFut(1); $("futShort").onclick = () => openFut(-1);
+    }
+    $("futGoods").querySelectorAll("[data-fk]").forEach((b) => {
+      const k = +b.dataset.fk, c = S.cmd[k], ch = c.p / c.o - 1;
+      b.setAttribute("aria-pressed", String(k === S.futK));
+      b.querySelector(".fg-p").textContent = c.p.toFixed(2);
+      const cc = b.querySelector(".fg-c"); cc.textContent = futPct(ch); cc.title = "今天涨跌"; cc.className = "num fg-c " + (ch >= 0 ? "up" : "down");
+      b.querySelector(".fg-sp").innerHTML = futSpark(c.h.concat(c.p), c.p >= c.h[0]);
+    });
+    const C = CMDS[S.futK], c = S.cmd[S.futK], { typed, amt } = futAmt(), fee = Math.ceil(amt * FUT_LEV * FUT_FEE), m = amt - fee;
+    $("futDs").textContent = `${C.name}：${C.ds}`;
+    const ok = m >= 100 && S.futs.length < FUT_MAX, full = S.futs.length >= FUT_MAX;
+    $("futAmt").classList.toggle("bad", !!$("futAmt").value.trim() && !typed);
+    $("futLong").textContent = `押${C.name}涨 ▲`; $("futShort").textContent = `押${C.name}跌 ▼`;
+    $("futLong").disabled = $("futShort").disabled = !ok;
+    $("futHint").textContent = full ? `最多同时拿 ${FUT_MAX} 笔，先平掉几笔。` : m < 100 ? "现金不够，至少要押一百多块。"
+      : `押 ${fmt(amt)}，其中手续费 ${fmt(fee)}。${C.name}现在 ${c.p.toFixed(2)}，每动 1%，你就赚或赔 ${fmt(m * FUT_LEV / 100)}；往你押的反方向走 ${Math.round(100 / FUT_LEV)}%，押金就全没了。`;
+    const list = S.futs, box = $("futBox"), sig = list.map((f) => f.id).join();
+    if (sig !== futSig) {
+      futSig = sig;
+      box.innerHTML = list.length ? list.map((f) => { const F = CMDS[f.k]; return `<div class="prow opt fut" data-fid="${f.id}"><span class="a"><b>${F.g} ${F.name} <span class="${f.dir > 0 ? "up" : "down"}">押${f.dir > 0 ? "涨" : "跌"}</span></b><br><span class="small">押金 ${fmt(f.m)} · 开在 ${f.e.toFixed(2)} · 到 ${(f.e * (1 - f.dir / f.lev)).toFixed(2)} 爆仓</span></span><span class="b small"></span><span class="e num"></span><button class="btn" data-fcl="${f.id}">平掉</button></div>`; }).join("") : `<div class="small">还没有期货。上面选一样东西，押它涨或跌。</div>`;
+      box.querySelectorAll("[data-fcl]").forEach((b) => { b.onclick = () => { const t = closeFut(+b.dataset.fcl, false); if (t) toast(t, t.includes("赚") ? "gold" : "bad"); save(); render(); }; });
+    }
+    $("futCnt").textContent = list.length ? `你手上有 ${list.length} 笔` : `押涨押跌，赚赔都放大 ${FUT_LEV} 倍`;
+    box.querySelectorAll("[data-fid]").forEach((r) => {
+      const f = list.find((x) => String(x.id) === r.dataset.fid); if (!f) return;
+      const p = S.cmd[f.k].p, v = Math.max(0, futVal(f, p)), pnl = v - f.paid;
+      r.querySelector(".b").textContent = `现价 ${p.toFixed(2)}`;
+      const e = r.querySelector(".e"); e.className = "e num " + (pnl >= 0 ? "up" : "down"); e.innerHTML = `值 ${fmt(v)}<br>${pnl >= 0 ? "+" : ""}${fmt(pnl)}`;
     });
   }
 
@@ -3694,6 +3946,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       const auth = F.getAuth(app); ONL.auth = auth;
       if (auth.authStateReady) await auth.authStateReady(); // 同一个浏览器记得上次登录的号，不用重新登录
       const user = auth.currentUser || (await F.signInAnonymously(auth)).user;
+      if (!S.nick) S.nick = "玩家" + Math.floor(1000 + Math.random() * 9000); // 先取好名字，帐号码设定那几秒 publishMe 也不会缺 name
       ONL.uid = user.uid; ONL.on = true; ONL.err = "";
       await acctSetup(user);
       try { const u = new URL(location.href), c = u.searchParams.get("add"); if (c) { ONL.pendingAdd = c; u.searchParams.delete("add"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
@@ -3780,7 +4033,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       [["登录", () => { const v = $("wAcct").value; hideCard(); acctLogin(v); }, "hot"], ["算了", hideCard, ""]]);
   }
   function publishMe(force) {
-    if (!ONL.on) return;
+    if (!ONL.on || !S.nick) return;
     const now = Date.now(); if (!force && now - ONL.lastPub < 15e3) return;
     ONL.lastPub = now;
     const late = Object.values(ONL.out).filter((q) => q.status === "funded" && q.claimed && now > q.due).length;
@@ -4347,6 +4600,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       if (S.stake && !spinning) { S.cash += S.stake; S.stake = 0; S.rideColor = null; }
       if (S.appr) { S.cash += S.appr.offer; sold.push(S.appr.it.name); S.appr = null; }
       for (let i = S.lends.length - 1; i >= 0 && S.cash < S.debt; i--) { const l = S.lends[i]; if (!l.bad) { l.bad = true; l.offer = 0.5; } sellBadDebt(i, true); sold.push("借给" + l.who + "的债"); }
+      if ((S.futs || []).length) { closeAllFuts(); sold.push("手上的期货"); }
       for (const x of pawnables()) if (S.cash < S.debt) { pawnThing(x.k, x.id, true); sold.push("霓霓的" + x.name); }
       for (const b of [...BIZ].reverse()) while (S.cash < S.debt && bizCount(b.id)) { sellBiz(b.id, true); sold.push(b.name); }
     }
@@ -4360,6 +4614,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   /* 破产、捐款转生、赛季 */
   function resetRun() {
+    S.futs = [];
     S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = MILESTONES.filter((m) => m[0] <= S.cash).length; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
     S.lux = { own: [], done: {}, spent: 0 }; spSig = ""; optSig = "";
@@ -4509,8 +4764,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   let lastTick = Date.now();
   function tick() {
     const now = Date.now(); const gap = (now - lastTick) / 1000; lastTick = now;
-    if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }
-    else step(TICK);
+    if (gap > 5) { const rep = away(gap); futStep(gap, rep); if (gap >= 60) showAway(gap, rep); }
+    else { step(TICK); futStep(TICK); }
     render();
   }
 
@@ -4545,6 +4800,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     fame: '<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/><path d="M4 21h16"/>',
     friends: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 13.6c3 .1 5.5 2.4 5.5 5.4"/>',
     rank: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4.5M16 6h3a3 3 0 0 1-3 4.5"/><path d="M12 13v4M8 20h8"/>',
+    fut: '<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5"/><path d="M16 4v15M12.5 15.5 16 19l3.5-3.5"/>',
   };
   function buildTabs() {
     const nav = $("tabs"); nav.innerHTML = "";
@@ -4600,11 +4856,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function btn(cls, html, onclick, ok) { const b = document.createElement("button"); b.className = "btn " + cls; b.innerHTML = html; b.onclick = onclick; gated.push([b, ok]); return b; }
 
   function render() {
+    if (S.tab === "fut") renderFut();
     const now = Date.now(), sn = S.season, net = netWorth();
     renderMascot();
     $("hCash").textContent = fmt(S.cash);
     $("hDebt").textContent = fmt(S.debt); $("hDebt").parentNode.classList.toggle("zero", !(S.debt > 0)); $("hDebtL").textContent = S.due ? (isPhone() ? `欠债 ${mmss(S.due - now)}` : `欠债（${mmss(S.due - now)} 后到期）`) : "欠债";
-    $("hNet").textContent = fmt(net); $("hFame").textContent = S.fame;
+    $("hNet").textContent = fmt(net); $("hFame").textContent = S.fame; if (!netPop.hidden) netPopFill();
     $("hSeason").innerHTML = `第 <b>${sn.n}</b> 季 · 还剩 ${dur((seasonEnd() - now) / 1000)}`;
     const ms = MILESTONES[S.msDone];
     if (ms) { $("hGoal").textContent = fmt(ms[0]); $("hGoalTxt").textContent = ms[1]; $("hBar").style.width = clamp(net / ms[0] * 100, 0, 100) + "%"; }
@@ -4856,13 +5113,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   $("buyBtn").onclick = () => { open(1); render(); };
   $("shortBtn").onclick = () => { open(-1); render(); };
   $("sellBtn").onclick = () => { if (!canSell(S.sel)) { toast(SELL_WAIT, "bad"); return; } sellAll(S.sel); render(); };
-  const OPT_CARDS = [["call", "📈", "我觉得会涨", "涨了赚差价，没涨最多亏掉花的钱"], ["put", "📉", "我觉得会跌，或者怕它跌", "跌了赚差价，没跌最多亏掉花的钱"], ["sput", "🏠", "不会大跌，我想收租", "先收一笔钱，没大跌就白赚，大跌要赔"]];
+  const OPT_CARDS = [["call", "📈", "我觉得会涨", "涨了赚差价，没涨最多亏掉花的钱"], ["put", "📉", "我觉得会跌，或者怕它跌", "跌了赚差价，没跌最多亏掉花的钱"], ["sput", "🏠", "不会大跌，我想收租", "先收一笔钱，没大跌就白赚，大跌要赔"], ["strg", "🎢", "不会大涨也不会大跌", "先收一大笔，横着走就白赚；大涨大跌都要赔，赔穿直接爆仓"]];
   function buildOptUi() {
     $("optType").innerHTML = OPT_CARDS.map(([v, g, t, d]) => `<button class="opt-card" data-ot="${v}" aria-pressed="${S.optType === v}"><span class="og">${g}</span><b>${t}</b><span class="small">${d}</span></button>`).join("");
     $("optType").querySelectorAll("[data-ot]").forEach((b) => { b.onclick = () => { S.optType = b.dataset.ot; buildOptUi(); render(); }; });
-    const sp = S.optType === "sput";
-    $("optKLbl").textContent = sp ? "租金多一点还是稳一点" : "想稳一点还是博大一点";
-    segButtons($("optK"), sp ? [["租金多，风险大", 0], ["中等", 0.05], ["租金少，最稳", 0.1]] : [["容易中，赚得少", 0], ["中等", 0.05], ["难中，赚得多", 0.1]], () => S.optK, (v) => (S.optK = v));
+    const sp = isSell(S.optType);
+    $("optKLbl").textContent = S.optType === "strg" ? "两个约定价离现价多远" : sp ? "租金多一点还是稳一点" : "想稳一点还是博大一点";
+    segButtons($("optK"), S.optType === "strg" ? [["上下 5%，租金多", 0], ["上下 10%", 0.05], ["上下 15%，租金少", 0.1]] : sp ? [["租金多，风险大", 0], ["中等", 0.05], ["租金少，最稳", 0.1]] : [["容易中，赚得少", 0], ["中等", 0.05], ["难中，赚得多", 0.1]], () => S.optK, (v) => (S.optK = v));
   }
   buildOptUi();
   $("optStock").onchange = () => { S.sel = +$("optStock").value; render(); };
@@ -4958,6 +5215,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   $("onlNickBtn").onclick = () => { const v = String($("onlNick").value || "").trim().slice(0, 12); if (!v) return; S.nick = v; publishMe(true); onlSig = ""; save(); render(); toast("昵称改好了"); };
   ONL.init = onlineInit(); ONL.init.then(() => { $("onlNick").value = S.nick || ""; onlSig = ""; render(); });
   fixWardrobe();
+  cmdInit();
   setInterval(tick, TICK * 1000);
   setInterval(save, 5000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) { save(); pushCloud(true); } });
