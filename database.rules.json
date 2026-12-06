@@ -5,18 +5,36 @@
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['name', 'net'])",
-        "name": { ".validate": "newData.isString() && newData.val().length <= 16" }
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 16"
+        }
       }
     },
     "req": {
       ".read": "auth != null",
-      ".indexOn": ["from", "to"],
+      ".indexOn": [
+        "from",
+        "to"
+      ],
       "$rid": {
         ".write": "auth != null && ((!data.exists() && newData.child('from').val() === auth.uid) || (data.exists() && (data.child('from').val() === auth.uid || data.child('to').val() === auth.uid)))",
         ".validate": "newData.hasChildren(['from', 'to', 'amt', 'status'])",
-        "from": { ".validate": "!data.exists() || newData.val() === data.val()" },
-        "to": { ".validate": "!data.exists() || newData.val() === data.val()" },
-        "amt": { ".validate": "newData.isNumber() && newData.val() > 0 && (!data.exists() || newData.val() === data.val())" }
+        "from": {
+          ".validate": "!data.exists() || newData.val() === data.val()"
+        },
+        "to": {
+          ".validate": "!data.exists() || newData.val() === data.val()"
+        },
+        "amt": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && (!data.exists() || newData.val() === data.val())"
+        }
+      }
+    },
+    "saves": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['d', 't', 'dev']) && newData.child('d').isString() && newData.child('d').val().length < 2000000"
       }
     }
   }

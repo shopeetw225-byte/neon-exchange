@@ -226,6 +226,11 @@ canvas#rocket { width: 100%; max-width: 640px; height: auto; display: block; bac
 .board li .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .board li .ex { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .titles { font-size: 12px; color: var(--muted); }
+.acct { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); display: grid; gap: 8px; }
+.acct-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.acct-code { font-size: 18px; letter-spacing: .08em; color: var(--gold); }
+.acct-row input { flex: 1 1 160px; min-width: 0; }
+.welcome-in { display: flex; gap: 8px; margin-top: 8px; } .welcome-in input { flex: 1; min-width: 0; }
 .fame-now { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 8px; }
 .fame-now b { font-size: 30px; color: var(--gold); line-height: 1.1; }
 .fame-how { margin: 12px 0 8px; padding-left: 0; list-style: none; display: grid; gap: 6px; }
@@ -1413,6 +1418,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         <button class="btn" id="wipe">清空存档</button>
       </div>
       <p class="small" id="saveNote"></p>
+      <div class="acct" id="acctBox">
+        <div class="acct-row"><span class="small">我的帐号码</span><b class="num acct-code" id="acctCode"></b><button class="btn" id="acctCopy" type="button">复制</button></div>
+        <p class="small" id="acctNote">记下帐号码，换手机、换电脑输入它就能登回这个号。同一个浏览器不用重复登录。</p>
+        <div class="acct-row"><input id="acctIn" placeholder="输入别的帐号码，登录那个号" maxlength="16" autocomplete="off"><button class="btn gold" id="acctLogin" type="button">登录</button></div>
+      </div>
     </div>
   </section>
 
@@ -1623,7 +1633,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function newState() {
     const now = Date.now();
     return {
-      v: 3, savedAt: now, tab: "stock", chartMode: "intra",
+      v: 3, savedAt: now, tab: "stock", chartMode: "intra", acct: mkAcct(),
       cash: 50000, debt: 0, due: null, peak: 50000, msDone: 2, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
       biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25, betFix: 0,
       stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: [], accOn: "", hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
@@ -1634,6 +1644,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       stocks: STOCK_DEFS.map((d) => ({ p: d.p, prevClose: d.p, open: d.p, high: d.p, low: d.p, intra: [d.p], bars: [] })),
     };
   }
+  // 帐号码在本机就生成，不联网也看得到；联网以后才能拿去别的设备登录
+  function mkAcct() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = ""; const a = new Uint32Array(12); try { crypto.getRandomValues(a); } catch (e) { for (let k = 0; k < 12; k++) a[k] = Math.floor(Math.random() * 1e9); } for (let k = 0; k < 12; k++) c += A[a[k] % 32]; return c; }
   let loadBak = false;
   function backupRaw(raw) { try { if (raw && raw !== "null") { localStorage.setItem(SAVE_KEY + "-bak-" + Date.now(), raw); loadBak = true; } } catch (e) {} }
   function load() {
@@ -1642,6 +1654,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       raw = localStorage.getItem(SAVE_KEY);
       const j = JSON.parse(raw || "null");
       if (!j || j.v !== 3 || !Array.isArray(j.stocks) || j.stocks.length > STOCK_DEFS.length) { backupRaw(raw); return null; }
+      if (!/^[A-Z2-9]{12}$/.test(j.acct || "")) j.acct = mkAcct();
       if (j.stressWarned && !j.stressWarnAt) j.stressWarnAt = Date.now(); // 旧档出过警告但没记时间，从现在起算 5 分钟
       for (let k = j.stocks.length; k < STOCK_DEFS.length; k++) { const p = STOCK_DEFS[k].p; j.stocks.push({ p, prevClose: p, open: p, high: p, low: p, intra: [p], bars: [] }); }
       if (!Array.isArray(j.outfits)) j.outfits = ["hoodie"]; if (!j.wear) j.wear = "hoodie"; if (!Array.isArray(j.accs)) j.accs = []; if (!j.accOn) j.accOn = ""; if (!Array.isArray(j.hairs)) j.hairs = ["long"]; if (!j.look || typeof j.look !== "object") j.look = { hair: "long", hc: "pink", skin: "fair", eye: "violet" }; if (!j.shopTab) j.shopTab = "w"; if (!Array.isArray(j.lends)) j.lends = []; if (!Array.isArray(j.lendOffers)) j.lendOffers = []; if (!j.lendRefreshAt) j.lendRefreshAt = 0; if (!j.bizMood) j.bizMood = {}; if (!j.fr || typeof j.fr !== "object" || !j.frMap) { j.fr = {}; j.frMap = null; } j.amtFix = Math.max(0, +j.amtFix || 0); if (j.patentInc >= 20 && !j.patFix) { j.patentInc /= 100; j.patFix = 1; }
@@ -3678,8 +3691,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       }
       const app = F.initializeApp(FB_CONFIG || {});
       ONL.F = F; ONL.db = F.getDatabase(app);
-      const cred = await F.signInAnonymously(F.getAuth(app));
-      ONL.uid = cred.user.uid; ONL.on = true; ONL.err = "";
+      const auth = F.getAuth(app); ONL.auth = auth;
+      if (auth.authStateReady) await auth.authStateReady(); // 同一个浏览器记得上次登录的号，不用重新登录
+      const user = auth.currentUser || (await F.signInAnonymously(auth)).user;
+      ONL.uid = user.uid; ONL.on = true; ONL.err = "";
+      await acctSetup(user);
       try { const u = new URL(location.href), c = u.searchParams.get("add"); if (c) { ONL.pendingAdd = c; u.searchParams.delete("add"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
       if (!S.nick) S.nick = "玩家" + Math.floor(1000 + Math.random() * 9000);
       F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs(); checkLenders();
@@ -3689,6 +3705,79 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       F.onDisconnect(oRef("players/" + ONL.uid + "/online")).set(false);
       publishMe(true);
     } catch (e) { ONL.on = false; ONL.err = "连不上联机服务器，先单机玩着"; }
+  }
+  /* 帐号码：12 位，等于这个号的钥匙。换设备输入帐号码就登回同一个号（同一个 uid），好友、借款都跟着走；
+     进度每分钟传一份到云上，别的设备打开时如果云上的比较新就用云上的。12-06 倦猫：不同地方登同一个号 */
+  const DEV_KEY = "neon-exchange-dev";
+  const DEV = (() => { try { let d = localStorage.getItem(DEV_KEY); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem(DEV_KEY, d); } return d; } catch (e) { return "x" + Math.random().toString(36).slice(2, 8); } })();
+  const acctMail = (c) => c.toLowerCase() + "@player.neon-exchange.game";
+  const acctNorm = (t) => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const acctShow = (c) => c ? c.match(/.{1,4}/g).join("-") : "";
+  let cloudOk = false, cloudKicked = false, cloudLast = 0;
+  async function acctSetup(user) {
+    const F = ONL.F;
+    if (user.email && /@player\.neon-exchange\.game$/.test(user.email)) S.acct = acctNorm(user.email.split("@")[0]);
+    else if (user.isAnonymous && F.linkWithCredential && F.EmailAuthProvider) {
+      const code = S.acct || (S.acct = mkAcct());
+      try { await F.linkWithCredential(user, F.EmailAuthProvider.credential(acctMail(code), code)); ONL.acctErr = ""; }
+      catch (e) {
+        // 这个帐号码以前在服务器上开过（比如浏览器登录状态被清掉了），直接用它登录回原来的号
+        try { const cred = await F.signInWithEmailAndPassword(ONL.auth, acctMail(code), code); ONL.uid = cred.user.uid; ONL.acctErr = ""; }
+        catch (x) { ONL.acctErr = "帐号码还没能传到服务器，暂时只能在这个浏览器玩，过一会儿再打开试试"; }
+      }
+    }
+    save(); acctSig = "";
+    if (!S.acct || !F.get) return;
+    // 云上是别的设备在我上次同步之后传的，就用云上的进度
+    try {
+      const snap = await F.get(oRef("saves/" + ONL.uid)), c = snap.val();
+      if (c && c.d && c.dev !== DEV && (c.t || 0) > (S.syncAt || 0)) { adoptCloud(c, "已经换成你在别的地方玩的最新进度"); return; }
+    } catch (e) {}
+    cloudOk = true; pushCloud(true);
+    F.onValue(oRef("saves/" + ONL.uid + "/dev"), (s) => { const d = s.val(); if (d && d !== DEV && cloudOk && !cloudKicked) kicked(); });
+  }
+  function adoptCloud(c, msg) {
+    try { const j = JSON.parse(c.d); j.syncAt = c.t; j.acct = S.acct; localStorage.setItem(SAVE_KEY, JSON.stringify(j)); sessionStorage.setItem("neon-exchange-msg", msg); } catch (e) { return; }
+    cloudKicked = true; Storage.prototype.setItem = function () {}; location.reload();
+  }
+  function kicked() {
+    cloudKicked = true;
+    showCard("这个号在别的地方登录了", `<p>你在另一台设备上打开了这个号，这边先停下来，免得两边进度打架。</p><p class="small">点下面的按钮，载入那边的最新进度。</p>`, [["载入最新进度", () => location.reload(), "hot"]]);
+  }
+  function pushCloud(force) {
+    if (!ONL.on || !S.acct || !cloudOk || cloudKicked) return;
+    const now = Date.now(); if (!force && now - cloudLast < 60e3) return; cloudLast = now;
+    try { save(); S.syncAt = now; const raw = localStorage.getItem(SAVE_KEY); if (!raw) return; const j = JSON.parse(raw); j.syncAt = now; localStorage.setItem(SAVE_KEY, JSON.stringify(j));
+      ONL.F.set(oRef("saves/" + ONL.uid), { d: JSON.stringify(j), t: now, dev: DEV }).catch(() => {}); } catch (e) {}
+  }
+  async function acctLogin(raw) {
+    const code = acctNorm(raw);
+    if (code.length !== 12) { toast("帐号码是 12 位，比如 " + acctShow("ABCD2345EFGH"), "bad"); return; }
+    if (code === S.acct) { toast("这就是你现在的号", "bad"); return; }
+    if (!ONL.on && ONL.init) { toast("正在连联机……"); await ONL.init; }
+    if (!ONL.on || !ONL.F.signInWithEmailAndPassword) { toast("还没连上联机，登录不了别的号", "bad"); return; }
+    toast("登录中……");
+    try {
+      pushCloud(true); cloudKicked = true; // 先把现在的号存上去
+      const cred = await ONL.F.signInWithEmailAndPassword(ONL.auth, acctMail(code), code);
+      const c = (await ONL.F.get(oRef("saves/" + cred.user.uid))).val();
+      if (c && c.d) { S.acct = code; adoptCloud(c, "登录好了，这是这个号的进度"); return; }
+      toast("这个号还没有存档，先从零开始", "gold"); S.acct = code; S.syncAt = 0; wipeLocal(); location.reload();
+    } catch (e) {
+      cloudKicked = false; toast("帐号码不对，或者现在连不上", "bad"); // 登录失败时原来的号还在，不用换回来
+    }
+  }
+  function wipeLocal() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} Storage.prototype.setItem = function () {}; }
+  let acctSig = "";
+  function renderAcct() {
+    const sig = [ONL.on, ONL.err, S.acct, ONL.acctErr].join("|"); if (sig === acctSig) return; acctSig = sig;
+    $("acctCode").textContent = acctShow(S.acct);
+    $("acctCopy").disabled = !S.acct;
+    $("acctNote").textContent = ONL.acctErr ? ONL.acctErr : !ONL.on ? "先记下帐号码。现在没连上联机，进度只存在这个浏览器里；连上以后，换设备输入它就能登回这个号。" : "记下帐号码，换手机、换电脑输入它就能登回这个号，好友和借款都在。同一个浏览器不用重复登录。";
+  }
+  function askLogin() {
+    showCard("登录旧帐号", `<p>输入你的 12 位帐号码。</p><div class="welcome-in"><input id="wAcct" placeholder="比如 ABCD-2345-EFGH" maxlength="16" autocomplete="off"></div>${S.acct ? `<p class="small">现在这个号的帐号码是 <b class="num">${acctShow(S.acct)}</b>，想回来就输入它。</p>` : ""}`,
+      [["登录", () => { const v = $("wAcct").value; hideCard(); acctLogin(v); }, "hot"], ["算了", hideCard, ""]]);
   }
   function publishMe(force) {
     if (!ONL.on) return;
@@ -4385,7 +4474,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     stepWork(dt);
     if (S.debt > 0) { const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); S.debt += add; loss(add); }
-    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); tickSick(); publishMe(false);
+    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); tickSick(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(60, 100); randomNews(); }
@@ -4594,6 +4683,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       $("saveNote").textContent = storageOk ? "进度自动存在这个浏览器里，每 5 秒存一次。" : "这个浏览器存不了档，关掉网页进度会丢。";
     }
     if (S.tab === "friends") renderOnline(now);
+    if (S.tab === "fame") renderAcct();
   }
 
   function renderStock(now) {
@@ -4828,7 +4918,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   let wipeArmed = 0;
   function wipeAll() {
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    const nick = S.nick; S = newState(); S.nick = nick; warmUp(); lastSig = ""; quoteSig = ""; posSig = ""; optSig = ""; spSig = ""; applyMascotVis(); placeMascot();
+    const nick = S.nick, acct = S.acct; S = newState(); S.nick = nick; S.acct = acct; warmUp(); lastSig = ""; quoteSig = ""; posSig = ""; optSig = ""; spSig = ""; applyMascotVis(); placeMascot();
     $("wipe").textContent = "清空存档"; for (const b in NEWS) NEWS[b].length = 0; newsDirty = true; $("apprReveal").hidden = true; save(); render();
     rebirthCard("全部清空了，一切从零开始。");
   }
@@ -4837,11 +4927,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     wipeAll();
   };
   $("restartBtn").onclick = askRestart;
+  $("acctLogin").onclick = () => { const v = $("acctIn").value; if (!acctNorm(v)) { toast("先填帐号码", "bad"); return; } $("acctIn").value = ""; acctLogin(v); };
+  $("acctIn").onkeydown = (e) => { if (e.key === "Enter") $("acctLogin").onclick(); };
+  $("acctCopy").onclick = () => { if (!S.acct) return; const t = `霓虹交易所帐号码 ${acctShow(S.acct)}`; try { navigator.clipboard.writeText(t).then(() => toast("帐号码复制好了，存在备忘录里吧", "gold"), () => prompt("复制帐号码", t)); } catch (e) { prompt("复制帐号码", t); } };
+  try { const m = sessionStorage.getItem("neon-exchange-msg"); if (m) { sessionStorage.removeItem("neon-exchange-msg"); setTimeout(() => toast(m, "gold"), 800); } } catch (e) {}
 
   if (S.news) { for (const b in NEWS) if (Array.isArray(S.news[b])) { NEWS[b].push(...S.news[b].filter((n) => n && typeof n.text === "string")); } newsN = Math.max(0, ...Object.values(NEWS).flat().map((n) => n.k || 0)); newsSeen = NEWS.world.length ? NEWS.world[0].k : 0; delete S.news; newsDirty = true; }
   if (fresh) {
     warmUp();
-    showCard("霓虹交易所", `本金 5 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、银行，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p>`, [["开张", hideCard, "hot"]]);
+    showCard("霓虹交易所", `本金 5 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、银行，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p><p class="small">以前玩过？可以输入帐号码登录旧帐号。</p>`, [["开新号", hideCard, "hot"], ["登录旧帐号", askLogin, ""]]);
   } else {
     const gap = (Date.now() - S.savedAt) / 1000;
     if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }
@@ -4862,11 +4956,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     try { navigator.clipboard.writeText(text).then(done, () => { $("onlAddIn").value = ""; prompt("复制这段发给朋友", text); }); } catch (e) { prompt("复制这段发给朋友", text); }
   };
   $("onlNickBtn").onclick = () => { const v = String($("onlNick").value || "").trim().slice(0, 12); if (!v) return; S.nick = v; publishMe(true); onlSig = ""; save(); render(); toast("昵称改好了"); };
-  onlineInit().then(() => { $("onlNick").value = S.nick || ""; onlSig = ""; render(); });
+  ONL.init = onlineInit(); ONL.init.then(() => { $("onlNick").value = S.nick || ""; onlSig = ""; render(); });
   fixWardrobe();
   setInterval(tick, TICK * 1000);
   setInterval(save, 5000);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { save(); pushCloud(true); } });
   window.addEventListener("pagehide", save);
 })();
 </script>
