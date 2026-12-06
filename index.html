@@ -911,6 +911,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 /* ===== 三号 现金明细 结束 ===== */
 /* ===== 三号 好友码 开始 ===== */
 .pl-copy { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.pl-mycode { cursor: pointer; padding: 11px 0; margin: -8px 0; }
 .pl-fc { font-family: var(--font-num, ui-monospace, monospace); letter-spacing: .12em; color: var(--brass-hi, #ffe7a8); font-weight: 600; }
 /* ===== 三号 好友码 结束 ===== */
 /* ===== 三号 切换帐号 开始 ===== */
@@ -4655,7 +4656,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
           <div><b class="pl-rank">${i + 1}</b> <b>${esc(p.name)}</b>${p.bling && /^[^<>&"]{1,4}$/.test(p.bling) ? ` <span class="pl-bling">${p.bling}</span>` : ""}${me ? ` <span class="small">（你）</span>` : ""} <span class="pl-live${live ? " on" : ""}">${live ? "在线" : "离线"}</span></div>
           <div class="small">净资产 <b class="num">${fmt(p.net || 0)}</b>　现金 <b class="num">${fmt(p.cash || 0)}</b></div>
           <div class="small">名声 <b class="num">${fmt(p.fame || 0)}</b>${p.life > 1 ? `　第 ${p.life} 世` : ""}</div>
-          ${me ? `<div class="small">我的好友码 <b class="pl-fc pl-copy" data-copy="${fcode(id)}" title="点一下复制">${fcode(id)}</b>（登录也用它，点一下复制）</div>` : `<div class="small">好友码 <b class="pl-fc">${fcode(id)}</b></div>`}
+          ${me ? `<div class="small pl-mycode" data-copy="${fcode(id)}" role="button" title="点一下复制">我的好友码 <b class="pl-fc pl-copy">${fcode(id)}</b> 登录也用它</div>` : `<div class="small">好友码 <b class="pl-fc">${fcode(id)}</b></div>`}
           ${p.late ? `<div class="small down">有 ${p.late} 笔借款逾期没还</div>` : ""}
           ${me ? "" : `<div class="row"><button class="btn hot" data-onl="ask:${esc(id)}">找 TA 借钱</button><button class="btn" data-onl="fdel:${esc(id)}">删除</button></div>`}
         </div></div>`;
