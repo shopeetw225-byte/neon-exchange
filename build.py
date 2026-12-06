@@ -10,7 +10,7 @@ if cfg:
     src = src.replace("  const FB_CONFIG = null;", "  const FB_CONFIG = " + json.dumps(cfg, ensure_ascii=False) + ";")
 old = '<h2 class="h-cyan">原型测试</h2>'  # 12-06 一号文字精简后标题没有副标了
 assert src.count(old) == 1
-src = src.replace(old, '<h2 class="h-cyan">存档 <span>清空后从 5 万重新开始，联机名片和借款不会清掉</span></h2>')
+src = src.replace(old, '<h2 class="h-cyan">存档</h2>')
 cut = src.index("</style>") + len("</style>")
 head, body = src[:cut], src[cut:]
 head = head.replace("<style>", "<style>\n#ff1h, #ff8h, #ffDue, #ffSeason { display: none; }\nbody { background-color: #120c0a; }", 1)
