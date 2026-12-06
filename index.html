@@ -1707,9 +1707,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     [1e5, "股市开放 星港银行"],
     [2e5, "通宵网咖 和 霓虹能源 开放"],
     [5e5, "交易执照 Lv3 可以买了，股市开放 量子彩票"],
-    [1e6, "地下赌场分店 和 云端医药 开放，可以捐款转生"],
+    [1e6, "地下赌场分店 和 云端医药 开放"],
     [2e6, "股市开放 赛博汽车"],
-    [5e6, "霓虹集团大楼 和 火星航天 开放"],
+    [5e6, "霓虹集团大楼 和 火星航天 开放，可以捐款转生"],
     [1e7, "股市开放 霓虹控股"],
     [1e8, "称号 霓虹之王"],
   ];
@@ -4309,16 +4309,6 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (seenFrReq) for (const id in now) if (!seenFrReq[id]) { const n = ONL.players[id].name || "有人"; toast(`${n} 想加你为好友，去好友页看看`, "gold"); }
     seenFrReq = now;
   }
-  /* 一周没上线的号，名片和云存档删掉，免得人越来越多、每个人打开都要下载整张名单（12-06 倦猫：「把一週沒登過的帳號刪了」）。
-     没有服务器，所以谁连上联机谁顺手清，每次最多清 20 个；资料库规则也只准删 7 天没更新的。
-     帐号码和本机存档不动：本人在原来的浏览器回来照样能玩，名片会重新出现；换新设备登录的话云存档已经没了 */
-  const STALE_MS = 7 * 864e5; let staleSwept = false;
-  function sweepStale() {
-    if (staleSwept || !ONL.on || !ONL.uid) return; staleSwept = true;
-    const cut = Date.now() - STALE_MS - 3600e3; // 多留一小时，本机时间不准也不会删早了
-    const old = Object.entries(ONL.players).filter(([id, p]) => id !== ONL.uid && p && typeof p.at === "number" && p.at < cut).slice(0, 20);
-    for (const [id] of old) { ONL.F.remove(oRef("players/" + id)).catch(() => {}); ONL.F.remove(oRef("saves/" + id)).catch(() => {}); }
-  }
   async function onlineInit() {
     const mock = typeof window !== "undefined" && window.__FB_MOCK;
     if (!mock && !FB_CONFIG) { ONL.err = "off"; return; }
@@ -4340,7 +4330,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       await acctSetup(user);
       try { const u = new URL(location.href), c = u.searchParams.get("add"); if (c) { ONL.pendingAdd = c; u.searchParams.delete("add"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
       if (!S.nick) S.nick = "玩家" + Math.floor(1000 + Math.random() * 9000);
-      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs(); checkLenders(); setTimeout(sweepStale, 5000 + Math.random() * 25000);
+      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs(); checkLenders();
         if (ONL.pendingAdd) { const c = ONL.pendingAdd; ONL.pendingAdd = ""; addFriendByCode(c, true); } });
       F.onValue(F.query(oRef("req"), F.orderByChild("from"), F.equalTo(ONL.uid)), (s) => { ONL.out = s.val() || {}; onlSig = ""; onOut(); });
       F.onValue(F.query(oRef("req"), F.orderByChild("to"), F.equalTo(ONL.uid)), (s) => { ONL.inc = s.val() || {}; onlSig = ""; onInc(); ONL.ready = true; });
@@ -5005,11 +4995,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function stressEnding() {
     const e = pick(STRESS_ENDS), lines = [...e.l, ...STRESS_AFTER];
     const lost = Math.floor(S.fame * 0.5); S.fame -= lost; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
-    for (const i in S.pos) sellAll(i, true); closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1;
+    for (const i in S.pos) sellAll(i, true); closeAllOpts(); resetRun(); clearOutfits(); S.life = (S.life || 1) + 1;
     S.endK = "s:" + e.t;
     log(`被债压垮了。这一世到此为止，名声扣掉 ${lost}`, "me", "down"); griefUntil = Date.now() + 5 * 60e3; mascotReact("sad", "……");
     showCard(e.t, `<div class="ending-lines">${lines.map((x, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">名声扣掉 ${lost}。游戏里可以重来，现实里不能。如果你正被债务压得喘不过气，请一定告诉家人朋友，或者打心理援助热线，债可以慢慢还，总有人愿意帮你。</p></div>`,
-      [["你已重来新的一世", () => { hideCard(); rebirthCard(""); }, "hot"]]);
+      [["你已重来新的一世", () => { hideCard(); rebirthCard(`${pn()}的衣服要重新买了。`); }, "hot"]]);
     $("card").classList.add("ending"); save();
   }
   // 只有正在播动画的对局才挡；21 点停在半手、刮刮乐没刮完、猜大小等着猜、轮盘留着注，都不算
@@ -5093,7 +5083,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
   /* 破产、捐款转生、赛季 */
-  // 12-06 倦猫「只有重开清」：只有自己按重开，女儿的衣服、饰品、买的发型才清零；破产、转生、坏结局、换季都留着。发色肤色瞳色免费，不动
+  // 12-06 倦猫「只有资产高了的转生才可以留下」「换季可以留着」：重开、破产、坏结局都清掉女儿的衣服、饰品、买的发型；捐款转生和换季留着。发色肤色瞳色免费，不动
   function clearOutfits() { S.outfits = ["hoodie"]; S.wear = "hoodie"; S.accs = []; S.accOn = ""; S.hairs = ["long"]; S.look = { ...lookOf(), hair: "long" }; }
   function resetRun() {
     S.lk = "";
@@ -5121,20 +5111,20 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       "这一世，到此为止了。",
     ];
     showCard("坏结局", `<div class="ending-lines">${lines.map((t, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${t}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">游戏里的钱只是分数。现实中如果被赌债、借款压得喘不过气，请一定告诉家人朋友，或者打心理援助热线，总有人愿意帮你。</p></div>`,
-      [["你已重来新的一世", () => { hideCard(); rebirthCard(""); }, "hot"]]);
+      [["你已重来新的一世", () => { hideCard(); rebirthCard(`${pn()}的衣服要重新买了。`); }, "hot"]]);
     $("card").classList.add("ending");
   }
   function bankrupt(reason, out) {
     const bad = parentGone() || (parentsOwe() > 0 && (coffinDrained() || parentsOwe() >= 3e4));
     const lostFame = Math.floor(S.fame * (bad ? 0.5 : 0.3));
     S.fame -= lostFame; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
-    const peak = S.peak; closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; S.endK = bad ? "bad" : "bk";
+    const peak = S.peak; closeAllOpts(); resetRun(); clearOutfits(); S.life = (S.life || 1) + 1; S.endK = bad ? "bad" : "bk";
     for (const [id] of FR_NAMES) frOf(id).trust = -2;
     const t = `${reason}，破产了。这一世最高做到 ${fmt(peak)}。名声被扣掉 ${lostFame}，留下一次失信记录，亲戚朋友都不太想理你了。`;
     log(t, "me", "down"); mascotReact("panic", "呜……");
     if (out) { out.push(t + (bad ? "你借光了爸妈的棺材本……这一世到此为止了。" : "")); return; }
     if (bad) badEnding(reason);
-    else rebirthCard(`${reason}。债主把你连人带铺盖扔出了交易所，${pn()}抱着你的腿哭了一路。` + `<br><span class="small">名声扣掉 ${lostFame}，失信一次，亲友都翻脸了。</span>`);
+    else rebirthCard(`${reason}。债主把你连人带铺盖扔出了交易所，${pn()}抱着你的腿哭了一路。` + `<br><span class="small">名声扣掉 ${lostFame}，失信一次，亲友都翻脸了。${pn()}的衣服也被拿去抵债，要重新买了。</span>`);
   }
   // 重开也是这一世到头了：先放一段隐晦的结局，其他照旧
   const RESTART_CLEAN = ["你没有欠谁的钱。", "只是那段日子，你很久没有跟人说过话了。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
@@ -5172,8 +5162,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "老两口", l: ["你遇到了一个合得来的人。", "不图你的钱，因为那时候你已经全捐了。", "两个人一起买菜，一起散步，一起看电视打瞌睡。", "白头到老，没吵过几次架。"] },
   ];
   const oweForRebirth = () => owedAll() + onlineOwe(); // 银行、亲友、贷款、联机好友，欠谁都不行
+  // 12-06 倦猫「转生要求资产到达五百万」「且无欠款的前提」
+  const REBIRTH_NEED = 5e6;
   function prestige() {
-    if (netWorth() < 1e6 || oweForRebirth() > 0) return;
+    if (netWorth() < REBIRTH_NEED || oweForRebirth() > 0) return;
     for (const i in S.pos) sellAll(i, true); // 先按成交价卖掉再算，大单推高的那点不算数
     const net = netWorth(), g = famGain(net); S.fame += g; S.prestiges += 1; S.endK = "good";
     closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; save();
@@ -5448,10 +5440,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { const bad = isBad(), an = annoyN(), now2 = Date.now(); $("hBuff").hidden = !bad && !an;
       if (bad || an) $("hBuff").innerHTML = (bad ? `<span class="bf bad" title="鉴宝、赌场更难赢，亲友更难借到钱">倒霉 <b class="num">${hms(S.bad.until - now2)}</b></span>` : "") + (an ? `<span class="bf an" title="产业收入少 ${an * 6}%">心烦 ×${an}</span>` : ""); }
     if (S.tab === "fame") {
-      { const owe = oweForRebirth(); $("prestigeBtn").disabled = net < 1e6 || owe > 0;
-        $("prestigeBtn").textContent = owe > 0 ? "还欠着钱，不能转生" : net < 1e6 ? "净资产到 100万 才能转生" : `捐款转生，名声 +${famGain(net)}`;
-        $("fameNow").textContent = S.fame; $("fameGet").textContent = net >= 1e6 ? `现在转生能拿 +${famGain(net)}` : "";
-        $("prestigeNote").innerHTML = owe > 0 ? `<span style="color:#ff7a8e">你还欠着 ${fmt(owe)}，先把钱还清才能捐款转生。</span>` : net >= 1e6 ? "现金、股票、产业、执照全捐掉，转生成下一世重新起家。名声和加成留着。" : `净资产到 100万 才能转生，到时候大约能拿 ${famGain(1e6)} 名声，越有钱拿得越多。`; }
+      { const owe = oweForRebirth(); $("prestigeBtn").disabled = net < REBIRTH_NEED || owe > 0;
+        $("prestigeBtn").textContent = owe > 0 ? "还欠着钱，不能转生" : net < REBIRTH_NEED ? "净资产到 500万 才能转生" : `捐款转生，名声 +${famGain(net)}`;
+        $("fameNow").textContent = S.fame; $("fameGet").textContent = net >= REBIRTH_NEED ? `现在转生能拿 +${famGain(net)}` : "";
+        $("prestigeNote").innerHTML = owe > 0 ? `<span style="color:#ff7a8e">你还欠着 ${fmt(owe)}，先把钱还清才能捐款转生。</span>` : net >= REBIRTH_NEED ? "现金、股票、产业、执照全捐掉，转生成下一世重新起家。名声、加成和女儿的衣服都留着。" : `净资产到 500万、而且没有欠款才能转生，到时候大约能拿 ${famGain(REBIRTH_NEED)} 名声，越有钱拿得越多。转生不用重新买女儿的衣服。`; }
       $("bankNote").textContent = `总共破产 ${S.bankrupts} 次，捐款转生 ${S.prestiges} 次。`;
       $("saveNote").textContent = storageOk ? "进度自动存在这个浏览器里，每 5 秒存一次。" : "这个浏览器存不了档，关掉网页进度会丢。";
     }
