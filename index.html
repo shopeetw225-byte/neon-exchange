@@ -917,7 +917,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 /* ===== 三号 切换帐号 开始 ===== */
 .sign-btns { display: contents; }
 /* 手机：顶部右边原本只留了重开的位置（桌宠贴在它左边），换号和重开上下叠在同一格 */
-/* 主对话：手机上两颗叠起来各只有 20px 高，容易点错，顶部只留重开；换号改到好友页「我的好友码」那一行 */
+/* 主对话：手机上两颗叠起来各只有 20px 高，容易点错，顶部只留重开；换号改到好友页「我的帐号码」那一行 */
+.acct-me { display: grid; gap: 4px; margin-top: 8px; }
+.acct-me .pl-fc { font-size: 16px; }
 @media (max-width: 999px) { #acctSwitch { display: none !important; } }
 /* ===== 三号 切换帐号 结束 ===== */
 /* 二号：「最多 X」按钮 */
@@ -1091,7 +1093,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 <div class="wrap">
   <header class="sign">
     <h1>霓虹交易所<small>MBP 长线原型</small></h1>
-    <span class="sign-btns"><button class="btn restart acct-sw" id="acctSwitch" type="button" title="输入好友码切换到别的号">换号</button><button class="btn restart" id="restartBtn" type="button">重开</button></span>
+    <span class="sign-btns"><button class="btn restart acct-sw" id="acctSwitch" type="button" title="输入帐号码切换到别的号">换号</button><button class="btn restart" id="restartBtn" type="button">重开</button></span>
     <span class="tag">原型 · 游戏里的钱只是分数，不能充值也不能提现</span>
   </header>
 
@@ -1512,9 +1514,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       </div>
       <p class="small" id="saveNote"></p>
       <div class="acct" id="acctBox">
-        <div class="acct-row"><span class="small">我的好友码（登录用）</span><b class="num acct-code" id="acctCode"></b><button class="btn" id="acctCopy" type="button">复制</button></div>
-        <p class="small" id="acctNote">好友码就是登录码，换手机、换电脑输入它就能登回这个号。</p>
-        <div class="acct-row"><input id="acctIn" placeholder="输入别的号的好友码，登录那个号" maxlength="16" autocomplete="off"><button class="btn gold" id="acctLogin" type="button">登录</button></div>
+        <div class="acct-row"><span class="small">我的帐号码（换设备登录用）</span><b class="num acct-code" id="acctCode"></b><button class="btn" id="acctCopy" type="button">复制</button></div>
+        <p class="small" id="acctNote">换手机、换电脑输入帐号码，就能登回这个号。</p>
+        <div class="acct-row"><input id="acctIn" placeholder="输入别的号的帐号码（12 位），登录那个号" maxlength="20" autocomplete="off"><button class="btn gold" id="acctLogin" type="button">登录</button></div>
       </div>
     </div>
   </section>
@@ -1558,8 +1560,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <h2 class="h-pink">联机好友 <span>互相加了好友，就能看到对方资产、互相借钱</span></h2>
       <p class="info" id="onlStatus"></p>
       <div class="row" id="onlMe" hidden><span class="small">你的昵称</span><input class="txt-in" id="onlNick" maxlength="12" autocomplete="off" aria-label="你的昵称"><button class="btn" id="onlNickBtn">改名</button></div>
+      <div class="acct-me" id="onlAcctBox" hidden><div class="row"><span class="small">我的帐号码</span><b class="pl-fc pl-copy" id="onlAcct" title="点一下复制"></b><button class="btn" id="onlAcctCopy" type="button">复制</button><button class="btn" id="onlSwitch" type="button" title="输入帐号码切换到别的号">换号</button></div><p class="small" id="onlAcctNote">换手机、换电脑要玩同一个号，记下这个帐号码，点「换号」输入它就能登回来。知道它的人也能登进来，别随便给人。</p></div>
       <div class="fcode-box" id="onlCodeBox" hidden>
-        <div class="row"><span class="small">我的好友码</span><b class="fcode pl-copy" id="onlCode" title="点一下复制"></b><button class="btn" id="onlCopy">复制邀请</button><button class="btn" id="onlSwitch" type="button" title="输入好友码切换到别的号">换号</button></div>
+        <div class="row"><span class="small">我的好友码</span><b class="fcode pl-copy" id="onlCode" title="点一下复制"></b><button class="btn" id="onlCopy">复制邀请</button></div>
         <div class="row"><input class="txt-in" id="onlAddIn" maxlength="8" autocomplete="off" autocapitalize="characters" enterkeyhint="done" placeholder="输入朋友的好友码" aria-label="朋友的好友码"><button class="btn hot" id="onlAddBtn">加好友</button></div>
       </div>
       <div class="list" id="onlReqs" style="margin-top:10px"></div>
@@ -4366,8 +4369,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       }
     }
     save(); acctSig = "";
-    // 12-06 倦猫「直接好友码登陆」：12 位帐号码只在背后当密码用，画面上一律用好友码登录。登录时按好友码查 codes/ 拿到帐号码
-    if (S.acct && !ONL.acctErr && ONL.uid) F.set(oRef("codes/" + ONL.uid), { c: S.acct, f: fcode(ONL.uid) }).catch(() => {});
+    // 12-06 倦猫「还是把账号和好友码分开」「十二位也行」：登录换回 12 位帐号码，好友码只用来加好友。以前登记在 codes/ 的帐号码删掉
+    if (ONL.uid && !ONL.acctErr) F.set(oRef("codes/" + ONL.uid), null).catch(() => {});
+    setTimeout(acctTip, 1500);
     if (!S.acct || !F.get) return;
     // 云上是别的设备在我上次同步之后传的，就用云上的进度
     try {
@@ -4393,18 +4397,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   async function acctLogin(raw) {
     let code = acctNorm(raw);
-    if (code.length !== 6 && code.length !== 12) { toast("输入要登录的那个号的好友码（6 位）", "bad"); return; }
-    if (code === S.acct || (ONL.uid && code === fcode(ONL.uid))) { toast("这就是你现在的号", "bad"); return; }
+    if (code.length === 6) { toast("这是好友码，登录要用帐号码（12 位），在那个号的好友页改名下面能看到", "bad"); return; }
+    if (code.length !== 12) { toast("帐号码是 12 位，在那个号的好友页改名下面能看到", "bad"); return; }
+    if (code === S.acct) { toast("这就是你现在的号", "bad"); return; }
     if (!ONL.on && ONL.init) { toast("正在连联机……"); await ONL.init; }
     if (!ONL.on || !ONL.F.signInWithEmailAndPassword) { toast("还没连上联机，登录不了别的号", "bad"); return; }
-    if (code.length === 6) {
-      if (code === fcode(ONL.uid)) { toast("这就是你现在的号", "bad"); return; }
-      let c = "";
-      try { const r = (await ONL.F.get(ONL.F.query(oRef("codes"), ONL.F.orderByChild("f"), ONL.F.equalTo(code)))).val() || {};
-        for (const [uid, v] of Object.entries(r)) if (fcode(uid) === code && v && typeof v.c === "string" && v.c.length === 12) c = v.c; } catch (e) {}
-      if (!c) { toast("找不到这个好友码的号。那个号要先用新版连上联机一次", "bad"); return; }
-      code = c;
-    }
     toast("登录中……");
     try {
       pushCloud(true); cloudKicked = true; // 先把现在的号存上去
@@ -4417,15 +4414,24 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     }
   }
   function wipeLocal() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} Storage.prototype.setItem = function () {}; }
-  let acctSig = "";
+  let acctSig = "", copyCode = () => {};
+  const acctReady = () => !!(ONL.on && ONL.uid && S.acct && !ONL.acctErr);
+  // 12-06 倦猫「进游戏就弹窗说明一下说账号在哪儿看」：每个号只弹一次；有别的弹窗开着就等它关了再弹
+  function acctTip() {
+    if (S.acctTip || !acctReady() || cloudKicked) return;
+    if (!$("overlay").hidden) { setTimeout(acctTip, 3000); return; }
+    S.acctTip = 1; save();
+    showCard("记一下你的帐号码", `<p>你的帐号码是 <b class="pl-fc">${acctShow(S.acct)}</b></p><p>换手机、换电脑要玩同一个号，就在那边点「换号」输入它，进度、好友和借款都跟着走。</p><p class="small">以后在好友页改名下面能看到它，点一下就能复制。知道它的人也能登进来，别随便给人。</p>`,
+      [["复制帐号码", () => { hideCard(); copyCode(S.acct, "帐号码"); }, "hot"], ["知道了", hideCard, ""]]);
+  }
   function renderAcct() {
     const sig = [ONL.on, ONL.err, S.acct, ONL.acctErr, ONL.uid].join("|"); if (sig === acctSig) return; acctSig = sig;
-    $("acctCode").textContent = ONL.on && ONL.uid ? fcode(ONL.uid) : "连上联机后显示";
-    $("acctCopy").disabled = !(ONL.on && ONL.uid);
-    $("acctNote").textContent = ONL.acctErr ? ONL.acctErr : !ONL.on ? "现在没连上联机，进度只存在这个浏览器里。连上以后会显示好友码，换设备输入它就能登回这个号。" : "好友码就是登录码，换手机、换电脑输入它就能登回这个号，好友和借款都在。知道它的人也能登进来，只给信得过的人。";
+    $("acctCode").textContent = acctReady() ? acctShow(S.acct) : "连上联机后显示";
+    $("acctCopy").disabled = !acctReady();
+    $("acctNote").textContent = ONL.acctErr ? ONL.acctErr : !ONL.on ? "现在没连上联机，进度只存在这个浏览器里。连上以后会显示帐号码，换设备输入它就能登回这个号。" : "换手机、换电脑输入帐号码，就能登回这个号，好友和借款都在。知道它的人也能登进来，别随便给人。好友页改名下面也能看到它。";
   }
   function askLogin() {
-    showCard("切换帐号", `<p>输入那个号的好友码，就切过去。现在这个号的进度会先存到云上，随时能切回来。</p><div class="welcome-in"><input id="wAcct" placeholder="比如 ABC234" maxlength="16" autocomplete="off" autocapitalize="characters"></div>${ONL.on && ONL.uid ? `<p class="small">现在这个号的好友码是 <b class="num">${fcode(ONL.uid)}</b>，切走以后想回来，就再输入它。</p>` : ""}`,
+    showCard("切换帐号", `<p>输入那个号的帐号码（12 位），就切过去。帐号码在那个号的好友页改名下面。现在这个号的进度会先存到云上，随时能切回来。</p><div class="welcome-in"><input id="wAcct" placeholder="比如 ABCD-EFGH-JKLM" maxlength="20" autocomplete="off" autocapitalize="characters"></div>${acctReady() ? `<p class="small">现在这个号的帐号码是 <b class="num">${acctShow(S.acct)}</b>，切走以后想回来，就再输入它。</p>` : ""}`,
       [["登录", () => { const v = $("wAcct").value; hideCard(); acctLogin(v); }, "hot"], ["算了", hideCard, ""]]);
   }
   function publishMe(force) {
@@ -4678,6 +4684,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const st = ONL.on ? `<span class="on-dot"></span>已连线，你叫 <b>${esc(S.nick)}</b>` : ONL.err === "off" ? `这个网址还没开联机，只能单机玩。联机版在 <a href="${ONLINE_URL}" target="_blank" rel="noopener">${ONLINE_URL}</a>，在那里打开就有自己的好友码` : ONL.err === "connecting" ? "正在连线……" : esc(ONL.err);
     $("onlStatus").innerHTML = st;
     $("onlMe").hidden = $("onlFrPanel").hidden = !ONL.on; $("onlCodeBox").hidden = false;
+    $("onlAcctBox").hidden = !ONL.on; { const t = acctReady() ? acctShow(S.acct) : "还没传到服务器"; if ($("onlAcct").textContent !== t) $("onlAcct").textContent = t; $("onlAcctCopy").disabled = !acctReady(); }
     $("onlAddBtn").disabled = $("onlCopy").disabled = $("onlAddIn").disabled = !ONL.on;
     if (!ONL.on) $("onlCode").textContent = ONL.err === "connecting" ? "连线中" : "连上联机后显示";
     $("onlCode").classList.toggle("off", !ONL.on);
@@ -4696,7 +4703,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
           <div><b class="pl-rank">${i + 1}</b> <b>${esc(p.name)}</b>${p.bling && /^[^<>&"]{1,4}$/.test(p.bling) ? ` <span class="pl-bling">${p.bling}</span>` : ""}${me ? ` <span class="small">（你）</span>` : ""} <span class="pl-live${live ? " on" : ""}">${live ? "在线" : "离线"}</span></div>
           <div class="small">净资产 <b class="num">${fmt(p.net || 0)}</b>　现金 <b class="num">${fmt(p.cash || 0)}</b></div>
           <div class="small">名声 <b class="num">${fmt(p.fame || 0)}</b>${p.life > 1 ? `　第 ${p.life} 世` : ""}</div>
-          ${me ? `<div class="small pl-mycode" data-copy="${fcode(id)}" role="button" title="点一下复制">我的好友码 <b class="pl-fc pl-copy">${fcode(id)}</b> 登录也用它</div>` : `<div class="small">好友码 <b class="pl-fc">${fcode(id)}</b></div>`}
+          ${me ? `<div class="small pl-mycode" data-copy="${fcode(id)}" role="button" title="点一下复制">我的好友码 <b class="pl-fc pl-copy">${fcode(id)}</b></div>` : `<div class="small">好友码 <b class="pl-fc">${fcode(id)}</b></div>`}
           ${p.late ? `<div class="small down">有 ${p.late} 笔借款逾期没还</div>` : ""}
           ${me ? "" : `<div class="row"><button class="btn hot" data-onl="ask:${esc(id)}">找 TA 借钱</button><button class="btn" data-onl="fdel:${esc(id)}">删除</button></div>`}
         </div></div>`;
@@ -5694,12 +5701,13 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     wipeAll();
   };
   $("restartBtn").onclick = askRestart;
-  $("acctLogin").onclick = () => { const v = $("acctIn").value; if (!acctNorm(v)) { toast("先填好友码", "bad"); return; } $("acctIn").value = ""; acctLogin(v); };
+  $("acctLogin").onclick = () => { const v = $("acctIn").value; if (!acctNorm(v)) { toast("先填帐号码", "bad"); return; } $("acctIn").value = ""; acctLogin(v); };
   $("acctIn").onkeydown = (e) => { if (e.key === "Enter") $("acctLogin").onclick(); };
   $("onlSwitch").onclick = () => $("acctSwitch").onclick();
   $("acctSwitch").onclick = () => { askLogin(); setTimeout(() => { const i = $("wAcct"); if (i) { i.focus(); i.onkeydown = (e) => { if (e.key === "Enter") { const v = i.value; hideCard(); acctLogin(v); } }; } }, 50); };
-  const copyCode = (code) => { try { navigator.clipboard.writeText(code).then(() => toast(`好友码 ${code} 复制好了`, "gold"), () => prompt("复制好友码", code)); } catch (e) { prompt("复制好友码", code); } };
-  $("acctCopy").onclick = () => { if (ONL.on && ONL.uid) copyCode(fcode(ONL.uid)); };
+  copyCode = (code, what = "好友码") => { try { navigator.clipboard.writeText(code).then(() => toast(`${what} ${code} 复制好了`, "gold"), () => prompt("复制" + what, code)); } catch (e) { prompt("复制" + what, code); } };
+  $("acctCopy").onclick = () => { if (acctReady()) copyCode(S.acct, "帐号码"); };
+  $("onlAcct").onclick = $("onlAcctCopy").onclick = () => { if (acctReady()) copyCode(S.acct, "帐号码"); };
   $("onlCode").onclick = () => { if (ONL.on && ONL.uid) copyCode(fcode(ONL.uid)); };
   $("onlPlayers").addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-copy]"); if (b) copyCode(b.dataset.copy); });
   try { const m = sessionStorage.getItem("neon-exchange-msg"); if (m) { sessionStorage.removeItem("neon-exchange-msg"); setTimeout(() => toast(m, "gold"), 800); } } catch (e) {}
@@ -5707,7 +5715,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   if (S.news) { for (const b in NEWS) if (Array.isArray(S.news[b])) { NEWS[b].push(...S.news[b].filter((n) => n && typeof n.text === "string")); } newsN = Math.max(0, ...Object.values(NEWS).flat().map((n) => n.k || 0)); newsSeen = NEWS.world.length ? NEWS.world[0].k : 0; delete S.news; newsDirty = true; }
   if (fresh) {
     warmUp();
-    showCard("霓虹交易所", `本金 5 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、银行，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p><p class="small">以前玩过？可以输入好友码登录旧帐号。</p>`, [["开新号", hideCard, "hot"], ["登录旧帐号", askLogin, ""]]);
+    showCard("霓虹交易所", `本金 5 万，没有关卡，一个帐号一直玩下去。<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、银行，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走。每 4 周一季，排行榜按季比。</p><p class="small">以前玩过？可以输入帐号码登录旧帐号。</p>`, [["开新号", hideCard, "hot"], ["登录旧帐号", askLogin, ""]]);
   } else {
     const gap = (Date.now() - S.savedAt) / 1000;
     if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }

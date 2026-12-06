@@ -38,13 +38,9 @@
       }
     },
     "codes": {
-      ".read": "auth != null",
-      ".indexOn": [
-        "f"
-      ],
+      ".read": false,
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['c', 'f']) && newData.child('c').isString() && newData.child('c').val().length === 12 && newData.child('f').isString() && newData.child('f').val().length === 6"
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()"
       }
     }
   }
