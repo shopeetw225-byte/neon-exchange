@@ -1435,7 +1435,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <h2 class="h-pink">高利贷 <span>什么都不问，要多少给多少。九出十三归</span></h2>
       <p class="info" id="sharkInfo"></p>
       <div class="list" id="sharkList"></div>
-      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，关掉网页也在涨，最多涨到 5 倍。一直不还会被人打，医药费自己出。两三分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
+      <details class="help" style="margin-top:10px"><summary>逾期会怎样？</summary><p class="small">借 10 万，到手 9 万，20 分钟内要还 13 万。逾期以后每分钟再涨 4%，关掉网页也在涨，最多涨到 5 倍。一直不还会被人打，医药费自己出。还钱没有一次还清，也可能被龙哥的人教训一顿。两三分钟内催债的人就会找上门，来得比别的债都勤，手段也更狠，压力涨得最快。</p></details>
     </div>
   </section>
 
@@ -2331,10 +2331,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   let brokeWhy = "", brokeWhyAt = 0;
   function checkBroke(out, reason) {
+    if (S.cash >= 1000 || netWorth() >= 1000) S.brokeHint = false; // 三号：钱回来了，下次归零再提示
     if (Date.now() - brokeWhyAt < 8000 && brokeWhy) reason = brokeWhy;
     if (S.cg || S.stake || spinning || Object.keys(S.pos).length || (S.opts || []).length || S.appr) return;
     if (netWorth() >= 100 || S.cash >= 100) return;
-    bankrupt(reason || "钱全没了", out);
+    // 三号 12-06 倦猫：现金归零不破产重开，可以去打工慢慢挣回来（还款期限到、卖光也还不上的破产照旧，在 collect 里）
+    if (S.brokeHint) return; S.brokeHint = true;
+    const t = `${reason || "钱全没了"}。钱花光了，可以去打工慢慢挣回来`;
+    log(t, "me", "down"); if (out) { out.push(t); return; }
+    toast(t, "bad"); mascotReact("sad", "没事……我们先去打工");
   }
   function buyLic() {
     const n = LICENSES[S.lic]; if (!n || S.peak < n.need || S.cash < n.cost) return;
@@ -4855,6 +4860,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     S.cash -= n; l.owe -= n;
     if (l.owe < 1) { S.loans.splice(S.loans.indexOf(l), 1); log(`还清了${l.name}的钱`, "me"); toast(`还清了${l.name}的钱`, "gold"); mascotReact("happy", "终于还清一家了！"); }
     else toast(`还了${l.name} ${fmt(n)}，还差 ${fmt(l.owe)}`);
+    if (l.owe >= 1) sharkHit(l);
     loanSig = ""; save(); render();
   }
   function settleLoans(out) {
@@ -4909,6 +4915,29 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "地下车库", l: ["车库的灯一盏一盏灭了。", "等你回过神，左手已经打上了石膏。", "挡风玻璃上压着一张纸，写着下一个还款日。"] },
     { t: "出租屋", l: ["门是被踹开的。", "他们走的时候，你在地上躺了很久才爬起来。", "去医院的路上，你一直在算，这一趟要花多少钱。"] },
   ];
+  // 三号：手动还高利贷、这次没还清，有机会挨揍。只限高利贷；同一笔债挨过一次，几分钟内不再来。不写伤势细节，霓霓不在场
+  const SHARK_HIT_P = 0.3, SHARK_HIT_CD = 5 * 60e3;
+  const SHARK_HIT = [
+    { t: "差的那一截", l: ["你把钱放在桌上，龙哥数了两遍。", "「差多少，你自己心里清楚。」", "他朝门口抬了抬下巴，两个人跟着你出了门。", "那天晚上，你是在诊所的长椅上醒过来的。"] },
+    { t: "被扔出交易所", l: ["你刚走进交易所大厅，就被人从后面拽住了衣领。", "他们当着所有人的面，把你连人带包扔出了大门。", "保安看了一眼，转身回去了。", "你在台阶上坐了很久，手一直在抖。"] },
+    { t: "楼梯间", l: ["「十三归，少一分都不行。」", "两个人架着你的胳膊，把你推进了楼梯间。", "门关上以后，外面什么也听不见。", "你扶着墙走下楼的时候，天已经黑了。"] },
+    { t: "城外的路边", l: ["一辆车停在你身边，车门开了。", "「龙哥请你兜个风。」", "车一直开到城外才停，他们把你丢在了路边。", "你走了一夜才走回城里，第二天去医院挂了号。"] },
+    { t: "江边", l: ["他们带你到江边，让你看了很久的江水。", "「还差的那些，下回一起带来。」", "风很大，你回去以后发了两天高烧。"] },
+    { t: "麻将馆后门", l: ["龙哥的麻将馆里烟很大。", "他没抬头，只说了一句，「不够。」", "后面的事你记不太清了，只记得被人从后门扔进了巷子里。", "第二天，你自己去医院拍了片子。"] },
+  ];
+  function sharkHit(l) {
+    if (l.kind !== "shark" || l.owe < 1) return false;
+    const now = Date.now(); if (now - (l.hitAt || 0) < SHARK_HIT_CD || Math.random() >= SHARK_HIT_P) return false;
+    l.hitAt = now; const ev = pick(SHARK_HIT), note = beatFee();
+    S.stress = clamp((S.stress || 0) + 10, 0, 100);
+    const t = `钱没还够，龙哥的人找上了你：${ev.t}。${ev.l[ev.l.length - 1]}`; log(t, "me", "down");
+    mascotReact("panic", pick(BEAT_PET));
+    if (!reduced()) { document.body.classList.add("dun-shake"); setTimeout(() => document.body.classList.remove("dun-shake"), 900); }
+    showCard(ev.t, `<div class="ending-lines">${ev.l.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ev.l.length * 1.1).toFixed(1)}s">${note}。${l.name}那边还差 ${fmt(l.owe)}，一次还清就不会再这样。</p></div>`,
+      [["……", hideCard, ""]]);
+    $("card").classList.add("ending", "dun");
+    return true;
+  }
   const BEAT_PET = ["你怎么伤成这样……疼不疼", "我去给你倒杯热水……", "我们把钱还了好不好……别再被打了", "医生说要养好久……"];
   function beatFee() {
     const fee = Math.min(8e4, 3000 + Math.floor(Math.max(0, S.cash) * 0.15)), paid = Math.min(fee, Math.max(0, Math.floor(S.cash)));
