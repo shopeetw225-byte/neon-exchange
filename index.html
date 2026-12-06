@@ -4036,12 +4036,17 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (!ONL.on || !S.nick) return;
     const now = Date.now(); if (!force && now - ONL.lastPub < 15e3) return;
     ONL.lastPub = now;
-    const late = Object.values(ONL.out).filter((q) => q.status === "funded" && q.claimed && now > q.due).length;
-    ONL.F.set(oRef("players/" + ONL.uid), { name: S.nick, net: Math.round(netWorth()), cash: Math.floor(S.cash), wear: S.wear, acc: S.accOn || "", look: lookStr(), fame: S.fame, late, bling: bestLux(), life: S.life || 1, code: fcode(ONL.uid), friends: myFr(), online: true, at: ONL.F.serverTimestamp() }).catch(() => {});
+    const late = Object.values(ONL.out).filter((q) => q.status === "funded" && q.claimed && now > q.due && !oldLife(q)).length;
+    ONL.F.set(oRef("players/" + ONL.uid), { name: S.nick, net: Math.round(netWorth()), cash: Math.floor(S.cash), wear: S.wear, acc: S.accOn || "", look: lookStr(), fame: S.fame, late, bling: bestLux(), life: S.life || 1, code: fcode(ONL.uid), friends: myFr(), lk: myLk(), end: S.endK || "", online: true, at: ONL.F.serverTimestamp() }).catch(() => {});
   }
   // 我欠别人的（已经到手的），我借出去还没收回的
-  function onlineOwe() { let v = 0; for (const q of Object.values(ONL.out)) if (q.status === "funded" && q.claimed) v += oweOf(q); return v; }
-  function onlineLent() { let v = 0; for (const q of Object.values(ONL.inc)) { if (q.fl && q.fl < (S.life || 1)) continue; if (q.status === "funded") v += q.amt; else if (q.status === "repaid" && !q.paidClaimed) v += q.paid || 0; } return v; }
+  // 每一世一个标记；借到的钱记下是哪一世借的，重开以后上一世的债就跟着没了
+  function myLk() { if (!S.lk) S.lk = Math.random().toString(36).slice(2, 10); return S.lk; }
+  const oldLife = (q) => !!(q.bl && q.bl !== myLk());
+  // 欠我钱的朋友重开了：这笔要不回来了
+  const borrowerGone = (q) => { const p = ONL.players[q.from]; return q.status === "funded" && !!q.bl && !!p && !!p.lk && p.lk !== q.bl; };
+  function onlineOwe() { let v = 0; for (const q of Object.values(ONL.out)) if (q.status === "funded" && q.claimed && !oldLife(q)) v += oweOf(q); return v; }
+  function onlineLent() { let v = 0; for (const q of Object.values(ONL.inc)) { if ((q.fl && q.fl < (S.life || 1)) || borrowerGone(q)) continue; if (q.status === "funded") v += q.amt; else if (q.status === "repaid" && !q.paidClaimed) v += q.paid || 0; } return v; }
   // Firebase 第一次调用可能给 null（本地还没缓存），返回 null 让它拿到服务器上的真值再重试；只有真的改到了才算成功
   async function tx(id, fn) {
     let did = false;
@@ -4068,7 +4073,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       ONL.F.remove(oRef("req/" + id)).catch(() => {});
     }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
   }
-  function checkLenders() { for (const [id, q] of Object.entries(ONL.out)) if (!ONL.busy[id] && lenderReset(q)) voidBorrow(id, q); }
+  function checkLenders() { for (const [id, q] of Object.entries(ONL.out)) if (!ONL.busy[id] && !oldLife(q) && lenderReset(q)) voidBorrow(id, q); }
   function flushVoid() {
     if (!voidQ.length || !$("overlay").hidden || liveGame()) return;
     const v = voidQ.shift(); mascotReact("sad", "钱……没了？");
@@ -4076,12 +4081,16 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   function onOut() {
     for (const [id, q] of Object.entries(ONL.out)) {
-      if (ONL.busy[id]) continue;
+      if (ONL.busy[id] || oldLife(q)) continue;
+      if (q.status === "funded" && q.claimed && !q.bl) { // 旧单子补记是哪一世借的（对方是哪一世也一起补）
+        const up = { bl: myLk() }; if (!q.fl && ONL.players[q.to]) up.fl = ONL.players[q.to].life || 1;
+        ONL.busy[id] = 1; ONL.F.update(oRef("req/" + id), up).catch(() => {}).finally(() => { ONL.busy[id] = 0; }); continue;
+      }
       if (q.status === "funded" && !q.fl && ONL.players[q.to]) { ONL.busy[id] = 1; ONL.F.update(oRef("req/" + id), { fl: ONL.players[q.to].life || 1 }).catch(() => {}).finally(() => { ONL.busy[id] = 0; }); continue; } // 旧单子补记
       if (lenderReset(q)) { voidBorrow(id, q); continue; }
       if (q.status === "funded" && !q.claimed) {
         ONL.busy[id] = 1;
-        tx(id, (c) => { if (c.status !== "funded" || c.claimed) return; c.claimed = true; return c; }).then((r) => {
+        tx(id, (c) => { if (c.status !== "funded" || c.claimed) return; c.claimed = true; c.bl = myLk(); return c; }).then((r) => {
           if (r.committed) { S.cash += q.amt; save(); const t = `${q.toName}借给你 ${fmt(q.amt)}，${q.mins} 分钟内还 ${fmt(oweOf(q))}`; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "朋友真够意思！"); render(); }
         }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
       } else if (q.status === "declined" && (q.decAt || 0) > Date.now() - 864e5) {
@@ -4130,12 +4139,51 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     $("card").classList.add("ending");
   }
   const staleLend = (q) => q.fl && q.fl < (S.life || 1);
+  // 别人重开时的结局，从旁人嘴里听来的，说得隐晦一点
+  const GONE_HEARD = {
+    "s:天台": "听说那天晚上风很大，{n}说上天台透透气，就没有再下来。",
+    "s:末班车": "听说末班车开走以后，站台上只剩下{n}的手机，屏幕还亮着。",
+    "s:桥": "听说第二天早上，江边的桥上有一双{n}的鞋，摆得整整齐齐。",
+    "s:国道": "听说{n}说累了，想找个地方躺一会儿。第二天凌晨，国道封了半天。",
+    "s:海边": "听说{n}买了一张去海边的单程票，傍晚往海边走了，行李都没拿。",
+    "s:山里": "听说{n}关了手机，一个人进了山，后来只找到一件外套。",
+    "s:空座位": "听说第二天开盘，{n}的座位一直空着。TA 重仓的那支股票，那天涨停了。",
+    "s:出租屋": "听说房东敲了三天{n}的门。屋里收拾得很干净，账本每一笔都写得清清楚楚。",
+    "s:语音": "听说{n}给妈妈发了一条四十秒的语音，前面三十多秒，什么声音都没有。",
+    "s:雨夜": "听说那天晚上下了很大的雨，{n}说出去买包烟，没有带伞。",
+    "s:朋友圈": "{n}最后发了一条朋友圈，只有一张夜景，没有配字。点赞一直停在十一个。",
+    "s:钥匙": "听说{n}把家里的钥匙放在了门口的地垫下面，旁边压着一张字条。",
+    "s:最后一单": "听说{n}凌晨三点挂了最后一笔单，那笔单子一直没有成交。",
+    bad: "听说{n}借光了爸妈的棺材本，那一晚说去楼顶抽根烟，然后再也没有回来。",
+    bk: "听说{n}破产了，被债主连人带铺盖扔出了交易所，之后就没了消息。",
+    wipe: "听说{n}把过去的一切都清空了，换了号码，谁也联系不上。",
+    good: "听说{n}把钱全捐了，去过自己的日子了。",
+  };
+  const goneQ = [];
+  function addGone(n, end, owe) { const g = goneQ.find((x) => x.n === n); if (g) { g.owe += owe; g.k += 1; } else goneQ.push({ n, end, owe, k: 1 }); }
+  function flushGone() {
+    if (!goneQ.length || !$("overlay").hidden || liveGame()) return;
+    const g = goneQ.shift(), n = esc(g.n); mascotReact("sad", "……");
+    const lines = [`${n}已经重开了。`, (GONE_HEARD[g.end] || "听说{n}有很久没跟人说过话了，后来就再也联系不上。").split("{n}").join(n), `${n}就这样结束了这一生。`, `TA 欠你的 <b class="num">${fmt(g.owe)}</b>${g.k > 1 ? `（${g.k} 笔）` : ""}，再也要不回来了。`];
+    showCard(`${n}重开了`, `<div class="ending-lines">${lines.map((x, k) => `<p style="animation-delay:${(k * 1.3).toFixed(1)}s">${x}</p>`).join("")}</div>`, [["……", hideCard, ""]]);
+    $("card").classList.add("ending");
+  }
   function onInc() {
     for (const [id, q] of Object.entries(ONL.inc)) {
       if ((q.status === "funded" || q.status === "repaid") && staleLend(q)) { // 上一世借出去的：标作废，让对方那边扣钱
         if (ONL.busy[id]) continue; ONL.busy[id] = 1;
         if (q.status === "repaid") ONL.F.remove(oRef("req/" + id)).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
         else tx(id, (c) => { if (c.status !== "funded") return; c.status = "void"; return c; }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
+        continue;
+      }
+      if (borrowerGone(q)) { // 欠我钱的人重开了：钱要不回来了
+        if (ONL.busy[id]) continue; ONL.busy[id] = 1; const end = (ONL.players[q.from] || {}).end || "";
+        tx(id, (c) => { if (c.status !== "funded") return; c.status = "gone"; return c; }).then((r) => {
+          if (!r.committed) return;
+          const owe = oweOf(q); loss(q.amt); addGone(q.fromName, end, owe);
+          log(`${q.fromName}重开了，TA 欠你的 ${fmt(owe)} 要不回来了`, "me", "down"); save(); onlSig = ""; render();
+          ONL.F.remove(oRef("req/" + id)).catch(() => {});
+        }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
         continue;
       }
       if (q.status === "declined" && (q.hzN || 0) > ((S.hzSeen || {})[id] || 0)) { // 被骚扰
@@ -4160,7 +4208,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (amt < 100) { toast("填一下要借多少，比如 5000、1.5万", "bad"); return; }
     const mine = Object.values(ONL.out).filter((q) => q.to === ONL.target);
     if (mine.some((q) => q.status === "pending")) { toast(`上一笔还在等${p.name}回复，等 TA 回了再借`, "bad"); return; }
-    if (mine.filter((q) => q.status === "funded").length >= FR_MAX) { toast(`已经欠${p.name} ${FR_MAX} 笔了，先还掉一笔再借`, "bad"); return; }
+    if (mine.filter((q) => q.status === "funded" && !oldLife(q)).length >= FR_MAX) { toast(`已经欠${p.name} ${FR_MAX} 笔了，先还掉一笔再借`, "bad"); return; }
     const r = ONL.F.push(oRef("req"));
     ONL.F.set(r, { from: ONL.uid, fromName: S.nick, to: ONL.target, toName: p.name, amt, rate: ONL.rate, mins: ONL.mins, status: "pending", at: ONL.F.serverTimestamp() })
       .then(() => { toast(`已经问${p.name}借 ${fmt(amt)}，等他回复`); log(`问${p.name}借 ${fmt(amt)}`, "me"); })
@@ -4228,7 +4276,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   let onlSig = "";
   function onlineAlert() {
     const now = Date.now();
-    return (ONL.on && Object.keys(ONL.players).some((id) => theyAdded(id) && !myFr()[id] && !myIgn()[id])) || Object.values(ONL.inc).some((q) => q.status === "pending") || Object.values(ONL.out).some((q) => q.status === "funded" && q.claimed && now > q.due);
+    return (ONL.on && Object.keys(ONL.players).some((id) => theyAdded(id) && !myFr()[id] && !myIgn()[id])) || Object.values(ONL.inc).some((q) => q.status === "pending") || Object.values(ONL.out).some((q) => q.status === "funded" && q.claimed && now > q.due && !oldLife(q));
   }
   function renderOnline(now) {
     const st = ONL.on ? `<span class="on-dot"></span>已连线，你叫 <b>${esc(S.nick)}</b>` : ONL.err === "off" ? `这个网址还没开联机，只能单机玩。联机版在 <a href="${ONLINE_URL}" target="_blank" rel="noopener">${ONLINE_URL}</a>，在那里打开就有自己的好友码` : ONL.err === "connecting" ? "正在连线……" : esc(ONL.err);
@@ -4258,11 +4306,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       }).join("") : `<p class="small">还没有好友。把上面的好友码发给朋友，或者点「复制邀请」把链接发过去，对方打开就会收到你的邀请。</p>`;
       const tp = ONL.players[ONL.target];
       $("onlForm").hidden = !(ONL.on && tp && ONL.target !== ONL.uid);
-      if (tp) { const ow = Object.values(ONL.out).filter((q) => q.to === ONL.target && q.status === "funded" && q.claimed); $("onlFormTo").textContent = `找 ${tp.name} 借钱${ow.length ? `（已欠 TA ${ow.length} 笔，共 ${fmt(ow.reduce((v, q) => v + oweOf(q), 0))}）` : ""}`; }
+      if (tp) { const ow = Object.values(ONL.out).filter((q) => q.to === ONL.target && q.status === "funded" && q.claimed && !oldLife(q)); $("onlFormTo").textContent = `找 ${tp.name} 借钱${ow.length ? `（已欠 TA ${ow.length} 笔，共 ${fmt(ow.reduce((v, q) => v + oweOf(q), 0))}）` : ""}`; }
       const inc = Object.entries(ONL.inc), out = Object.entries(ONL.out);
       const due = (q) => q.status === "funded" ? `<span data-odue="${q.due}"></span>` : "";
       $("onlInc").innerHTML = inc.length ? inc.map(([id, q]) => {
-        if (staleLend(q)) return "";
+        if (staleLend(q) || borrowerGone(q)) return "";
         const n = esc(q.fromName), d = `借 ${fmt(q.amt)}，${q.mins} 分钟后还 ${fmt(oweOf(q))}（利息 ${Math.round((q.rate || 0) * 100)}%）`;
         if (q.status === "pending") return `<div class="item"><div><b>${n}</b> 想找你借钱<div class="small">${d}</div></div><div class="row"><button class="btn gold" data-onl="acc:${id}" ${S.cash < q.amt ? "disabled" : ""}>借给 TA</button><button class="btn" data-onl="dec:${id}">不借</button></div></div>`;
         if (q.status === "funded") { const late = now > q.due, cd = (q.actAt || 0) + ACT_CD - now;
@@ -4276,7 +4324,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         if (q.status === "declined") { const cd = (q.hzAt || 0) + HZ_CD - now;
           return `<div class="item"><div><b>${n}</b> 不肯借你 ${fmt(q.amt)}<div class="small">${q.hzN ? `已经骚扰了 ${q.hzN} 次` : "不借？那就一直骚扰 TA"}</div></div><div class="row"><button class="btn hot" data-onl="hz:${id}" ${cd > 0 ? "disabled" : ""}>${cd > 0 ? `${Math.ceil(cd / 1000)} 秒后再骚扰` : "骚扰 TA"}</button><button class="btn" data-onl="drop:${id}">算了</button></div></div>`; }
         if (q.status === "pending") return `<div class="item"><div>问 <b>${n}</b> 借 ${fmt(q.amt)}<div class="small">等 TA 回复，${q.mins} 分钟内还，利息 ${Math.round((q.rate || 0) * 100)}%</div></div><button class="btn" data-onl="drop:${id}">撤回</button></div>`;
-        if (q.status === "funded" && q.claimed) return `<div class="item${now > q.due ? " late" : ""}"><div>欠 <b>${n}</b> <b class="num">${fmt(oweOf(q))}</b><div class="small">借了 ${fmt(q.amt)}，${due(q)}</div></div><button class="btn gold" data-onl="pay:${id}" ${S.cash < oweOf(q) ? "disabled" : ""}>还钱</button></div>`;
+        if (q.status === "funded" && q.claimed && !oldLife(q)) return `<div class="item${now > q.due ? " late" : ""}"><div>欠 <b>${n}</b> <b class="num">${fmt(oweOf(q))}</b><div class="small">借了 ${fmt(q.amt)}，${due(q)}</div></div><button class="btn gold" data-onl="pay:${id}" ${S.cash < oweOf(q) ? "disabled" : ""}>还钱</button></div>`;
         return "";
       }).join("") : `<p class="small">你没欠朋友钱。</p>`;
       document.querySelectorAll("[data-onl]").forEach((b) => { const [k, ...r] = b.dataset.onl.split(":"); b.onclick = () => onlAction(k, r.join(":")); });
@@ -4530,6 +4578,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const e = pick(STRESS_ENDS), lines = [...e.l, ...STRESS_AFTER];
     const lost = Math.floor(S.fame * 0.5); S.fame -= lost; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
     for (const i in S.pos) sellAll(i, true); closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1;
+    S.endK = "s:" + e.t;
     log(`被债压垮了。这一世到此为止，名声扣掉 ${lost}`, "me", "down"); griefUntil = Date.now() + 5 * 60e3; mascotReact("sad", "……");
     showCard(e.t, `<div class="ending-lines">${lines.map((x, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">名声扣掉 ${lost}。游戏里可以重来，现实里不能。如果你正被债务压得喘不过气，请一定告诉家人朋友，或者打心理援助热线，债可以慢慢还，总有人愿意帮你。</p></div>`,
       [["你已重来新的一世", () => { hideCard(); rebirthCard(""); }, "hot"]]);
@@ -4617,6 +4666,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   /* 破产、捐款转生、赛季 */
   function resetRun() {
+    S.lk = "";
     S.futs = [];
     S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = MILESTONES.filter((m) => m[0] <= S.cash).length; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
@@ -4648,7 +4698,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const bad = parentGone() || (parentsOwe() > 0 && (coffinDrained() || parentsOwe() >= 3e4));
     const lostFame = Math.floor(S.fame * (bad ? 0.5 : 0.3));
     S.fame -= lostFame; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
-    const peak = S.peak; closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1;
+    const peak = S.peak; closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; S.endK = bad ? "bad" : "bk";
     for (const [id] of FR_NAMES) frOf(id).trust = -2;
     const t = `${reason}，破产了。这一世最高做到 ${fmt(peak)}。名声被扣掉 ${lostFame}，留下一次失信记录，亲戚朋友都不太想理你了。`;
     log(t, "me", "down"); mascotReact("panic", "呜……");
@@ -4660,7 +4710,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const RESTART_CLEAN = ["你没有欠谁的钱。", "只是那段日子，你很久没有跟人说过话了。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
   function restartLife() {
     hideCard();
-    const owe = owedAll(), parents = parentsOwe() > 0, e = pick(STRESS_ENDS);
+    const owe = owedAll(), parents = parentsOwe() > 0, e = pick(STRESS_ENDS); S.endK = "s:" + e.t;
     const after = owe > 0 ? [`你还欠着 ${fmt(owe)}。债没有跟着你消失。`, parents ? "爸妈的棺材本，再也没有人还了。" : "手机里，还有几十条没有读的消息。", `${pn()}在门口等了很久很久。`, "这一世，到此为止了。"] : RESTART_CLEAN.map((x) => x.replace("霓霓", pn()));
     for (const i in S.pos) sellAll(i, true); closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; save();
     mascotReact("sad", "……");
@@ -4695,7 +4745,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function prestige() {
     if (netWorth() < 1e6 || oweForRebirth() > 0) return;
     for (const i in S.pos) sellAll(i, true); // 先按成交价卖掉再算，大单推高的那点不算数
-    const net = netWorth(), g = famGain(net); S.fame += g; S.prestiges += 1;
+    const net = netWorth(), g = famGain(net); S.fame += g; S.prestiges += 1; S.endK = "good";
     closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; save();
     log(`把 ${fmt(net)} 全捐了，名声 +${g}，转生成第 ${S.life} 世`, "me", "up");
     let k = Math.floor(Math.random() * GOOD_ENDS.length); if (k === S.lastGood) k = (k + 1) % GOOD_ENDS.length; S.lastGood = k;
@@ -4732,7 +4782,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     stepWork(dt);
     if (S.debt > 0) { const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); S.debt += add; loss(add); }
-    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); tickSick(); publishMe(false); pushCloud(false);
+    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(60, 100); randomNews(); }
@@ -5178,7 +5228,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   let wipeArmed = 0;
   function wipeAll() {
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    const nick = S.nick, acct = S.acct; S = newState(); S.nick = nick; S.acct = acct; warmUp(); lastSig = ""; quoteSig = ""; posSig = ""; optSig = ""; spSig = ""; applyMascotVis(); placeMascot();
+    const nick = S.nick, acct = S.acct; S = newState(); S.nick = nick; S.acct = acct; S.endK = "wipe"; warmUp(); lastSig = ""; quoteSig = ""; posSig = ""; optSig = ""; spSig = ""; applyMascotVis(); placeMascot();
     $("wipe").textContent = "清空存档"; for (const b in NEWS) NEWS[b].length = 0; newsDirty = true; $("apprReveal").hidden = true; save(); render();
     rebirthCard("全部清空了，一切从零开始。");
   }
