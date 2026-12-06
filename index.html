@@ -4169,7 +4169,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (r.strikes < tol) return false;
     r.cut = true; r.say = pick(COFFIN_IDS.includes(id) ? CUT_PARENT : CUT_LINES);
     const t = `${f.name}跟你断绝关系了：「${r.say}」`;
-    log(t, "me", "down"); toast(t, "bad"); mascotReact("sad", `${f.name}不理我们了……`);
+    log(t, "me", "down"); toast(t, "bad"); mascotReact("sad", COFFIN_IDS.includes(id) ? "家里人不理我们了……" : ["yi", "ge"].includes(id) ? "亲戚不理我们了……" : `${f.name}不理我们了……`);
     return true;
   }
   function rollFriendMap() {
@@ -4238,7 +4238,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     mascotReact("happy", `借到 ${fmt(amt)} 了！`);
     if (cf) {
       cf.left -= amt;
-      if (cf.left < 500) { cf.left = 0; cf.gone = true; const t = `${f.name}的棺材本被你借光了，家里一分钱都没有了`; log(t, "me", "down"); toast(t, "bad"); mascotReact("panic", "那是爸妈养老的钱啊……"); }
+      if (cf.left < 500) { cf.left = 0; cf.gone = true; const t = `${f.name}的棺材本被你借光了，家里一分钱都没有了`; log(t, "me", "down"); toast(t, "bad"); mascotReact("panic", "那是家里老人养老的钱啊……"); }
       else if (cf.left < cf.max * 0.3) toast(`${f.name}说，这已经是家里最后的钱了`, "bad");
     }
     if (owedBefore && !f.gift) strike(id, "again");
@@ -4826,6 +4826,63 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     ["你在网上搜了一整晚，越搜越怕。", "第二天一早去了医院，排在一群不说话的人中间。", "化验单出来，医生说还好发现得早。"],
     ["那几天你谁也不想见。", "药很贵，打针更贵。", "你把那身衣服扔了。"],
   ];
+  /* 女儿要钱（12-06 倦猫）：日常开销随机冒出来。台词不带任何称呼，不知道玩家是男是女。金额固定，一万以内，不买穿的
+     k：学校、兴趣、生病、磕碰、日常、交费；ok：付不起时她说的懂事话 */
+  const KID_ASK = [
+    { k: "学校", a: 180, l: "今天老师说下周要交资料费，每个人都要交", ok: "没关系，我先跟老师说晚几天交" },
+    { k: "学校", a: 65, l: "美术课要用的水彩笔用完了，老师说下节课要带新的", ok: "没事，我先跟同桌借着用" },
+    { k: "学校", a: 260, l: "学校组织去科技馆春游，报名费明天要交", ok: "那我这次不去了，在学校看书也挺好的" },
+    { k: "学校", a: 240, l: "书包的拉链坏了，书老是掉出来，想换一个新书包", ok: "我先用别针别一下，还能用" },
+    { k: "学校", a: 138, l: "老师推荐了一套练习册，班上好多同学都买了", ok: "没关系，我把题抄下来做也一样" },
+    { k: "兴趣", a: 3600, l: "舞蹈班这学期的学费要续了，老师问我还上不上", ok: "那这学期先停一停，我在家自己跳" },
+    { k: "兴趣", a: 880, l: "钢琴老师说我进步很快，下个月可以去考级，报名要交钱", ok: "那我明年再考，正好多练一练" },
+    { k: "生病", a: 1200, l: "我头好烫，量了一下三十九度，想去医院", ok: "那我先吃退烧药，睡一觉看看" },
+    { k: "生病", a: 1600, l: "牙好疼，晚上都睡不着，医生说要补两颗", ok: "我先少吃糖，忍一忍就好了" },
+    { k: "生病", a: 900, l: "看黑板越来越模糊了，老师让我去配眼镜", ok: "没事，我跟老师说坐到第一排去" },
+    { k: "磕碰", a: 750, l: "体育课摔了一跤，膝盖流了好多血，校医说要去缝针", ok: "校医先帮我包起来了，应该不要紧的" },
+    { k: "磕碰", a: 2300, l: "下课跑太快撞到门框，手腕肿起来了，要去拍片子", ok: "我先冰敷一下，说不定明天就消了" },
+    { k: "磕碰", a: 980, l: "不小心把同学的手表碰掉了，摔坏了，老师说要赔", ok: "我先跟同学好好道个歉，钱以后再赔" },
+    { k: "日常", a: 199, l: "台灯一闪一闪的，晚上写作业眼睛好酸", ok: "那我趁天还亮先把作业写完" },
+    { k: "日常", a: 120, l: "好朋友过生日，大家都送了礼物，我也想送一个", ok: "那我自己画一张贺卡送她" },
+    { k: "日常", a: 560, l: "自行车链条断了，推去修车铺，师傅说要换好几个零件", ok: "没事，我这几天走路去上学" },
+    { k: "交费", a: 1500, l: "学校这学期的午饭钱要交了，不交就只能带饭", ok: "那我每天自己带饭，我会做蛋炒饭了" },
+    { k: "交费", a: 2800, l: "托管班下个月的费用要交了，老师说这周截止", ok: "那我放学就自己回家，会锁好门的" },
+    { k: "生病", a: 4500, l: "过敏又犯了，全身起红疹子，医生开了一个疗程的药", ok: "我先忍着不挠，过几天应该会好" },
+    { k: "生病", a: 8600, l: "肚子疼了一整晚，医生说是急性肠胃炎，要住院观察两天", ok: "那我先回家躺着，喝点热水" },
+  ];
+  const KID_THANKS = ["谢谢！我会好好用的！", "太好啦！谢谢！", "嘿嘿，我就知道！"];
+  const KID_BAD_P = 0.6; // 有钱不给，六成倒霉（倦猫：「而且概率高于五十」）
+  const addStress = (n) => { S.stress = clamp((S.stress || 0) + n, 0, 100); };
+  const addBad = (by) => { const now = Date.now(); S.bad = { until: Math.max(isBad() ? S.bad.until : 0, now + 864e5), by }; }; // 跟被投屎、被揍同一个倒霉，一天
+  const kidPick = () => { const w = KID_ASK.map((x) => 1 / Math.sqrt(x.a)), t = w.reduce((a, b) => a + b, 0); let r = Math.random() * t; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return KID_ASK[i]; } return KID_ASK[0]; }; // 小钱常见、大钱少见
+  let kidSeen = 0, kidLife = null, kidLifeAt = 0;
+  const kidNext = (now) => { S.kidAt = now + rnd(40, 140) * 60e3; };
+  function tickKid() {
+    const now = Date.now();
+    if (kidLife !== null && S.life !== kidLife) kidLifeAt = now; // 刚结局、刚重开
+    kidLife = S.life;
+    if (!S.kidAt || ((!kidSeen || now - kidSeen > 60e3) && now > S.kidAt)) kidNext(now); // 第一次、或关着网页时到点了：不补发，重新排
+    kidSeen = now;
+    if (now < S.kidAt) return;
+    if (!$("overlay").hidden || S.tab === "casino" || liveGame() || S.cg || now < griefUntil || now - kidLifeAt < 5 * 60e3) { S.kidAt = now + rnd(1, 3) * 60e3; return; }
+    kidNext(now); kidAsk();
+  }
+  function kidAsk(x) {
+    x = x || kidPick();
+    const amt = x.a, can = S.cash >= amt, hurt = x.k === "生病" || x.k === "磕碰", st = hurt ? 8 : 5;
+    const give = () => { if (S.cash < amt) return; S.cash -= amt; hideCard(); log(`给了${pn()} ${fmt(amt)}（${x.k}）`, "me"); mascotReact("happy", pick(KID_THANKS)); save(); };
+    const no = () => {
+      hideCard(); const b = Math.random() < KID_BAD_P; if (b) addBad(pn());
+      log(`没给${pn()}那 ${fmt(amt)}${b ? "，心里一直过意不去，倒霉了一整天" : ""}`, "me", "down");
+      if (b) toast("心里一直过意不去，倒霉一整天：鉴宝、赌场更难赢，亲友更难借到钱", "bad");
+      mascotReact("sad", "……嗯，好吧"); save();
+    };
+    const cant = () => { addStress(st); hideCard(); log(`拿不出 ${fmt(amt)} 给${pn()}，压力 +${st}`, "me", "down"); mascotReact("sad", x.ok); save(); };
+    showCard(`${pn()}有事找你`, `<p>${pn()}凑过来，小声说：「${x.l}。」</p><p>要 <b class="num">${fmt(amt)}</b>。</p>` +
+      (can ? "" : `<p class="small" style="color:#ff7a8e">现金还差 ${fmt(amt - Math.floor(S.cash))}。拿不出来的话压力 +${st}。</p>`),
+      can ? [["给她", give, "gold"], ["不给", no, ""]] : [["现在拿不出来", cant, ""]]);
+    mascotReact("think", x.l);
+  }
   function tickSick() {
     if (!S.sick || Date.now() < S.sick.at || !$("overlay").hidden || liveGame()) return;
     const fee = S.sick.fee; S.sick = null;
@@ -5270,7 +5327,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     stepWork(dt);
     if (S.debt > 0) { let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); }
     if (S.bkBase > 0 && !(S.debt > 0)) { S.bkBase = 0; S.bkAt = 0; const t = "破产欠银行的钱还清了，银行又肯借钱给你了"; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "还清啦！"); }
-    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); publishMe(false); pushCloud(false);
+    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); tickKid(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(60, 100); randomNews(); }
