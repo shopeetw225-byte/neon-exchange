@@ -929,6 +929,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 /* 二号：「最多 X」按钮 */
 .btn.amt-max { white-space: nowrap; font-size: 12px; padding: 4px 10px; flex: none; }
 .nw-amt { white-space: nowrap; } /* 二号：金额跟单位不拆开 */
+/* 二号 12-06：弹珠台、翻宝箱 */
+canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; margin: 6px 0 8px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,231,168,.25); border-radius: 6px; }
+.chest { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; max-width: 320px; margin: 6px 0 10px; }
+.ch { aspect-ratio: 1; min-height: 40px; padding: 0; border-radius: 6px; border: 1px solid #8a7044; background: linear-gradient(180deg, #4a3526, #2e2017); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.ch:disabled { cursor: default; }
+.ch.ok { background: linear-gradient(180deg, #fff1b8, #ffd27a); }
+.ch.bad { background: #1a1210; color: #9a8a7a; font: 700 14px var(--font-num); }
+.ch.hit { background: #7a1424; color: #fff; box-shadow: 0 0 10px rgba(255,79,123,.7); }
+#pkRisk, #chN { margin-bottom: 6px; }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1394,6 +1403,24 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       </div>
       <div class="res" id="hlRes"></div>
       <details class="help"><summary>规则</summary><p class="small">A 最小，K 最大，一样大算输，越难猜的方向赔得越多，连着猜对能滚很大，一次猜错全没</p></details>
+    </div>
+    <div class="panel" data-cg="plinko" hidden>
+      <h2 class="h-pink">弹珠台</h2>
+      <div class="seg" id="pkRisk"></div>
+      <canvas id="plinko" width="400" height="300" aria-label="弹珠台"></canvas>
+      <div class="row"><button class="btn hot" id="pkGo">投一颗珠子</button></div>
+      <div class="res" id="pkRes"></div>
+      <details class="help"><summary>规则</summary><p class="small">珠子穿过 8 排钉子落进底下的格子，拿回押注乘格子上的倍数，两边高中间低，高风险两边更高，中间更低</p></details>
+    </div>
+
+    <div class="panel" data-cg="chest" hidden>
+      <h2 class="h-pink">翻宝箱</h2>
+      <div class="seg" id="chN"></div>
+      <div class="small" id="chInfo"></div>
+      <div class="chest" id="chest"></div>
+      <div class="row"><button class="btn hot" id="chGo">开一局</button><button class="btn gold" id="chOut" hidden>收手</button></div>
+      <div class="res" id="chRes"></div>
+      <details class="help"><summary>规则</summary><p class="small">25 个箱子里藏着几个空箱，每翻开一个好箱倍数就往上加，随时可以收手拿钱，翻到空箱这把就输了，空箱越多涨得越快，最高 1000 倍</p></details>
     </div>
   </section>
 
@@ -2901,7 +2928,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
 
   /* 赌场通用 */
-  const CG = [["wheel", "轮盘"], ["dice", "骰宝"], ["slot", "老虎机"], ["bj", "二十一点"], ["rocket", "妖股火箭"], ["bac", "百家乐"], ["horse", "赛马"], ["scratch", "刮刮乐"], ["hilo", "猜大小牌"]];
+  const CG = [["wheel", "轮盘"], ["dice", "骰宝"], ["slot", "老虎机"], ["bj", "二十一点"], ["rocket", "妖股火箭"], ["bac", "百家乐"], ["horse", "赛马"], ["scratch", "刮刮乐"], ["hilo", "猜大小牌"], ["plinko", "弹珠台"], ["chest", "翻宝箱"]];
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function addWager(v) {
     const before = vipLv(); S.wagered += v;
@@ -3190,10 +3217,105 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     $("hlDeal").hidden = !!c; $("hlDeal").disabled = !!S.cg; $("hlHi").hidden = $("hlLo").hidden = $("hlOut").hidden = !c;
     if (c) { const mh = hlMult(c.card.r, true), ml = hlMult(c.card.r, false); $("hlHi").textContent = mh ? `猜大 ×${mh.toFixed(2)}` : "猜大（不可能）"; $("hlLo").textContent = ml ? `猜小 ×${ml.toFixed(2)}` : "猜小（不可能）"; $("hlHi").disabled = !mh; $("hlLo").disabled = !ml; $("hlOut").textContent = `收手拿 ${fmt(c.pot)}`; }
   }
+  /* 二号 12-06 弹珠台：8 排钉子，每排左右各一半，落进 9 格；两边倍数高中间低。回本率 低风险 0.913、高风险 0.916 */
+  const PK_ROWS = 8, PK = { low: [5, 2, 1.2, 0.8, 0.5, 0.8, 1.2, 2, 5], high: [25, 4, 1.3, 0.3, 0.2, 0.3, 1.3, 4, 25] };
+  let pkAnim = 0, pkSig = "", pkLastK = -1;
+  const pkGeom = (cv) => { const W = cv.width, H = cv.height, dx = W / 10, top = 26, dy = (H - 92) / (PK_ROWS - 1); return { W, H, dx, cx: W / 2, top, dy, slotY: top + (PK_ROWS - 1) * dy + 24 }; };
+  function drawPlinko(ball, hitK) {
+    const cv = $("plinko"); if (!cv || !cv.getContext) return; const g = cv.getContext("2d"), G = pkGeom(cv), t = PK[S.pkRisk || "low"];
+    g.clearRect(0, 0, G.W, G.H);
+    g.fillStyle = "rgba(255,231,168,.75)";
+    for (let r = 0; r < PK_ROWS; r++) for (let i = -1; i <= r + 1; i++) { const x = G.cx + (i - r / 2) * G.dx; if (x < 6 || x > G.W - 6) continue; g.beginPath(); g.arc(x, G.top + r * G.dy, 3, 0, Math.PI * 2); g.fill(); }
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 12px sans-serif";
+    t.forEach((m, k) => {
+      const x = G.cx + (k - PK_ROWS / 2) * G.dx, on = k === hitK;
+      g.fillStyle = m >= 4 ? "#ff4f7b" : m >= 1.2 ? "#ffb347" : m >= 1 ? "#c9a25a" : "#5a4636";
+      g.globalAlpha = hitK >= 0 && !on ? 0.55 : 1; g.fillRect(x - G.dx / 2 + 2, G.slotY, G.dx - 4, 26); g.globalAlpha = 1;
+      if (on) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(x - G.dx / 2 + 2, G.slotY, G.dx - 4, 26); }
+      g.fillStyle = m >= 1 ? "#2a1a08" : "#ffe7a8"; g.fillText("×" + m, x, G.slotY + 13);
+    });
+    if (ball) { g.fillStyle = "#fff"; g.shadowColor = "#ff9ad0"; g.shadowBlur = 10; g.beginPath(); g.arc(ball.x, ball.y, 6, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0; }
+  }
+  function dropPlinko() {
+    if (S.cg || pkAnim) return;
+    const stake = takeBet("pkRes"); if (!stake) return;
+    const risk = S.pkRisk || "low", t = PK[risk], roll = () => Array.from({ length: PK_ROWS }, () => (Math.random() < 0.5 ? 1 : 0)), sum = (p) => p.reduce((a, b) => a + b, 0);
+    let path = roll(); if (t[sum(path)] > 1 && jinx()) path = roll(); // 倒霉时赢的那把重抽一次
+    const k = sum(path), m = t[k];
+    S.cg = { g: "plinko", stake, ret: Math.floor(stake * m), m, k, path, risk }; $("pkRes").textContent = ""; render();
+    const done = () => {
+      const c = S.cg; pkLastK = k; pkSig = ""; if (!c || c.g !== "plinko") { render(); return; }
+      $("pkRes").innerHTML = `落在 ×${m}，` + winTxt(c);
+      if (m >= 25) toast(`弹珠台 ×${m}，拿回 ${fmt(c.ret)}`, "gold");
+      settleCg();
+    };
+    const cv = $("plinko"); if (reduced() || !cv || !cv.getContext) { drawPlinko(null, k); done(); return; }
+    const G = pkGeom(cv), pts = [{ x: G.cx, y: 4 }]; let j = 0;
+    for (let r = 0; r < PK_ROWS; r++) { pts.push({ x: G.cx + (j - r / 2) * G.dx, y: G.top + r * G.dy - 9 }); j += path[r]; }
+    pts.push({ x: G.cx + (j - PK_ROWS / 2) * G.dx, y: G.slotY + 13 });
+    const seg = 125, t0 = performance.now(), end = pts.length - 1; pkAnim = 1;
+    const step = (now) => {
+      const u = Math.max(0, Math.min(end, (now - t0) / seg)), i = Math.min(end - 1, Math.floor(u)), f = u - i, a = pts[i], b = pts[i + 1];
+      const hop = i > 0 && i < end - 1 ? Math.sin(f * Math.PI) * 10 : 0;
+      drawPlinko({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f - hop }, u >= end ? k : -1);
+      if (u < end) requestAnimationFrame(step); else { pkAnim = 0; done(); }
+    };
+    requestAnimationFrame(step);
+  }
+  function renderPlinko() {
+    $("pkGo").disabled = !!S.cg || spinning || S.stake > 0 || !!pkAnim;
+    [...$("pkRisk").children].forEach((b) => { b.disabled = !!S.cg || !!pkAnim; });
+    if (pkAnim) return; // 播动画时不重画，免得闪
+    const sig = (S.pkRisk || "low") + "|" + pkLastK; if (sig === pkSig) return; pkSig = sig; drawPlinko(null, pkLastK);
+  }
+
+  /* 二号 12-06 翻宝箱：25 格藏 3～5 个空箱，翻开 k 个好箱的倍数 = 0.92 × C(25,k)/C(25-空箱,k)，最高 1000 倍；什么时候收手回本率都是 0.92 */
+  const CH_H = 0.92, CH_CAP = 1000;
+  const chC = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+  const chMult = (n, k) => Math.min(CH_CAP, CH_H * chC(25, k) / chC(25 - n, k));
+  let chSig = "", chView = null;
+  function chReveal(c, hit) {
+    const rest = []; for (let i = 0; i < 25; i++) if (!c.open.includes(i) && i !== hit) rest.push(i);
+    for (let k = rest.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [rest[k], rest[j]] = [rest[j], rest[k]]; }
+    chView = { open: [...c.open], hit, empties: (hit >= 0 ? [hit] : []).concat(rest.slice(0, c.n - (hit >= 0 ? 1 : 0))) }; chSig = "";
+  }
+  function chStart() {
+    if (S.cg) return; const stake = takeBet("chRes"); if (!stake) return;
+    S.cg = { g: "chest", stake, n: S.chN || 3, open: [], pot: stake, ret: 0 }; chView = null; chSig = "";
+    $("chRes").textContent = "挑一个箱子翻开"; render();
+  }
+  function chPick(i) {
+    const c = S.cg; if (!c || c.g !== "chest" || c.open.includes(i)) return;
+    const left = 25 - c.open.length; let bad = Math.random() < c.n / left; if (!bad && jinx()) bad = Math.random() < c.n / left; // 倒霉时好箱重抽一次
+    if (bad) { c.ret = 0; chReveal(c, i); $("chRes").innerHTML = "翻到空箱，" + winTxt(c); settleCg(); return; }
+    c.open.push(i); const k = c.open.length, m = chMult(c.n, k); c.pot = Math.floor(c.stake * m);
+    if (k >= 25 - c.n || m >= CH_CAP) { c.ret = c.pot; chReveal(c, -1); $("chRes").innerHTML = (m >= CH_CAP ? `到顶 ×${CH_CAP}，` : "好箱全翻完了，") + winTxt(c); toast(`翻宝箱 ×${m.toFixed(2)}，拿回 ${fmt(c.ret)}`, "gold"); settleCg(); return; }
+    $("chRes").innerHTML = `好箱！桌上滚到 <b class="num">${fmt(c.pot)}</b>`;
+    if (m >= 20) mascotReact("star", "要不……收手吧？");
+    save(); render();
+  }
+  function chCash() { const c = S.cg; if (!c || c.g !== "chest" || !c.open.length) return; c.ret = c.pot; chReveal(c, -1); $("chRes").innerHTML = "收手，" + winTxt(c); settleCg(); }
+  function renderChest() {
+    const c = S.cg && S.cg.g === "chest" ? S.cg : null, busy = !!S.cg || spinning || S.stake > 0;
+    $("chGo").hidden = !!c; $("chGo").disabled = busy; $("chOut").hidden = !c;
+    if (c) { $("chOut").disabled = !c.open.length; const t = c.open.length ? `收手 拿 ${fmt(c.pot)}` : "收手"; if ($("chOut").textContent !== t) $("chOut").textContent = t; }
+    [...$("chN").children].forEach((b) => { b.disabled = busy; });
+    const n = c ? c.n : S.chN || 3, k = c ? c.open.length : 0;
+    const info = c ? `桌上 <b class="num">${fmt(c.pot)}</b>，再翻一个好箱 ×${chMult(n, k + 1).toFixed(2)}` : `${n} 个空箱，翻开第一个好箱 ×${chMult(n, 1).toFixed(2)}`;
+    const v = c ? { open: c.open, hit: -1, empties: [] } : chView, sig = JSON.stringify([v, info, !!c]);
+    if (sig === chSig) return; chSig = sig;
+    $("chInfo").innerHTML = info;
+    $("chest").innerHTML = Array.from({ length: 25 }, (_, i) => {
+      const op = !!v && v.open.includes(i), em = !!v && v.empties.includes(i), hit = !!v && v.hit === i;
+      return `<button class="ch${op ? " ok" : ""}${em ? " bad" : ""}${hit ? " hit" : ""}" data-ch="${i}" ${!c || op ? "disabled" : ""} aria-label="${op ? "好箱" : em ? "空箱" : "箱子"}">${op ? "💰" : em ? "空" : "📦"}</button>`;
+    }).join("");
+    $("chest").querySelectorAll("[data-ch]").forEach((b) => { b.onclick = () => chPick(+b.dataset.ch); });
+  }
   function resumeCg() {
     const c = S.cg; if (!c) return;
     if (c.g === "bj") { bjStand(); return; }
     if (c.g === "hilo") c.ret = c.pot;
+    if (c.g === "chest") c.ret = c.pot; // 二号：翻宝箱中途关网页，按桌上的钱结算
     if (c.g === "rocket") { c.ret = c.auto && c.auto <= c.crash ? c.stake * c.auto : 0; rkHistory(c.crash); }
     settleCg();
   }
@@ -5108,7 +5230,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     $("card").classList.add("ending"); save();
   }
   // 只有正在播动画的对局才挡；21 点停在半手、刮刮乐没刮完、猜大小等着猜、轮盘留着注，都不算
-  const liveGame = () => spinning || (S.cg && ["dice", "slot", "rocket", "bac", "horse"].includes(S.cg.g));
+  const liveGame = () => spinning || (S.cg && ["dice", "slot", "rocket", "bac", "horse", "plinko"].includes(S.cg.g));
   function tickStress() {
     const now = Date.now(), open = !$("overlay").hidden;
     let rate = S.dun ? 0.5 + Math.min(1, 0.5 * lateLoans("net").length) + (lateLoans("shark").length ? 1.5 : 0) : -2;
@@ -5547,7 +5669,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       $("bjDouble").hidden = !inBj || S.cg.p.length !== 2; $("bjDouble").disabled = inBj && (S.cash < S.cg.stake || S.cg.stake * 2 > VIP[vipLv()].cap);
       document.querySelectorAll("[data-bac]").forEach((b) => { b.disabled = busy; });
       document.querySelectorAll("[data-horse]").forEach((b) => { b.disabled = busy; });
-      renderScratch(); renderHilo();
+      renderScratch(); renderHilo(); renderPlinko(); renderChest();
       const inRk = !!S.cg && S.cg.g === "rocket";
       $("rkGo").hidden = inRk; $("rkGo").disabled = busy; $("rkOut").hidden = !inRk;
       if (inRk) $("rkOut").textContent = "卖出 " + fmt(S.cg.stake * Math.min(S.cg.crash, Math.exp(RK_SPEED * (performance.now() - (rkRun ? rkRun.t0 : performance.now())) / 1000)));
@@ -5805,6 +5927,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   document.querySelectorAll("[data-horse]").forEach((b) => { b.onclick = () => runHorse(+b.dataset.horse); });
   drawTrack(null);
   $("scBuy").onclick = buyScratch; $("scAll").onclick = finishScratch;
+  $("pkGo").onclick = dropPlinko; $("chGo").onclick = chStart; $("chOut").onclick = chCash;
+  segButtons($("pkRisk"), [["低风险", "low"], ["高风险", "high"]], () => S.pkRisk || "low", (v) => { if (!S.cg && !pkAnim) S.pkRisk = v; });
+  segButtons($("chN"), [["3 个空箱", 3], ["4 个空箱", 4], ["5 个空箱", 5]], () => S.chN || 3, (v) => { if (!S.cg) S.chN = v; });
   $("hlDeal").onclick = hlDeal; $("hlHi").onclick = () => hlGuess(true); $("hlLo").onclick = () => hlGuess(false); $("hlOut").onclick = hlCash;
   $("bjDeal").onclick = bjDeal; $("bjHit").onclick = bjHit; $("bjStand").onclick = bjStand; $("bjDouble").onclick = bjDouble;
   $("rkGo").onclick = rkGo; $("rkOut").onclick = () => rkCash();
