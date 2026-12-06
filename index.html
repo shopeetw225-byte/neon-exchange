@@ -1135,7 +1135,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
             <li>单子越大，自己就会把股价推得越多，成交价比现价差一点。几万几十万没感觉，上百万就明显了</li>
             <li>每天收盘会给买进满一天的股票分红，股票每天 0.6%，指数基金 0.4%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
-            <li>市场有监管：一支股票（加上它的期权）最多拿到流通股的 5%，一种期货最多 2 亿，赌场一注最多 1 亿，放贷一笔最多 5000 万。超过的操作会被证监会拦下，不成交也不扣钱</li>
+            <li>市场有监管：一支股票（加上它的期权）最多拿到流通股的 5%，一种期货最多 2 亿，放贷一笔最多 5000 万。赌场不归证监会管，下多少都行。超过的操作会被证监会拦下，不成交也不扣钱</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多。指数基金只收 0.02%</li>
             <li>标着大事的是战争、选举、原材料这些消息，同一件事有的行业涨、有的行业跌，分析师会说个大概，但不一定准</li>
             <li>怕亏太多可以去期权页，或者买指数基金拿着不动</li>
@@ -1569,7 +1569,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     </div>
     <div class="panel" id="onlForm" hidden>
       <h2 class="h-gold" id="onlFormTo">找朋友借钱</h2>
-      <div class="trade"><span class="small">借多少</span><label class="amt-in"><input id="onlAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="比如 5000" enterkeyhint="done" aria-label="借多少"></label></div>
+      <div class="trade"><span class="small">借多少</span><label class="amt-in"><input id="onlAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="比如 5000" enterkeyhint="done" aria-label="借多少"></label><button class="btn amt-max" id="maxOnl" type="button">最多</button></div>
       <div class="trade"><span class="small">给多少利息</span><div class="seg" id="onlRate"></div></div>
       <div class="trade"><span class="small">多久还</span><div class="seg" id="onlMins"></div></div>
       <div class="trade"><button class="btn hot" id="onlSend">发出请求</button><button class="btn" id="onlCancel">算了</button></div>
@@ -1688,12 +1688,14 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const LOG_LO = Math.log(0.04), LOG_HI = Math.log(32);
   const PITCH = ["祖传的，绝对老东西", "我也不知道里面是啥", "上一个买家开出过金条", "急用钱，便宜卖", "从拍卖行流出来的", "懂的人自然懂", "别问，问就是好东西"];
   const APPR_XP = [0, 5, 15, 35, 70, 120];
-  const REG = { hold: 0.05, fut: 2e8, bet: 1e8, lend: 5e7 }; // 市场监管的上限，说明见 regStop
+  const REG = { hold: 0.05, fut: 2e8, lend: 5e7 }; // 市场监管的上限，说明见 regStop
   const VIP = [
     { name: "散客", need: 0, cap: 1e4 },
     { name: "银卡", need: 5e4, cap: 1e5 },
     { name: "金卡", need: 5e5, cap: 1e6 },
-    { name: "黑卡", need: 5e6, cap: Infinity },
+    { name: "白金", need: 5e6, cap: 1e7 },
+    { name: "钻石", need: 5e7, cap: 1e8 },
+    { name: "黑卡", need: 5e8, cap: Infinity },
   ];
   const MILESTONES = [
     [2e4, "股市开放 深海航运"],
@@ -2199,7 +2201,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
        一个人（借钱放大后）最多拿到流通股的 5%，大约 5000 万（基金 5 亿）；同一支股票上的期权，对应股数也算在这 5% 里。
      期权：现实里保证金卖出开仓要三级权限，这里卖宽跨要交易执照 Lv3；卖看跌是全额押现金，不受限。
      期货：现实里交易所对每个品种限仓，这里一种期货押金乘倍数最多 2 亿。
-     赌场：每张台子有单注上限，这里一注最多 1 亿。放贷：一笔最多 5000 万。
+     放贷：一笔最多 5000 万。赌场不限（12-06 倦猫：赌博不限制金额，只按会员等级的单注上限）。
      分红、放贷这些按本金比例的收入有了上限，钱就不会无限翻倍 */
   const floatSh = (i) => (STOCK_DEFS[i].fund ? 1e10 : 1e9) / STOCK_DEFS[i].p; // 流通股数
   const capSh = (i) => floatSh(i) * REG.hold;
@@ -2207,7 +2209,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function regStop(what, why, tip) {
     log(`证监会拦下了你的操作：${what}`, "me", "down");
     mascotReact("panic", "被证监会盯上了……");
-    showCard("证监会：这笔不合规", `<p>${why}</p>${tip ? `<p>${tip}</p>` : ""}<p class="small">市场有规矩，单只股票、单个品种、单笔下注和单笔放贷都有上限。超过上限的操作会被拦下，不会成交，也不扣钱。</p>`, [["知道了", hideCard, "gold"]]);
+    showCard("证监会：这笔不合规", `<p>${why}</p>${tip ? `<p>${tip}</p>` : ""}<p class="small">市场有规矩，单只股票、单个品种和单笔放贷都有上限。超过上限的操作会被拦下，不会成交，也不扣钱。</p>`, [["知道了", hideCard, "gold"]]);
   }
   /* 一次性稽查（12-06 倦猫：已经赚到万亿的帐号要处理）：每个存档开机后查一次（S.regAudit）。
      超过上限的股票、期权、期货强制平掉；净资产超过 100 亿的部分当违规所得罚没。
@@ -2239,19 +2241,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     S.peak = Math.min(S.peak, Math.max(REG_CEIL, netWorth())); if (S.season) S.season.peak = Math.min(S.season.peak, Math.max(0, netWorth()));
     if (!lines.length) return;
     for (const t of lines) log(`证监会稽查：${t}`, "me", "down");
-    const html = `<p>市场开始监管以后，证监会把之前的账翻了一遍。</p><ul>${lines.map((t) => `<li>${t}</li>`).join("")}</ul><p class="small">以后单只股票最多拿流通股的 5%，一种期货最多 2 亿，赌场一注最多 1 亿，放贷一笔最多 5000 万。这次稽查只查一次。</p>`;
+    const html = `<p>市场开始监管以后，证监会把之前的账翻了一遍。</p><ul>${lines.map((t) => `<li>${t}</li>`).join("")}</ul><p class="small">以后单只股票最多拿流通股的 5%，一种期货最多 2 亿，放贷一笔最多 5000 万。这次稽查只查一次。</p>`;
     const go = () => { if ($("overlay").hidden) { showCard("证监会稽查", html, [["认了", hideCard, "hot"]]); mascotReact("panic", "钱被收走了……"); } else setTimeout(go, 1000); };
     setTimeout(go, 300); save();
     // 排行榜上的净资产：联机连上以后马上发一次（开机时还没连上，就等连上再发），云存档也一起更新
     const pub = (n) => { if (ONL.on) { publishMe(true); pushCloud(true); } else if (n > 0) setTimeout(() => pub(n - 1), 2000); };
     pub(30);
-  }
-  // 赌场：一注（包括轮盘赢了接着押）不能超过上限
-  function regBet(stake, resId, ride) {
-    if (stake <= REG.bet) return true;
-    if (resId) $(resId).textContent = `一注最多 ${fmtP(REG.bet)}`;
-    regStop(`赌场${ride ? "接着押" : "下注"} ${fmt(stake)}`, `赌场每张台子都有单注上限，一注最多 ${fmtP(REG.bet)}，你这注是 ${fmt(stake)}。`, ride ? "先把赢的钱收起来，再重新下注。" : `在下注金额里填 ${fmtP(REG.bet)} 以内就可以。`);
-    return false;
   }
   // 股票：同方向已有的股数、这支股票上的期权股数，加上这笔放大后买的股数，不能超过流通股的 5%
   function regStock(i, dir, margin) {
@@ -2804,11 +2799,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function spin(color, fromRide) {
     if (spinning || S.cg) return;
     let stake;
-    if (fromRide) { stake = S.stake; if (!regBet(stake, "wheelRes", true)) return; }
+    if (fromRide) stake = S.stake;
     else {
       stake = betAmt();
       if (stake < 1) { $("wheelRes").textContent = "没钱下注了，去借钱页借点？"; return; }
-      if (!regBet(stake, "wheelRes")) return;
+      if (!vipOk("wheelRes")) return;
       S.cash -= stake; S.stake = stake; S.rideBase = stake;
     }
     addWager(stake);
@@ -2856,12 +2851,24 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (vipLv() > before) toast(`赌场升你做 ${VIP[vipLv()].name}，单次最多押 ${fmt(VIP[vipLv()].cap)}`, "gold");
   }
   // 每把押多少：自己填了就按填的（现金不够就押光），没填按比例；都不超过会员上限
-  const betAmt = () => Math.max(0, Math.min(Math.floor(S.betFix > 0 ? Math.min(S.cash, S.betFix) : S.cash * S.betFrac), VIP[vipLv()].cap, S.betFix > 0 ? Infinity : REG.bet)); // 按比例时也不超过监管一注上限
+  const betAmt = () => Math.max(0, Math.min(Math.floor(S.betFix > 0 ? Math.min(S.cash, S.betFix) : S.cash * S.betFrac), VIP[vipLv()].cap));
+  // 想押的比会员等级的单注上限多：弹窗说等级不够、再下注多少升级，可以一键改成上限（12-06 倦猫）
+  const wantBet = () => Math.max(0, Math.floor(S.betFix > 0 ? Math.min(S.cash, S.betFix) : S.cash * S.betFrac));
+  function vipOk(resId) {
+    const want = wantBet(), vl = vipLv(), cap = VIP[vl].cap; if (want <= cap) return true;
+    const nv = VIP[vl + 1], capTxt = (c) => (c === Infinity ? "不限" : fmtP(c));
+    if (resId) $(resId).textContent = `会员等级不够，${VIP[vl].name}一注最多 ${fmtP(cap)}`;
+    showCard("会员等级不够", `<p>你现在是<b>${VIP[vl].name}</b>，一注最多押 ${fmtP(cap)}，这注想押 ${fmtP(want)}。</p>` +
+      (nv ? `<p>再累计下注 ${fmt(Math.max(0, nv.need - S.wagered))} 升${nv.name}，${nv.cap === Infinity ? "下注不限" : "一注最多 " + fmtP(nv.cap)}。</p>` : "") +
+      `<p class="small">赌场会员一级一级往上开：${VIP.map((x) => `${x.name} ${capTxt(x.cap)}`).join("，")}。</p>`,
+      [[`改成押 ${fmtP(cap)}`, () => { S.betFix = cap; $("betIn").value = String(cap); $("betIn").classList.remove("bad"); betSegs(); hideCard(); }, "gold"], ["知道了", hideCard]]);
+    return false;
+  }
   function takeBet(resId) {
     if (S.cg || spinning || S.stake) { $(resId).textContent = "先把另一桌玩完"; return 0; }
     const stake = betAmt();
     if (stake < 1) { $(resId).textContent = "没钱下注了，去借钱页借点？"; return 0; }
-    if (!regBet(stake, resId)) return 0;
+    if (!vipOk(resId)) return 0;
     S.cash -= stake; addWager(stake); return stake;
   }
   function settleCg() {
@@ -5296,8 +5303,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const k = S.futK, L = futLevNow(), cur = (S.futs || []).filter((f) => f.k === k).reduce((a, f) => a + f.m * f.lev, 0);
     return Math.max(0, Math.floor(Math.min(S.cash, Math.max(0, REG.fut - cur) / L / (1 - L * FUT_FEE))));
   }
-  function maxBet() { return Math.max(0, Math.floor(Math.min(S.cash, VIP[vipLv()].cap, REG.bet))); }
-  function maxBtns() { return [["maxStock", "amtIn", maxStock], ["maxOpt", "optAmt", maxOpt], ["maxFut", "futAmt", maxFut], ["maxBet", "betIn", maxBet]]; }
+  function maxBet() { return Math.max(0, Math.floor(Math.min(S.cash, VIP[vipLv()].cap))); }
+  function maxOnl() { const p = ONL.players[ONL.target]; return Math.max(0, Math.floor((p && p.cash) || 0)); }
+  function maxBtns() { return [["maxStock", "amtIn", maxStock], ["maxOpt", "optAmt", maxOpt], ["maxFut", "futAmt", maxFut], ["maxBet", "betIn", maxBet], ["maxOnl", "onlAmt", maxOnl]]; }
   function renderMaxBtns() {
     for (const [b, , f] of maxBtns()) {
       const el = $(b); if (!el || !el.offsetParent) continue;
