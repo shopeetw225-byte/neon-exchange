@@ -4152,12 +4152,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       }
     }
   }
+  const FR_MAX = 5; // 同一个好友最多同时欠 5 笔
   function sendReq() {
     const p = ONL.players[ONL.target], amt = parseAmt($("onlAmt").value);
     if (!ONL.on || !p || ONL.target === ONL.uid) return;
     if (!isFriend(ONL.target)) { toast("要先互相加好友才能借钱", "bad"); return; }
     if (amt < 100) { toast("填一下要借多少，比如 5000、1.5万", "bad"); return; }
-    if (Object.values(ONL.out).some((q) => q.to === ONL.target && (q.status === "pending" || (q.status === "funded" && !q.paidClaimed)))) { toast(`你跟${p.name}还有一笔没了结，先处理那笔`, "bad"); return; }
+    const mine = Object.values(ONL.out).filter((q) => q.to === ONL.target);
+    if (mine.some((q) => q.status === "pending")) { toast(`上一笔还在等${p.name}回复，等 TA 回了再借`, "bad"); return; }
+    if (mine.filter((q) => q.status === "funded").length >= FR_MAX) { toast(`已经欠${p.name} ${FR_MAX} 笔了，先还掉一笔再借`, "bad"); return; }
     const r = ONL.F.push(oRef("req"));
     ONL.F.set(r, { from: ONL.uid, fromName: S.nick, to: ONL.target, toName: p.name, amt, rate: ONL.rate, mins: ONL.mins, status: "pending", at: ONL.F.serverTimestamp() })
       .then(() => { toast(`已经问${p.name}借 ${fmt(amt)}，等他回复`); log(`问${p.name}借 ${fmt(amt)}`, "me"); })
@@ -4255,7 +4258,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       }).join("") : `<p class="small">还没有好友。把上面的好友码发给朋友，或者点「复制邀请」把链接发过去，对方打开就会收到你的邀请。</p>`;
       const tp = ONL.players[ONL.target];
       $("onlForm").hidden = !(ONL.on && tp && ONL.target !== ONL.uid);
-      if (tp) $("onlFormTo").textContent = `找 ${tp.name} 借钱`;
+      if (tp) { const ow = Object.values(ONL.out).filter((q) => q.to === ONL.target && q.status === "funded" && q.claimed); $("onlFormTo").textContent = `找 ${tp.name} 借钱${ow.length ? `（已欠 TA ${ow.length} 笔，共 ${fmt(ow.reduce((v, q) => v + oweOf(q), 0))}）` : ""}`; }
       const inc = Object.entries(ONL.inc), out = Object.entries(ONL.out);
       const due = (q) => q.status === "funded" ? `<span data-odue="${q.due}"></span>` : "";
       $("onlInc").innerHTML = inc.length ? inc.map(([id, q]) => {
