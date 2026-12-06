@@ -126,6 +126,12 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); ou
 .qrow[aria-pressed="true"] { border-color: var(--cyan); background: rgba(25,230,255,.07); }
 .qrow .n { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qrow .c { display: block; font-size: 11px; color: var(--muted); }
+.qrow .fl { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 4px; font-size: 10px; line-height: 15px; vertical-align: 1px; }
+.qrow .fl.in { background: rgba(255,80,100,.18); color: #ff7a8e; } .qrow .fl.out { background: rgba(60,200,140,.16); color: #4fd39a; } .qrow .fl:empty { display: none; }
+.flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.flow .fbar { position: relative; flex: 0 0 120px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.flow .fbar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.35); }
+.flow .fbar i { position: absolute; top: 0; bottom: 0; }
 .pill { display: block; text-align: center; border-radius: 6px; padding: 3px 0; font-size: 13px; font-weight: 700; color: #fff; background: var(--up); }
 .pill.neg { background: var(--down-bg); }
 .pill.flat { background: #3a3352; }
@@ -1063,6 +1069,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
             <li>亏到投进去的本金没了，系统会强制卖掉，叫爆仓，持仓里有写跌到多少会爆。借钱的仓位爆仓时卖得更亏，亏穿的部分会变成欠银行的钱</li>
             <li>做空是赌它跌，跌了你赚，涨了你亏</li>
             <li>消息出来十几秒后股价才开始动，一分钟左右走完。财报和政策大多是真的，偶尔会被辟谣；传闻一半是假的，假消息被辟谣后会反着走回去。大盘消息会让所有股票一起动</li>
+            <li>主力资金是大户最近一分钟在这支股票上净买还是净卖。大户在买，常常是要拉升，但也可能是诱多，骗人进来再砸；大户在卖，可能是出货，也可能是洗盘，吓跑散户再拉。大约六成准</li>
+            <li>单子越大，自己就会把股价推得越多，成交价比现价差一点。几万几十万没感觉，上百万就明显了</li>
             <li>每天收盘会给买进满一天的股票分红，股票每天 0.6%，指数基金 0.4%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多。指数基金只收 0.02%</li>
@@ -1079,6 +1087,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         </div>
         <div class="small" id="dDesc"></div>
         <div class="quote" id="dQuote"></div>
+        <div class="flow" id="dFlow"><span class="small">主力资金</span><span class="fbar"><i id="dFlowBar"></i></span><b class="num" id="dFlowV"></b><span class="small" id="dFlowT"></span></div>
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
           <div class="seg" id="chartSeg"></div>
           <span class="small" id="dayLeft"></span>
@@ -1795,6 +1804,41 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     rollBizMood();
     if (--M.moodDays <= 0) { M.mood = pick([-1, -0.5, 0, 0, 0.5, 1]); M.moodDays = 2 + Math.floor(Math.random() * 4); }
   }
+  /* 主力资金：大户会盯上一支股票做一波。拉升（先吸筹再拉）、诱多（先买给人看再砸）、出货（先卖再砸）、洗盘（先卖吓人再拉）。
+     资金流向看得到，但真假各半，大约六成准；幅度跟一条消息差不多（12-06 倦猫：资金博弈别变成赌博来钱快） */
+  const FLOW_TAG = 600, flowNz = {}, camps = []; let campClock = 30;
+  const flowOf = (i) => { let f = flowNz[i] || 0; for (const c of camps) if (c.i === i) f += c.f; return f; };
+  function startCamp() {
+    const pool = avail().filter((k) => !STOCK_DEFS[k].fund && !shocks[k] && !camps.some((c) => c.i === k)); if (!pool.length) return;
+    const r = Math.random(), k = r < 0.4 ? "pump" : r < 0.65 ? "trap" : r < 0.85 ? "dump" : "shake";
+    const c = { i: pick(pool), k, p: rnd(0.05, 0.1), t: 0, lead: rnd(45, 75), big: rnd(900, 2600), f: 0, fired: false };
+    const up0 = k === "pump" || k === "trap";
+    shock(c.i, (up0 ? 1 : -1) * c.p * (k === "pump" || k === "dump" ? 0.2 : 0.3), c.lead); camps.push(c);
+  }
+  function tickCamps(dt) {
+    for (const i of avail()) { const z = flowNz[i] || 0; flowNz[i] = z * Math.exp(-dt / 20) + gauss() * Math.sqrt(dt) * 55; }
+    campClock -= dt; if (campClock <= 0) { campClock = rnd(70, 130); startCamp(); }
+    for (let n = camps.length - 1; n >= 0; n--) {
+      const c = camps[n]; c.t += dt; const before = c.t < c.lead, up0 = c.k === "pump" || c.k === "trap";
+      const want = before ? (up0 ? 1 : -1) * c.big : c.t < c.lead + 25 ? (c.k === "pump" || c.k === "shake" ? 1 : -1) * c.big * 0.8 : c.k === "pump" ? -c.big * 0.6 : 0;
+      c.f += (want - c.f) * Math.min(1, dt / 6);
+      if (!before && !c.fired) {
+        c.fired = true;
+        if (c.k === "pump") shock(c.i, c.p, rnd(35, 55), 0);
+        else if (c.k === "trap") shock(c.i, -c.p * 0.9, rnd(30, 45), 0);
+        else if (c.k === "dump") shock(c.i, -c.p, rnd(35, 55), 0);
+        else shock(c.i, c.p * 1.05, rnd(35, 55), 0);
+      }
+      if (c.k === "pump" && c.t >= c.lead + 60 && !c.fired2) { c.fired2 = true; shock(c.i, -c.p * 0.3, rnd(30, 45), 0); }
+      if (c.t > c.lead + 100) camps.splice(n, 1);
+    }
+  }
+  // 大单推价：成交额除以这支股票的盘子，最多推 8%；买的人按推之前和推之后的中间价成交
+  const impactOf = (i, notional) => Math.min(0.08, Math.max(0, notional) / (STOCK_DEFS[i].fund ? 2e9 : 1e8));
+  function pushPrice(i, dir, imp) {
+    if (STOCK_DEFS[i].fund || imp < 1e-4) return; const s = S.stocks[i], lim = limitOf(i);
+    s.p = clamp(s.p * (1 + dir * imp), Math.max(0.2, s.prevClose * (1 - lim)), s.prevClose * (1 + lim)); if (s.p > s.high) s.high = s.p; if (s.p < s.low) s.low = s.p;
+  }
   function shock(i, p, len, delay) { shocks[i] = { rate: Math.log(1 + p) / len, left: len, delay: delay || 0 }; }
   // 假消息：先照着消息的方向小动一下（有人信了），过一阵被辟谣，涨的跌回去、跌的涨回来，还多跌/多涨一点
   const newsPending = [];
@@ -1925,20 +1969,23 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (margin + fee > S.cash) { margin = Math.floor((S.cash - FEE.min) / (1 + feeRate(i, "buy") * S.lev)); fee = tradeFee(i, "buy", margin * S.lev); }
     if (margin < 100 || margin + fee > S.cash) { toast(margin < 100 && S.cash >= 110 ? "一笔最少买 100" : "现金不够（还要付手续费），可以去借钱页借点", "bad"); return; }
     S.cash -= margin + fee; payFee(fee);
-    const add = dir * (margin * S.lev) / s.p;
+    const imp = impactOf(i, margin * S.lev), px = s.p * (1 + dir * imp / 2);
+    const add = dir * (margin * S.lev) / px;
     const q = S.pos[i];
     if (q) {
-      // 加仓按加权均价算成本，市值不跳
+      // 加仓按加权均价算成本
       const shares = q.shares + add;
-      const entry = s.p - q.shares * (s.p - q.entry) / shares;
+      const entry = (add * px + q.shares * q.entry) / shares;
       S.pos[i] = { margin: q.margin + margin, shares, entry, lev: Math.max(q.lev, S.lev), cost: q.cost + margin + fee, day: S.mkt.day };
-    } else S.pos[i] = { margin, shares: add, entry: s.p, lev: S.lev, cost: margin + fee, day: S.mkt.day };
-    log(`${dir > 0 ? "买入" : "做空"} ${d.name} ${fmt(margin)}，${S.lev} 倍，约 ${Math.abs(Math.round(add))} 股，手续费 ${fmt(fee)}`, "me");
+    } else S.pos[i] = { margin, shares: add, entry: px, lev: S.lev, cost: margin + fee, day: S.mkt.day };
+    pushPrice(i, dir, imp);
+    log(`${dir > 0 ? "买入" : "做空"} ${d.name} ${fmt(margin)}，${S.lev} 倍，约 ${Math.abs(Math.round(add))} 股，手续费 ${fmt(fee)}${imp >= 0.003 && !d.fund ? `，单子太大把股价${dir > 0 ? "推高" : "压低"}了 ${(imp * 100).toFixed(1)}%` : ""}`, "me");
     mascotReact("peace", dir > 0 ? `买了${d.name}，冲！` : `做空${d.name}，跌吧跌吧`);
   }
   function sellAll(i, silent) {
     const p = S.pos[i]; if (!p) return 0;
-    const raw = Math.max(0, posValue(i)), fee = raw > 0 ? Math.min(raw, tradeFee(i, "sell", Math.abs(p.shares) * S.stocks[i].p)) : 0;
+    const imp = impactOf(i, Math.abs(p.shares) * S.stocks[i].p), raw = Math.max(0, posValue(i) - Math.abs(p.shares) * S.stocks[i].p * imp / 2), fee = raw > 0 ? Math.min(raw, tradeFee(i, "sell", Math.abs(p.shares) * S.stocks[i].p)) : 0;
+    pushPrice(i, -Math.sign(p.shares), imp);
     const v = raw - fee; const pnl = v - p.cost; payFee(fee);
     S.cash += v; delete S.pos[i];
     if (pnl < 0) loss(-pnl); else gain(pnl);
@@ -4299,9 +4346,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   ];
   const oweForRebirth = () => owedAll() + onlineOwe(); // 银行、亲友、贷款、联机好友，欠谁都不行
   function prestige() {
-    const net = netWorth(); if (net < 1e6 || oweForRebirth() > 0) return;
-    const g = famGain(net); S.fame += g; S.prestiges += 1;
-    for (const i in S.pos) sellAll(i, true);
+    if (netWorth() < 1e6 || oweForRebirth() > 0) return;
+    for (const i in S.pos) sellAll(i, true); // 先按成交价卖掉再算，大单推高的那点不算数
+    const net = netWorth(), g = famGain(net); S.fame += g; S.prestiges += 1;
     closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; save();
     log(`把 ${fmt(net)} 全捐了，名声 +${g}，转生成第 ${S.life} 世`, "me", "up");
     let k = Math.floor(Math.random() * GOOD_ENDS.length); if (k === S.lastGood) k = (k + 1) % GOOD_ENDS.length; S.lastGood = k;
@@ -4342,7 +4389,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(60, 100); randomNews(); }
-    tickWorld(dt);
+    tickWorld(dt); tickCamps(dt);
     trackPeak(); checkSeason();
   }
   function away(sec) {
@@ -4559,7 +4606,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       quoteSig = ids.join(); q.innerHTML = "";
       ids.forEach((i) => {
         const d = STOCK_DEFS[i]; const b = document.createElement("button"); b.className = "qrow"; b.dataset.i = i; b.onclick = () => { S.sel = i; render(); if (isPhone()) { try { $("dName").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} } };
-        b.innerHTML = `<span><span class="n">${d.name}</span><span class="c">${d.code} · ${d.sector}</span></span><span class="num p"></span><span class="pill num"></span>`; q.appendChild(b);
+        b.innerHTML = `<span><span class="n">${d.name}</span><span class="fl"></span><span class="c">${d.code} · ${d.sector}</span></span><span class="num p"></span><span class="pill num"></span>`; q.appendChild(b);
       });
       const nl = STOCK_DEFS.filter((d) => d.need > S.peak).sort((a, b) => a.need - b.need);
       $("lockNote").textContent = nl.length ? `净资产到 ${fmtP(nl[0].need)} 解锁 ${nl[0].name}${nl.length > 1 ? `（后面还有 ${nl.length - 1} 支）` : ""}` : "全部股票都开放了";
@@ -4568,6 +4615,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       const i = +b.dataset.i, s = S.stocks[i], ch = s.p / s.prevClose - 1;
       b.setAttribute("aria-pressed", String(S.sel === i));
       b.querySelector(".p").textContent = s.p.toFixed(2);
+      { const f = flowOf(i), fl = b.querySelector(".fl"); fl.textContent = f >= FLOW_TAG ? "主力进" : f <= -FLOW_TAG ? "主力出" : ""; fl.className = "fl" + (f >= FLOW_TAG ? " in" : f <= -FLOW_TAG ? " out" : ""); }
       const pl = b.querySelector(".pill"); pl.textContent = pct(ch); pl.className = "pill num" + (ch < -0.00005 ? " neg" : Math.abs(ch) < 0.00005 ? " flat" : "");
     });
     const i = S.sel, d = STOCK_DEFS[i], s = S.stocks[i], ch = s.p / s.prevClose - 1, lim = limitOf(i);
@@ -4579,10 +4627,14 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     $("dDesc").textContent = d.ds;
     $("dQuote").innerHTML = [["今开", s.open], ["昨收", s.prevClose], ["最高", s.high], ["最低", s.low], ["涨停价", s.prevClose * (1 + lim)], ["跌停价", s.prevClose * (1 - lim)]]
       .map(([k, v]) => `<div><label>${k}</label><b class="num">${v.toFixed(2)}</b></div>`).join("");
+    { const f = flowOf(i), w = Math.min(50, Math.abs(f) / 60), bar = $("dFlowBar");
+      $("dFlow").hidden = !!d.fund; bar.style.left = f >= 0 ? "50%" : (50 - w) + "%"; bar.style.width = w + "%"; bar.style.background = f >= 0 ? "#ff6b80" : "#3fcf8e";
+      $("dFlowV").textContent = `${f >= 0 ? "净流入 +" : "净流出 -"}${Math.abs(Math.round(f))}万`; $("dFlowV").className = "num " + (f >= 0 ? "up" : "down");
+      $("dFlowT").textContent = f >= FLOW_TAG ? "大户在买，可能拉升，也可能是诱多" : f <= -FLOW_TAG ? "大户在卖，可能出货，也可能是洗盘" : "大户没什么动作"; }
     $("dayLeft").textContent = `第 ${S.mkt.day} 个交易日，${mmss((DAY_SEC - S.mkt.t) * 1000)} 后收盘`;
     drawChart();
     const margin = tradeMargin(), estFee = margin >= 1 ? tradeFee(i, "buy", margin * S.lev) : 0;
-    $("tradeHint").textContent = margin >= 1 ? `${S.amtFix > S.cash ? `你填了 ${fmt(S.amtFix)}，但现金只有 ${fmt(margin)}，就按全部现金算，` : `这次会用 ${fmt(margin)} 现金，`}${S.lev > 1 ? `再借 ${fmt(margin * (S.lev - 1))}，` : ""}大约买 ${Math.floor(margin * S.lev / s.p)} 股。${S.lev > 1 ? `跌 ${(100 / S.lev).toFixed(0)}% 就会爆仓。` : "1 倍不会爆仓。"} 手续费约 ${fmt(estFee)}${d.fund ? "（基金只收零头）" : "，卖出再收一次"}。买进当天不能卖，收盘以后才能卖。` : "现金不够了，可以先卖掉股票或去银行借钱。";
+    $("tradeHint").textContent = margin >= 1 ? `${S.amtFix > S.cash ? `你填了 ${fmt(S.amtFix)}，但现金只有 ${fmt(margin)}，就按全部现金算，` : `这次会用 ${fmt(margin)} 现金，`}${S.lev > 1 ? `再借 ${fmt(margin * (S.lev - 1))}，` : ""}大约买 ${Math.floor(margin * S.lev / s.p)} 股。${S.lev > 1 ? `跌 ${(100 / S.lev).toFixed(0)}% 就会爆仓。` : "1 倍不会爆仓。"} 手续费约 ${fmt(estFee)}${d.fund ? "（基金只收零头）" : "，卖出再收一次"}。${!d.fund && impactOf(i, margin * S.lev) >= 0.003 ? `单子很大，会把股价推动约 ${(impactOf(i, margin * S.lev) * 100).toFixed(1)}%，成交价比现价差一点。` : ""}买进当天不能卖，收盘以后才能卖。` : "现金不够了，可以先卖掉股票或去银行借钱。";
     $("buyBtn").disabled = margin < 100; $("shortBtn").disabled = margin < 100;
     $("buyBtn").textContent = margin >= 1 ? `买入 约 ${Math.floor(margin * S.lev / s.p)} 股` : "买入";
     { const sp = S.pos[S.sel], pl = sp ? posValue(S.sel) - sp.cost : 0; $("sellBtn").textContent = sp && !canSell(S.sel) ? `${mmss((DAY_SEC - S.mkt.t) * 1000)} 后收盘才能卖` : sp ? `${sp.shares < 0 ? "平掉做空" : "全部卖出"} ${pl >= 0 ? "+" : ""}${fmt(pl)}` : "卖出这支"; }
