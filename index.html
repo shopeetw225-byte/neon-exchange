@@ -905,6 +905,17 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 .net-pop .np-g { font-size: 11px; color: var(--brass, #c9a25a); margin: 6px 0 1px; letter-spacing: 1px; }
 #cashPop { max-height: calc(100vh - 140px); overflow-y: auto; }
 /* ===== 三号 现金明细 结束 ===== */
+/* ===== 三号 好友码 开始 ===== */
+.pl-fc { font-family: var(--font-num, ui-monospace, monospace); letter-spacing: .12em; color: var(--brass-hi, #ffe7a8); font-weight: 600; }
+/* ===== 三号 好友码 结束 ===== */
+/* ===== 三号 切换帐号 开始 ===== */
+.sign-btns { display: contents; }
+/* 手机：顶部右边原本只留了重开的位置（桌宠贴在它左边），换号和重开上下叠在同一格 */
+@media (max-width: 999px) {
+  .sign-btns { display: flex; flex-direction: column; gap: 2px; margin-left: auto; flex: none; }
+  .sign-btns .btn.restart { min-height: 0 !important; height: 20px; padding: 0 10px !important; font-size: 11px; line-height: 18px; margin: 0; }
+}
+/* ===== 三号 切换帐号 结束 ===== */
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1073,7 +1084,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 <div class="wrap">
   <header class="sign">
     <h1>霓虹交易所<small>MBP 长线原型</small></h1>
-    <button class="btn restart" id="restartBtn" type="button">重开</button>
+    <span class="sign-btns"><button class="btn restart acct-sw" id="acctSwitch" type="button" title="输入帐号码切换到别的号">换号</button><button class="btn restart" id="restartBtn" type="button">重开</button></span>
     <span class="tag">原型 · 游戏里的钱只是分数，不能充值也不能提现</span>
   </header>
 
@@ -4269,7 +4280,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     $("acctNote").textContent = ONL.acctErr ? ONL.acctErr : !ONL.on ? "先记下帐号码。现在没连上联机，进度只存在这个浏览器里；连上以后，换设备输入它就能登回这个号。" : "记下帐号码，换手机、换电脑输入它就能登回这个号，好友和借款都在。同一个浏览器不用重复登录。";
   }
   function askLogin() {
-    showCard("登录旧帐号", `<p>输入你的 12 位帐号码。</p><div class="welcome-in"><input id="wAcct" placeholder="比如 ABCD-2345-EFGH" maxlength="16" autocomplete="off"></div>${S.acct ? `<p class="small">现在这个号的帐号码是 <b class="num">${acctShow(S.acct)}</b>，想回来就输入它。</p>` : ""}`,
+    showCard("切换帐号", `<p>输入 12 位帐号码，就切到那个号。现在这个号的进度会先存到云上，随时能切回来。</p><div class="welcome-in"><input id="wAcct" placeholder="比如 ABCD-2345-EFGH" maxlength="16" autocomplete="off"></div>${S.acct ? `<p class="small">现在这个号的帐号码是 <b class="num">${acctShow(S.acct)}</b>，切走以后想回来，就再输入它。</p>` : ""}`,
       [["登录", () => { const v = $("wAcct").value; hideCard(); acctLogin(v); }, "hot"], ["算了", hideCard, ""]]);
   }
   function publishMe(force) {
@@ -4532,14 +4543,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (sig !== onlSig) {
       onlSig = sig;
       if (ONL.on) $("onlCode").textContent = fcode(ONL.uid);
-      $("onlReqs").innerHTML = !ONL.on ? "" : incF.map((id) => `<div class="item"><div><b>${esc(P[id].name)}</b> 想加你为好友<div class="small">净资产 ${fmt(P[id].net || 0)}</div></div><div class="row"><button class="btn gold" data-onl="facc:${esc(id)}">同意</button><button class="btn" data-onl="fign:${esc(id)}">不理</button></div></div>`).join("")
-        + sentF.map((id) => `<div class="item"><div>已邀请 <b>${esc((P[id] && P[id].name) || "朋友")}</b><div class="small">等 TA 同意</div></div><button class="btn" data-onl="fcan:${esc(id)}">撤回</button></div>`).join("");
+      $("onlReqs").innerHTML = !ONL.on ? "" : incF.map((id) => `<div class="item"><div><b>${esc(P[id].name)}</b> 想加你为好友<div class="small">好友码 <b class="pl-fc">${fcode(id)}</b>　净资产 ${fmt(P[id].net || 0)}</div></div><div class="row"><button class="btn gold" data-onl="facc:${esc(id)}">同意</button><button class="btn" data-onl="fign:${esc(id)}">不理</button></div></div>`).join("")
+        + sentF.map((id) => `<div class="item"><div>已邀请 <b>${esc((P[id] && P[id].name) || "朋友")}</b><div class="small">好友码 <b class="pl-fc">${fcode(id)}</b>　等 TA 同意</div></div><button class="btn" data-onl="fcan:${esc(id)}">撤回</button></div>`).join("");
       $("onlPlayers").innerHTML = !ONL.on ? "" : ps.length > 1 ? ps.map(([id, p], i) => {
         const me = id === ONL.uid, live = p.online && now - (p.at || 0) < 120e3;
         return `<div class="pl${me ? " me" : ""}"><div class="pl-av">${mascotSvg(outfitOf(p.wear), "idle", p.acc || "", p.look || "")}</div><div class="pl-body">
           <div><b class="pl-rank">${i + 1}</b> <b>${esc(p.name)}</b>${p.bling && /^[^<>&"]{1,4}$/.test(p.bling) ? ` <span class="pl-bling">${p.bling}</span>` : ""}${me ? ` <span class="small">（你）</span>` : ""} <span class="pl-live${live ? " on" : ""}">${live ? "在线" : "离线"}</span></div>
           <div class="small">净资产 <b class="num">${fmt(p.net || 0)}</b>　现金 <b class="num">${fmt(p.cash || 0)}</b></div>
           <div class="small">名声 <b class="num">${fmt(p.fame || 0)}</b>${p.life > 1 ? `　第 ${p.life} 世` : ""}</div>
+          <div class="small">好友码 <b class="pl-fc">${fcode(id)}</b></div>
           ${p.late ? `<div class="small down">有 ${p.late} 笔借款逾期没还</div>` : ""}
           ${me ? "" : `<div class="row"><button class="btn hot" data-onl="ask:${esc(id)}">找 TA 借钱</button><button class="btn" data-onl="fdel:${esc(id)}">删除</button></div>`}
         </div></div>`;
@@ -5479,6 +5491,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   $("restartBtn").onclick = askRestart;
   $("acctLogin").onclick = () => { const v = $("acctIn").value; if (!acctNorm(v)) { toast("先填帐号码", "bad"); return; } $("acctIn").value = ""; acctLogin(v); };
   $("acctIn").onkeydown = (e) => { if (e.key === "Enter") $("acctLogin").onclick(); };
+  $("acctSwitch").onclick = () => { askLogin(); setTimeout(() => { const i = $("wAcct"); if (i) { i.focus(); i.onkeydown = (e) => { if (e.key === "Enter") { const v = i.value; hideCard(); acctLogin(v); } }; } }, 50); };
   $("acctCopy").onclick = () => { if (!S.acct) return; const t = `霓虹交易所帐号码 ${acctShow(S.acct)}`; try { navigator.clipboard.writeText(t).then(() => toast("帐号码复制好了，存在备忘录里吧", "gold"), () => prompt("复制帐号码", t)); } catch (e) { prompt("复制帐号码", t); } };
   try { const m = sessionStorage.getItem("neon-exchange-msg"); if (m) { sessionStorage.removeItem("neon-exchange-msg"); setTimeout(() => toast(m, "gold"), 800); } } catch (e) {}
 
