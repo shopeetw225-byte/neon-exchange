@@ -911,10 +911,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 /* ===== 三号 切换帐号 开始 ===== */
 .sign-btns { display: contents; }
 /* 手机：顶部右边原本只留了重开的位置（桌宠贴在它左边），换号和重开上下叠在同一格 */
-@media (max-width: 999px) {
-  .sign-btns { display: flex; flex-direction: column; gap: 2px; margin-left: auto; flex: none; }
-  .sign-btns .btn.restart { min-height: 0 !important; height: 20px; padding: 0 10px !important; font-size: 11px; line-height: 18px; margin: 0; }
-}
+/* 主对话：手机上两颗叠起来各只有 20px 高，容易点错，顶部只留重开；换号改到好友页「我的好友码」那一行 */
+@media (max-width: 999px) { #acctSwitch { display: none !important; } }
 /* ===== 三号 切换帐号 结束 ===== */
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
@@ -1552,7 +1550,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <p class="info" id="onlStatus"></p>
       <div class="row" id="onlMe" hidden><span class="small">你的昵称</span><input class="txt-in" id="onlNick" maxlength="12" autocomplete="off" aria-label="你的昵称"><button class="btn" id="onlNickBtn">改名</button></div>
       <div class="fcode-box" id="onlCodeBox" hidden>
-        <div class="row"><span class="small">我的好友码</span><b class="fcode" id="onlCode"></b><button class="btn" id="onlCopy">复制邀请</button></div>
+        <div class="row"><span class="small">我的好友码</span><b class="fcode" id="onlCode"></b><button class="btn" id="onlCopy">复制邀请</button><button class="btn" id="onlSwitch" type="button" title="输入帐号码切换到别的号">换号</button></div>
         <div class="row"><input class="txt-in" id="onlAddIn" maxlength="8" autocomplete="off" autocapitalize="characters" enterkeyhint="done" placeholder="输入朋友的好友码" aria-label="朋友的好友码"><button class="btn hot" id="onlAddBtn">加好友</button></div>
       </div>
       <div class="list" id="onlReqs" style="margin-top:10px"></div>
@@ -2198,6 +2196,43 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     log(`证监会拦下了你的操作：${what}`, "me", "down");
     mascotReact("panic", "被证监会盯上了……");
     showCard("证监会：这笔不合规", `<p>${why}</p>${tip ? `<p>${tip}</p>` : ""}<p class="small">市场有规矩，单只股票、单个品种、单笔下注和单笔放贷都有上限。超过上限的操作会被拦下，不会成交，也不扣钱。</p>`, [["知道了", hideCard, "gold"]]);
+  }
+  /* 一次性稽查（12-06 倦猫：已经赚到万亿的帐号要处理）：每个存档开机后查一次（S.regAudit）。
+     超过上限的股票、期权、期货强制平掉；净资产超过 100 亿的部分当违规所得罚没。
+     净资产就是 netWorth()：现金、股票期权期货现值、产业、爽花家当、衣柜、放贷、借给朋友的钱，减去欠银行和欠朋友的。
+     开机时联机还没连上，借给朋友、欠朋友的那几项是 0，所以稽查只按自己存档里的东西算。
+     换号、登录旧号、读云存档都是写进存档再刷新页面，刷新后开机这里会再查一次，没查过的存档不会漏掉 */
+  const REG_CEIL = 1e10;
+  function regAudit() {
+    if ((S.regAudit || 0) >= 1) return; S.regAudit = 1;
+    const lines = [];
+    for (const i in S.pos) if (Math.abs(S.pos[i].shares) + optSh(+i) > capSh(+i)) { sellAll(i, true); lines.push(`${STOCK_DEFS[i].name} 持股超过流通股 5%，强制卖出`); }
+    for (const i of [...new Set((S.opts || []).map((o) => o.i))]) if (optSh(i) + (S.pos[i] ? Math.abs(S.pos[i].shares) : 0) > capSh(i)) {
+      for (const o of (S.opts || []).filter((x) => x.i === i)) closeOpt(o.id, false); lines.push(`${STOCK_DEFS[i].name} 的期权超过上限，强制平掉`); }
+    for (const k of [...new Set((S.futs || []).map((f) => f.k))]) if ((S.futs || []).filter((f) => f.k === k).reduce((a, f) => a + f.m * f.lev, 0) > REG.fut) {
+      for (const f of (S.futs || []).filter((x) => x.k === k)) closeFut(f.id, false); lines.push(`${CMDS[k].name}期货超过 ${fmtP(REG.fut)}，强制平掉`); }
+    // 罚没只拿拿得出来的钱，不记欠债（欠债每分钟 0.5% 利息，一进来就会被逼到破产）：
+    // 先扣现金；不够就把股票、期权、期货全平了再扣；还不够就没收单笔超过 5000 万的放贷（非法放贷）；再不够就算了
+    const net = netWorth();
+    if (net > REG_CEIL) {
+      let need = Math.floor(net - REG_CEIL), took = 0; const grab = () => { const t = Math.min(Math.max(0, Math.floor(S.cash)), need); S.cash -= t; need -= t; took += t; };
+      grab();
+      if (need > 0 && (Object.keys(S.pos).length || (S.opts || []).length || (S.futs || []).length)) {
+        for (const i in S.pos) sellAll(i, true); closeAllOpts(); closeAllFuts(); grab(); lines.push("为了交罚款，手上的股票、期权、期货全部按现价卖掉");
+      }
+      if (need > 0) for (const l of [...(S.lends || [])]) if (need > 0 && !l.bad && l.amt > REG.lend) { S.lends.splice(S.lends.indexOf(l), 1); const t = Math.min(l.amt, need), back = Math.floor(l.amt - t); S.cash += back; took += t; need -= t; lines.push(`借给${l.who}的 ${fmt(l.amt)} 超过单笔放贷上限，按非法放贷收回${back > 0 ? `，罚没 ${fmt(t)}，剩下 ${fmt(back)} 退回现金` : "并没收"}`); }
+      if (took > 0) loss(took);
+      lines.push(`净资产 ${fmt(net)}，超过 ${fmtP(REG_CEIL)} 的部分按违规所得罚没，一共收走 ${fmt(took)}` + (need > 0 ? "，剩下的是产业、家当这些拿不走的，就不追了" : ""));
+    }
+    S.peak = Math.min(S.peak, Math.max(REG_CEIL, netWorth())); if (S.season) S.season.peak = Math.min(S.season.peak, Math.max(0, netWorth()));
+    if (!lines.length) return;
+    for (const t of lines) log(`证监会稽查：${t}`, "me", "down");
+    const html = `<p>市场开始监管以后，证监会把之前的账翻了一遍。</p><ul>${lines.map((t) => `<li>${t}</li>`).join("")}</ul><p class="small">以后单只股票最多拿流通股的 5%，一种期货最多 2 亿，赌场一注最多 1 亿，放贷一笔最多 5000 万。这次稽查只查一次。</p>`;
+    const go = () => { if ($("overlay").hidden) { showCard("证监会稽查", html, [["认了", hideCard, "hot"]]); mascotReact("panic", "钱被收走了……"); } else setTimeout(go, 1000); };
+    setTimeout(go, 300); save();
+    // 排行榜上的净资产：联机连上以后马上发一次（开机时还没连上，就等连上再发），云存档也一起更新
+    const pub = (n) => { if (ONL.on) { publishMe(true); pushCloud(true); } else if (n > 0) setTimeout(() => pub(n - 1), 2000); };
+    pub(30);
   }
   // 赌场：一注（包括轮盘赢了接着押）不能超过上限
   function regBet(stake, resId, ride) {
@@ -4225,6 +4260,16 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (seenFrReq) for (const id in now) if (!seenFrReq[id]) { const n = ONL.players[id].name || "有人"; toast(`${n} 想加你为好友，去好友页看看`, "gold"); }
     seenFrReq = now;
   }
+  /* 一周没上线的号，名片和云存档删掉，免得人越来越多、每个人打开都要下载整张名单（12-06 倦猫：「把一週沒登過的帳號刪了」）。
+     没有服务器，所以谁连上联机谁顺手清，每次最多清 20 个；资料库规则也只准删 7 天没更新的。
+     帐号码和本机存档不动：本人在原来的浏览器回来照样能玩，名片会重新出现；换新设备登录的话云存档已经没了 */
+  const STALE_MS = 7 * 864e5; let staleSwept = false;
+  function sweepStale() {
+    if (staleSwept || !ONL.on || !ONL.uid) return; staleSwept = true;
+    const cut = Date.now() - STALE_MS - 3600e3; // 多留一小时，本机时间不准也不会删早了
+    const old = Object.entries(ONL.players).filter(([id, p]) => id !== ONL.uid && p && typeof p.at === "number" && p.at < cut).slice(0, 20);
+    for (const [id] of old) { ONL.F.remove(oRef("players/" + id)).catch(() => {}); ONL.F.remove(oRef("saves/" + id)).catch(() => {}); }
+  }
   async function onlineInit() {
     const mock = typeof window !== "undefined" && window.__FB_MOCK;
     if (!mock && !FB_CONFIG) { ONL.err = "off"; return; }
@@ -4246,7 +4291,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       await acctSetup(user);
       try { const u = new URL(location.href), c = u.searchParams.get("add"); if (c) { ONL.pendingAdd = c; u.searchParams.delete("add"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
       if (!S.nick) S.nick = "玩家" + Math.floor(1000 + Math.random() * 9000);
-      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs(); checkLenders();
+      F.onValue(oRef("players"), (s) => { ONL.players = s.val() || {}; onlSig = ""; checkFrReqs(); checkLenders(); setTimeout(sweepStale, 5000 + Math.random() * 25000);
         if (ONL.pendingAdd) { const c = ONL.pendingAdd; ONL.pendingAdd = ""; addFriendByCode(c, true); } });
       F.onValue(F.query(oRef("req"), F.orderByChild("from"), F.equalTo(ONL.uid)), (s) => { ONL.out = s.val() || {}; onlSig = ""; onOut(); });
       F.onValue(F.query(oRef("req"), F.orderByChild("to"), F.equalTo(ONL.uid)), (s) => { ONL.inc = s.val() || {}; onlSig = ""; onInc(); ONL.ready = true; });
@@ -5535,6 +5580,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   $("restartBtn").onclick = askRestart;
   $("acctLogin").onclick = () => { const v = $("acctIn").value; if (!acctNorm(v)) { toast("先填帐号码", "bad"); return; } $("acctIn").value = ""; acctLogin(v); };
   $("acctIn").onkeydown = (e) => { if (e.key === "Enter") $("acctLogin").onclick(); };
+  $("onlSwitch").onclick = () => $("acctSwitch").onclick();
   $("acctSwitch").onclick = () => { askLogin(); setTimeout(() => { const i = $("wAcct"); if (i) { i.focus(); i.onkeydown = (e) => { if (e.key === "Enter") { const v = i.value; hideCard(); acctLogin(v); } }; } }, 50); };
   $("acctCopy").onclick = () => { if (!S.acct) return; const t = `霓虹交易所帐号码 ${acctShow(S.acct)}`; try { navigator.clipboard.writeText(t).then(() => toast("帐号码复制好了，存在备忘录里吧", "gold"), () => prompt("复制帐号码", t)); } catch (e) { prompt("复制帐号码", t); } };
   try { const m = sessionStorage.getItem("neon-exchange-msg"); if (m) { sessionStorage.removeItem("neon-exchange-msg"); setTimeout(() => toast(m, "gold"), 800); } } catch (e) {}
@@ -5547,6 +5593,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const gap = (Date.now() - S.savedAt) / 1000;
     if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }
   }
+  regAudit();
   log("霓虹交易所开张了，红涨绿跌", "macro");
   resumeCg(); drawWheel(); drawRocket(1, 0, false); drawBj(); render(); save();
   segButtons($("onlRate"), [["不要利息", 0], ["5%", 0.05], ["10%", 0.1], ["20%", 0.2]], () => ONL.rate, (v) => (ONL.rate = v));
