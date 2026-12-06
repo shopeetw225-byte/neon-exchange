@@ -10,7 +10,7 @@ if cfg:
     src = src.replace("  const FB_CONFIG = null;", "  const FB_CONFIG = " + json.dumps(cfg, ensure_ascii=False) + ";")
 old = '原型测试 <span>正式版没有这些按钮，只是方便试长线流程</span>'
 assert src.count(old) == 1
-src = src.replace(old, '存档 <span>清空后从 1 万重新开始，联机名片和借款不会清掉</span>')
+src = src.replace(old, '存档 <span>清空后从 5 万重新开始，联机名片和借款不会清掉</span>')
 cut = src.index("</style>") + len("</style>")
 head, body = src[:cut], src[cut:]
 head = head.replace("<style>", "<style>\n#ff1h, #ff8h, #ffDue, #ffSeason { display: none; }\nbody { background-color: #120c0a; }", 1)

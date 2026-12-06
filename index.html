@@ -220,6 +220,10 @@ canvas#rocket { width: 100%; max-width: 640px; height: auto; display: block; bac
 .board li .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .board li .ex { color: var(--muted); font-size: 11px; margin-left: 4px; }
 .titles { font-size: 12px; color: var(--muted); }
+.fame-now { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 8px; }
+.fame-now b { font-size: 30px; color: var(--gold); line-height: 1.1; }
+.fame-how { margin: 12px 0 8px; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.fame-how b { display: inline-block; min-width: 4.5em; margin-right: 6px; }
 .titles b { color: var(--gold); margin-right: 8px; }
 .test { border-style: dashed; }
 
@@ -607,6 +611,10 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 .ending-lines .ending-note { color: #8a8a8a; font-size: 12px; margin-top: 18px; border-top: 1px solid #2a2a2a; padding-top: 10px; }
 @keyframes endIn { to { opacity: 1 } }
 .rebirth p { margin: 0 0 8px; }
+.card.good { background: linear-gradient(180deg, #2a1d0c, #120c05); box-shadow: 0 0 0 1px #6b5226, 0 0 60px rgba(255,200,110,.25), 0 30px 80px #000; }
+.card.good h3 { color: #ffd98a; letter-spacing: .3em; }
+.card.good .ending-lines p { color: #f3e6cc; }
+.card.good .ending-lines .ending-note { color: #c9b48a; border-top-color: #4a3a1c; }
 @media (prefers-reduced-motion: reduce) { .ending-lines p { animation: none; opacity: 1; } .spend-big .sg { animation: none; } }
 
 .news-boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -1054,7 +1062,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
             <li>1 倍是用自己的钱买，2 倍、3 倍、10 倍是借钱一起买，赚亏都跟着翻倍</li>
             <li>亏到投进去的本金没了，系统会强制卖掉，叫爆仓，持仓里有写跌到多少会爆。借钱的仓位爆仓时卖得更亏，亏穿的部分会变成欠银行的钱</li>
             <li>做空是赌它跌，跌了你赚，涨了你亏</li>
-            <li>财报和政策一般是真的，传闻不一定，大盘消息会让所有股票一起动</li>
+            <li>消息出来十几秒后股价才开始动，一分钟左右走完。财报和政策大多是真的，偶尔会被辟谣；传闻一半是假的，假消息被辟谣后会反着走回去。大盘消息会让所有股票一起动</li>
             <li>每天收盘会给买进满一天的股票分红，股票每天 0.6%，指数基金 0.4%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多。指数基金只收 0.02%</li>
@@ -1369,19 +1377,25 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   <section class="page" data-page="fame" hidden>
     <div class="two">
       <div class="panel">
-        <h2 class="h-gold">名声加成 <span>破产和洗手拿名声，名声换永久加成</span></h2>
-        <div class="list" id="perks"></div>
+        <h2 class="h-pink">捐款转生 <span>把家产全捐了，换名声，转生成下一世</span></h2>
+        <div class="fame-now"><span class="small">现在的名声</span><b class="num" id="fameNow">0</b><span class="small" id="fameGet"></span></div>
+        <p class="small" id="prestigeNote"></p>
+        <div class="row"><button class="btn hot" id="prestigeBtn">捐款转生</button></div>
+        <ul class="fame-how small">
+          <li><b class="up">得名声</b>捐款转生拿得最多；在爽花买东西、每季结束也会给一点</li>
+          <li><b class="down">丢名声</b>破产扣三成；夜里那份活、被催债闹上门也会扣</li>
+          <li><b>用名声</b>在下面换永久加成，转生、破产、重开都不会丢</li>
+        </ul>
+        <p class="small" id="bankNote"></p>
+        <div class="titles" id="titles"></div>
       </div>
       <div class="panel">
-        <h2 class="h-pink">洗手重来</h2>
-        <p class="small" id="prestigeNote"></p>
-        <div class="row"><button class="btn hot" id="prestigeBtn">洗手重来</button></div>
-        <p class="small" id="bankNote" style="margin-top:12px"></p>
-        <div class="titles" id="titles"></div>
+        <h2 class="h-gold">名声加成 <span>花名声换永久加成，一直留着</span></h2>
+        <div class="list" id="perks"></div>
       </div>
     </div>
     <div class="panel test">
-      <h2 class="h-cyan">存档 <span>清空后从 1 万重新开始，联机名片和借款不会清掉</span></h2>
+      <h2 class="h-cyan">存档 <span>清空后从 5 万重新开始，联机名片和借款不会清掉</span></h2>
       <div class="row">
         <button class="btn" id="ff1h">当作离开 1 小时</button>
         <button class="btn" id="ff8h">当作离开 8 小时</button>
@@ -1576,7 +1590,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     [1e5, "股市开放 星港银行"],
     [2e5, "通宵网咖 和 霓虹能源 开放"],
     [5e5, "交易执照 Lv3 可以买了，股市开放 量子彩票"],
-    [1e6, "地下赌场分店 和 云端医药 开放，可以洗手重来"],
+    [1e6, "地下赌场分店 和 云端医药 开放，可以捐款转生"],
     [2e6, "股市开放 赛博汽车"],
     [5e6, "霓虹集团大楼 和 火星航天 开放"],
     [1e7, "股市开放 霓虹控股"],
@@ -1782,20 +1796,36 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (--M.moodDays <= 0) { M.mood = pick([-1, -0.5, 0, 0, 0.5, 1]); M.moodDays = 2 + Math.floor(Math.random() * 4); }
   }
   function shock(i, p, len, delay) { shocks[i] = { rate: Math.log(1 + p) / len, left: len, delay: delay || 0 }; }
+  // 假消息：先照着消息的方向小动一下（有人信了），过一阵被辟谣，涨的跌回去、跌的涨回来，还多跌/多涨一点
+  const newsPending = [];
+  function fakeNews(i, p, why) { shock(i, p * 0.5, rnd(20, 40), rnd(10, 20)); newsPending.push({ i, p, why, left: rnd(65, 95) }); }
   function randomNews() {
     const i = pick(avail().filter((k) => !STOCK_DEFS[k].fund)), d = STOCK_DEFS[i], good = Math.random() < 0.5, kind = pick(["earn", "earn", "rumor", "rumor", "sector", "macro"]);
+    const r = Math.random();
     if (kind === "earn") {
       log(`${d.name} 发财报，${good ? "赚得比大家预期的多" : "亏得比大家预期的多"}`, good ? "good" : "bad");
-      shock(i, good ? rnd(0.08, 0.16) : -rnd(0.08, 0.16), rnd(40, 80), rnd(10, 20));
+      const p = good ? rnd(0.05, 0.1) : -rnd(0.05, 0.1);
+      if (r < 0.3) fakeNews(i, p, `${d.name} 的财报数字算错了，其实${good ? "没赚那么多" : "没亏那么多"}`);
+      else shock(i, p, rnd(40, 80), rnd(10, 20));
     } else if (kind === "rumor") {
       log(`${d.name}${good ? pick(["要被大公司收购", "拿下一笔大订单", "新品卖断货"]) : pick(["老板要跑路", "被查账", "大股东要卖股票"])}，真假未知`, "rumor");
-      if (Math.random() < 0.6) shock(i, good ? rnd(0.1, 0.2) : -rnd(0.1, 0.2), rnd(40, 70), rnd(12, 25));
+      const p = good ? rnd(0.06, 0.12) : -rnd(0.06, 0.12);
+      if (r < 0.4) shock(i, p, rnd(40, 70), rnd(12, 25));
+      else if (r < 0.85) fakeNews(i, p, `${d.name}${good ? "那个好消息" : "那个坏消息"}是假的，公司出来辟谣了`);
     } else if (kind === "sector") {
       log(`${d.sector}行业${good ? "拿到政策扶持" : "被要求整顿"}，${d.name} 受影响`, good ? "good" : "bad");
-      shock(i, good ? rnd(0.06, 0.13) : -rnd(0.06, 0.13), rnd(50, 90), rnd(10, 20));
+      const p = good ? rnd(0.04, 0.08) : -rnd(0.04, 0.08);
+      if (r < 0.3) fakeNews(i, p, `${d.sector}行业那条消息是假的，官方说根本没这回事`);
+      else shock(i, p, rnd(50, 90), rnd(10, 20));
     } else {
       log(good ? "央行降息，市场上的钱变多了，大盘普遍上涨" : "央行加息，市场上的钱变少了，大盘普遍下跌", "macro");
       S.mkt.mood = clamp(S.mkt.mood + (good ? 0.8 : -0.8), -1, 1); S.mkt.moodDays = 2;
+    }
+  }
+  function tickNewsFake(dt) {
+    for (let k = newsPending.length - 1; k >= 0; k--) {
+      const w = newsPending[k]; w.left -= dt; if (w.left > 0) continue; newsPending.splice(k, 1);
+      log(`辟谣，${w.why}`, w.p > 0 ? "bad" : "good"); shock(w.i, -w.p * 0.8, rnd(30, 50), rnd(1, 3));
     }
   }
 
@@ -1839,7 +1869,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       for (const t of d.tags) if (fx[t]) { lo += fx[t][0]; hi += fx[t][1]; hit = true; }
       if (!hit) return;
       let p = rnd(lo, hi) * scale; if (scale > 0 && Math.random() < 0.08) p = -p * 0.4; // 偶尔市场不按常理走
-      shock(i, Math.max(-0.5, p * 1.6), rnd(50, 100), rnd(10, 20));
+      shock(i, Math.max(-0.5, p), rnd(50, 100), rnd(10, 20));
       if (open.includes(i)) (lo + hi > 0 ? up : dn).push(d.name);
     });
     return { up, dn };
@@ -1858,12 +1888,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const ev = WORLD[k], a = pick(LANDS); let b = pick(LANDS); while (b === a) b = pick(LANDS);
     const text = ev.t.replace("{a}", a).replace("{b}", b);
     if (Math.random() < 0.3) { log(`${text}，还没证实`, "rumor", "", "world"); applyWorld(ev.fx, 0.35); worldPending.push({ ev, text, left: rnd(40, 70) }); return; }
+    if (Math.random() < 0.2) { fireWorld(ev, text, 0.6); worldPending.push({ ev, text, left: rnd(110, 150), fake: true }); return; }
     fireWorld(ev, text, 1);
   }
   function tickWorld(dt) {
     worldClock -= dt; if (worldClock <= 0) { worldClock = rnd(180, 260); worldEvent(); }
+    tickNewsFake(dt);
     for (let k = worldPending.length - 1; k >= 0; k--) {
       const w = worldPending[k]; w.left -= dt; if (w.left > 0) continue; worldPending.splice(k, 1);
+      if (w.fake) { log(`辟谣，${w.text}是假新闻`, "world"); toast(`辟谣，${w.text}是假新闻`, "bad"); applyWorld(w.ev.fx, -0.75); continue; }
       if (Math.random() < 0.65) fireWorld(w.ev, `证实了，${w.text}`, 0.75);
       else { log(`辟谣，${w.text}是假消息`, "world"); applyWorld(w.ev.fx, -0.3); }
     }
@@ -4189,7 +4222,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     bankrupt(`还款期限到，变卖全部家产也还不上 ${fmt(owed)}`, out);
   }
 
-  /* 破产、洗手、赛季 */
+  /* 破产、捐款转生、赛季 */
   function resetRun() {
     S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = MILESTONES.filter((m) => m[0] <= S.cash).length; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
@@ -4246,12 +4279,36 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     showCard("重开", `<p>重开这一世，现金、股票、产业、债务、家当都清零，名声、衣服和${pn()}留着。</p><p class="small">想彻底从零开始，可以选全部清空。</p>`,
       [["重开这一世", restartLife, "hot"], ["全部清空", () => { hideCard(); wipeAll(); }, ""], ["算了", hideCard, ""]]);
   }
+  // 捐款转生的美好结局，随机一个，不跟上一次重复
+  const GOOD_ENDS = [
+    { t: "寿终正寝", l: ["后来你再也没碰过杠杆。", "身体一直硬朗，九十多岁还每天下楼遛弯。", "那天午觉睡得很香，就没有再醒来。", "霓霓握着你的手，说你走的时候在笑。"] },
+    { t: "走遍世界", l: ["你买了一张环球船票。", "看过极光，睡过沙漠，在海岛上晒脱了一层皮。", "玩到七十多岁，觉得七七八八都看过了，有点无聊。", "于是回家种了一院子花，每一株都是在路上捡的种子。"] },
+    { t: "老街面馆", l: ["你在老街开了一家小面馆。", "一碗面十二块，二十年没涨过价。", "熟客的口味你都记得，谁不吃葱，谁要加蛋。", "干到端不动锅的那天，整条街的人都来吃了最后一碗。"] },
+    { t: "回到乡下", l: ["你回了老家，在村口盖了个小院。", "养了几只鸡，种了半亩菜，把爸妈也接了过来。", "晚上一家人坐在院子里吃西瓜，蚊子很多。", "你觉得，这样就挺好。"] },
+    { t: "一封封来信", l: ["你捐的钱，在山里建了几所学校。", "很多年后，信一封一封地寄过来。", "有人当了医生，有人当了老师，有人说想跟你一样做生意。", "你把这些信收在一个铁盒子里，一直放在床头。"] },
+    { t: "送她去报到", l: ["霓霓考上了大学。", "开学那天，你扛着两个大箱子送她去报到。", "她在宿舍楼下冲你挥手，让你快回去。", "你在车里坐了好久，才发动车子。"] },
+    { t: "湖边钓鱼", l: ["你每天早上去湖边钓鱼。", "钓了三十年，一条大的也没钓上来过。", "但是湖边的老头们都认识你了，天天一起抢位置。", "你说这比盯盘有意思多了。"] },
+    { t: "写一本书", l: ["你把交易所那些年写成了一本书。", "书卖得一般，但当年的老朋友都买了。", "有人在扉页上写，原来那时候你也这么难。", "你把那本签了名的书，摆在了书架最中间。"] },
+    { t: "六十岁学画", l: ["六十岁那年，你报了一个画画班。", "班上全是小朋友，你是最大的那个。", "画了十年，在社区办了一场小画展。", "霓霓那幅画，挂在正中间。"] },
+    { t: "下棋喝茶", l: ["当年借你钱的那些亲戚朋友，后来都老了。", "你们每周约在楼下下棋，喝茶，吹牛。", "谁也没再提过当年借钱的事。", "输了棋的人请喝茶，你请了很多年。"] },
+    { t: "海边小屋", l: ["你在海边买了一间小屋。", "每天早上看日出，傍晚看日落，中间睡个午觉。", "手机里的炒股软件，早就删了。", "你睡得比哪一年都香。"] },
+    { t: "社区讲堂", l: ["你在社区开了个小讲堂。", "每周给年轻人讲，别全押，别借钱赌，留点本金。", "来听的人不多，但有几个一直坚持来。", "有一天，其中一个跑来说，谢谢你，我把债还清了。"] },
+    { t: "陪着爸妈", l: ["你陪爸妈过完了他们的晚年。", "带他们去了想去的地方，吃了想吃的东西。", "妈妈临走前说，这辈子没白操心你。", "后来，你也慢慢地，安安静静地老去。"] },
+    { t: "一屋子猫", l: ["你捡回来第一只流浪猫，后来是第二只，第三只。", "最多的时候家里有十一只。", "每一只都有名字，霓霓给起的。", "你说这辈子赚过最多的东西，是它们。"] },
+    { t: "老两口", l: ["你遇到了一个合得来的人。", "不图你的钱，因为那时候你已经全捐了。", "两个人一起买菜，一起散步，一起看电视打瞌睡。", "白头到老，没吵过几次架。"] },
+  ];
+  const oweForRebirth = () => owedAll() + onlineOwe(); // 银行、亲友、贷款、联机好友，欠谁都不行
   function prestige() {
-    const net = netWorth(); if (net < 1e6) return;
+    const net = netWorth(); if (net < 1e6 || oweForRebirth() > 0) return;
     const g = famGain(net); S.fame += g; S.prestiges += 1;
     for (const i in S.pos) sellAll(i, true);
-    closeAllOpts(); resetRun();
-    showCard("洗手重来", `净资产 ${fmt(net)} 换成 ${g} 名声。名声、名声加成、鉴宝师等级、赌场会员都留着，带着 ${fmt(S.cash)} 重新开始。`, [["开干", hideCard, "hot"]]);
+    closeAllOpts(); resetRun(); S.life = (S.life || 1) + 1; save();
+    log(`把 ${fmt(net)} 全捐了，名声 +${g}，转生成第 ${S.life} 世`, "me", "up");
+    let k = Math.floor(Math.random() * GOOD_ENDS.length); if (k === S.lastGood) k = (k + 1) % GOOD_ENDS.length; S.lastGood = k;
+    const e = GOOD_ENDS[k], lines = [`你把 ${fmt(net)} 全部捐了出去。`, ...e.l, "这一世，圆满了。"];
+    mascotReact("star", "这一世真好");
+    showCard(e.t, `<div class="ending-lines">${lines.map((x, i) => `<p style="animation-delay:${(i * 1.4).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.4).toFixed(1)}s">名声 +${g}。转生成第 ${S.life} 世，带着 ${fmt(S.cash)} 重新起家。名声、名声加成、鉴宝师等级、赌场会员、衣服和${pn()}都留着。</p></div>`, [["开始新的一世", hideCard, "hot"]]);
+    $("card").classList.add("good");
   }
   const seasonEnd = () => S.season.start + SEASON_MS;
   const rankOf = (key, v) => { if (!ONL.on) return 0; const fr = Object.keys(ONL.players).filter((id) => id !== ONL.uid && isFriend(id)); return fr.length ? 1 + fr.filter((id) => (ONL.players[id].net || 0) > v).length : 0; }; // 只跟好友比；没连上或没好友返回 0，不给名次
@@ -4324,7 +4381,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   /* 弹窗 */
   function showCard(title, html, btns) {
     const card = $("card");
-    card.classList.remove("ending", "dun"); const nm = (S && S.petName) || "霓霓"; card.innerHTML = `<h3>${title}</h3><div>${String(html).replace(/霓霓/g, nm)}</div><div class="row"></div>`;
+    card.classList.remove("ending", "dun", "good"); const nm = (S && S.petName) || "霓霓"; card.innerHTML = `<h3>${title}</h3><div>${String(html).replace(/霓霓/g, nm)}</div><div class="row"></div>`;
     const row = card.querySelector(".row");
     btns.forEach(([label, fn, cls]) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = fn; row.appendChild(b); });
     $("overlay").hidden = false; try { row.querySelector("button").focus({ preventScroll: true }); } catch (e) {} card.scrollTop = 0;
@@ -4482,9 +4539,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { const bad = isBad(), an = annoyN(), now2 = Date.now(); $("hBuff").hidden = !bad && !an;
       if (bad || an) $("hBuff").innerHTML = (bad ? `<span class="bf bad" title="鉴宝、赌场更难赢，亲友更难借到钱">倒霉 <b class="num">${hms(S.bad.until - now2)}</b></span>` : "") + (an ? `<span class="bf an" title="产业收入少 ${an * 6}%">心烦 ×${an}</span>` : ""); }
     if (S.tab === "fame") {
-      $("prestigeBtn").disabled = net < 1e6;
-      $("prestigeNote").textContent = net >= 1e6 ? `现在洗手能拿 ${famGain(net)} 名声。现金、产业、执照清零重来，名声和加成留着。` : `净资产到 100万 才能洗，到时候大约能拿 ${famGain(1e6)} 名声。破产也有名声，但只有一半。`;
-      $("bankNote").textContent = `总共破产 ${S.bankrupts} 次，洗手 ${S.prestiges} 次。`;
+      { const owe = oweForRebirth(); $("prestigeBtn").disabled = net < 1e6 || owe > 0;
+        $("prestigeBtn").textContent = owe > 0 ? "还欠着钱，不能转生" : net < 1e6 ? "净资产到 100万 才能转生" : `捐款转生，名声 +${famGain(net)}`;
+        $("fameNow").textContent = S.fame; $("fameGet").textContent = net >= 1e6 ? `现在转生能拿 +${famGain(net)}` : "";
+        $("prestigeNote").innerHTML = owe > 0 ? `<span style="color:#ff7a8e">你还欠着 ${fmt(owe)}，先把钱还清才能捐款转生。</span>` : net >= 1e6 ? "现金、股票、产业、执照全捐掉，转生成下一世重新起家。名声和加成留着。" : `净资产到 100万 才能转生，到时候大约能拿 ${famGain(1e6)} 名声，越有钱拿得越多。`; }
+      $("bankNote").textContent = `总共破产 ${S.bankrupts} 次，捐款转生 ${S.prestiges} 次。`;
       $("saveNote").textContent = storageOk ? "进度自动存在这个浏览器里，每 5 秒存一次。" : "这个浏览器存不了档，关掉网页进度会丢。";
     }
     if (S.tab === "friends") renderOnline(now);
