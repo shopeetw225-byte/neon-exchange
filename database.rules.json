@@ -3,7 +3,7 @@
     "players": {
       ".read": "auth != null",
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || (!newData.exists() && data.child('at').isNumber() && data.child('at').val() < now - 604800000))",
         ".validate": "newData.hasChildren(['name', 'net'])",
         "name": {
           ".validate": "newData.isString() && newData.val().length <= 16"
@@ -33,7 +33,7 @@
     "saves": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || (!newData.exists() && data.child('t').isNumber() && data.child('t').val() < now - 604800000))",
         ".validate": "newData.hasChildren(['d', 't', 'dev']) && newData.child('d').isString() && newData.child('d').val().length < 2000000"
       }
     }
