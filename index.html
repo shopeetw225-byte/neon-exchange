@@ -946,6 +946,15 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 .fpc-btns { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
 @media (max-width: 999px) { .dice.fpc .die { font-size: 32px; } }
 /* ===== 三号 赌场两桌与牌闪 结束 ===== */
+/* 三号 好友列表收起 BEGIN */
+#onlFrPanel.fr-shut h2 { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; border-image: none; }
+.fr-tog { all: unset; box-sizing: border-box; flex: 1; display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; color: inherit; font: inherit; letter-spacing: inherit; text-shadow: inherit; }
+.fr-tog:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fr-tog .fr-t { font: inherit; color: inherit; }
+.fr-tog .fr-dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff3b4f; box-shadow: 0 0 6px rgba(255,59,79,.85); }
+.fr-tog .fr-dot[hidden] { display: none; }
+.fr-tog .fr-arr { margin-left: auto; font-style: normal; font-size: 16px; color: var(--gold); text-shadow: none; }
+/* 三号 好友列表收起 END */
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1631,9 +1640,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       </div>
       <div class="list" id="onlReqs" style="margin-top:10px"></div>
     </div>
-    <div class="panel" id="onlFrPanel" hidden>
-      <h2 class="h-gold">我的好友</h2>
-      <div class="pls" id="onlPlayers"></div>
+    <div class="panel fr-shut" id="onlFrPanel" hidden>
+      <h2 class="h-gold"><button type="button" class="fr-tog" id="onlFrTog" aria-expanded="false" aria-controls="onlPlayers"><b class="fr-t" id="onlFrN">我的好友</b><i class="fr-dot" id="onlFrDot" hidden title="有借钱的事要处理"></i><i class="fr-arr" id="onlFrArr" aria-hidden="true">▸</i></button></h2>
+      <div class="pls" id="onlPlayers" hidden></div>
     </div>
     <div class="panel" id="onlForm" hidden>
       <h2 class="h-gold" id="onlFormTo">找朋友借钱</h2>
@@ -1996,7 +2005,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const apprLv = () => APPR_XP.filter((t) => S.apprXp >= t).length;
   const eyeMult = () => 1.3 - 0.1 * apprLv();
   const feeMult = () => 1 - 0.1 * perk("fee");
-  const creditLimit = () => Math.round((20000 + 0.5 * S.peak) * (1 + 0.5 * perk("credit")) * Math.pow(0.7, Math.min(5, S.shame || 0)));
+  // 12-07 倦猫：能借多少要有个范围，不要跟着身家一直涨（一个亿身家能再借出一个亿太夸张）
+  const BANK_CAP = 5e5;
+  const creditLimit = () => Math.round(Math.min(BANK_CAP, 20000 + 0.5 * S.peak) * (1 + 0.5 * perk("credit")) * Math.pow(0.7, Math.min(5, S.shame || 0)));
   const offlineCapH = () => 8 + 4 * perk("offline");
   const famGain = (v) => Math.max(0, Math.floor(3 * Math.pow(Math.max(0, v) / 1e5, 0.6)));
   const indexVal = () => { let a = 0, n = 0; S.stocks.forEach((s, i) => { if (STOCK_DEFS[i].fund) return; a += s.p / STOCK_DEFS[i].p; n++; }); return 1000 * a / n; };
@@ -4756,7 +4767,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   }
   const seenInc = {};
   const HZ_CD = 60e3, ACT_CD = 60 * 60e3;
-  const hitFee = (q) => Math.max(2000, Math.floor(oweOf(q) * 0.1));
+  const hitFee = (q) => Math.round(clamp(oweOf(q) * 0.05, 1000, 5000) / 100) * 100; // 12-07 倦猫：找人揍一顿设个范围，1000 到 5000
   const HZ_DO = ["你给 TA 连打了二十个电话", "你给 TA 发了 60 秒语音，一共 30 条", "你在 TA 朋友圈每一条下面都评论了借我点钱", "你半夜三点给 TA 发了一句睡了吗", "你把 TA 拉进了一个叫借钱互助的群"];
   const HZ_GOT = ["{n}又打电话来了，一连二十个", "{n}给你发了三十条语音，每条 60 秒", "{n}在你朋友圈每一条下面都评论了借我点钱", "凌晨三点，{n}发来一句睡了吗", "{n}把你拉进了一个叫借钱互助的群", "{n}打电话打到了你公司前台"];
   const POOP = [
@@ -4916,6 +4927,17 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (kind === "ask" && !isFriend(id)) { toast("要先互相加好友才能借钱", "bad"); return; }
     if (kind === "ask") { ONL.target = id; onlSig = ""; render(); setTimeout(() => { try { $("onlAmt").focus(); } catch (e) {} }, 0); }
   }
+  // 三号 12-07：我的好友可以收起，标题写人数；收起时有人找我借钱没回、或我欠的钱逾期了，亮小红点
+  function frBusy(now) {
+    return Object.values(ONL.inc).some((q) => q.status === "pending" && !staleLend(q)) || Object.values(ONL.out).some((q) => q.status === "funded" && q.claimed && now > q.due && !oldLife(q));
+  }
+  function frHead(n, now) {
+    const open = !!S.frOpen, t = `我的好友 ${n} 人`;
+    if ($("onlFrN").textContent !== t) $("onlFrN").textContent = t;
+    $("onlPlayers").hidden = !open; $("onlFrPanel").classList.toggle("fr-shut", !open);
+    $("onlFrArr").textContent = open ? "▾" : "▸"; $("onlFrTog").setAttribute("aria-expanded", open ? "true" : "false");
+    $("onlFrDot").hidden = open || !frBusy(now);
+  }
   let onlSig = "";
   function onlineAlert() {
     const now = Date.now();
@@ -4932,6 +4954,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const P = ONL.players, ps = Object.entries(P).filter(([id, p]) => p && p.name && (id === ONL.uid || isFriend(id))).sort((a, b) => (b[1].net || 0) - (a[1].net || 0));
     const incF = Object.keys(P).filter((id) => id !== ONL.uid && P[id] && theyAdded(id) && !myFr()[id] && !myIgn()[id]);
     const sentF = Object.keys(myFr()).filter((id) => !theyAdded(id));
+    frHead(ps.filter(([id]) => id !== ONL.uid).length, now);
     const sig = JSON.stringify([ONL.on, ONL.err, ps.map(([id, p]) => [id, p.name, p.net, p.cash, p.fame, p.life, p.wear, p.acc, p.look, p.late, p.online && now - (p.at || 0) < 120e3]), incF.map((id) => [id, P[id].name, P[id].net]), sentF.map((id) => [id, P[id] && P[id].name]), ONL.out, ONL.inc, ONL.target, ONL.rate, ONL.mins, S.cash >= 1, S.nick, Math.floor(now / 5e3), Math.floor(S.cash / 1000)]);
     if (sig !== onlSig) {
       onlSig = sig;
@@ -5147,8 +5170,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const NET_APPS = [{ id: "n1", name: "闪电贷", k: 1, fee: 0.1, back: 1.2, mins: 30 }, { id: "n2", name: "秒到花", k: 1.6, fee: 0.12, back: 1.25, mins: 25 }, { id: "n3", name: "月光宝", k: 2.4, fee: 0.15, back: 1.3, mins: 20 }];
   const SHARK = { id: "shark", name: "龙哥", fee: 0.1, back: 1.3, mins: 20 };
   const LATE_RATE = { net: 0.02, shark: 0.04 };
-  const netLimit = (a) => Math.round((4000 + 0.12 * S.peak) * a.k / 100) * 100;
-  const sharkLimit = () => Math.round((3e4 + S.peak) / 1000) * 1000;
+  const netLimit = (a) => Math.round(Math.min(5e4, 4000 + 0.12 * S.peak) * a.k / 100) * 100;
+  const sharkLimit = () => Math.round(Math.min(3e5, 3e4 + S.peak) / 1000) * 1000;
   const loanOf = (id) => (S.loans || []).find((l) => l.id === id);
   const loansOwe = () => (S.loans || []).reduce((a, l) => a + l.owe, 0);
   const lateLoans = (kind) => (S.loans || []).filter((l) => l.late && (!kind || l.kind === kind));
@@ -6062,6 +6085,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   $("acctCopy").onclick = () => { if (acctReady()) copyCode(S.acct, "帐号码"); };
   $("onlAcct").onclick = $("onlAcctCopy").onclick = () => { if (acctReady()) copyCode(S.acct, "帐号码"); };
   $("onlCode").onclick = () => { if (ONL.on && ONL.uid) copyCode(fcode(ONL.uid)); };
+  $("onlFrTog").onclick = () => { S.frOpen = !S.frOpen; save(); render(); };
   $("onlPlayers").addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-copy]"); if (b) copyCode(b.dataset.copy); });
   try { const m = sessionStorage.getItem("neon-exchange-msg"); if (m) { sessionStorage.removeItem("neon-exchange-msg"); setTimeout(() => toast(m, "gold"), 800); } } catch (e) {}
 
