@@ -1902,7 +1902,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   /* 二号 12-06 倦猫「欠款那边把所有欠的都加进去……也需要一个明细」：顶栏欠债＝银行＋亲友＋网贷/高利贷＋联机好友，点一下看明细 */
   function debtParts() {
     const now = Date.now(), g = [];
-    if (S.debt > 0) g.push(["银行", [["银行贷款", S.debt, S.due || 0, false]]]);
+    if (S.debt > 0) g.push(["银行", [[S.bkBase > 0 ? "破产欠下的" : "银行贷款", S.debt, S.due || 0, false]]]);
     const fr = FR_NAMES.filter(([id]) => S.fr[id] && S.fr[id].owe > 0).map(([id, n]) => [n, S.fr[id].owe, S.fr[id].due || 0, !!S.fr[id].late]);
     if (fr.length) g.push(["亲友", fr]);
     const ln = (S.loans || []).filter((l) => l.owe > 0).map((l) => [l.kind === "shark" ? l.name + "（高利贷）" : l.name + "（网贷）", l.owe, l.due || 0, !!l.late]);
@@ -2366,7 +2366,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       toast(r.t, "bad"); if (out) out.push(r.t); blown = true; hurt += o.coll + r.owe;
       mascotReact("panic", r.owe >= 1 ? "期权爆了，还倒欠钱……" : "期权爆仓了！！");
     }
-    if (blown && !out && hurt >= 0.3 * (Math.max(0, netWorth()) + hurt) && Math.random() < 0.05 && $("overlay").hidden && !liveGame()) { stressEnding(); return; }
+    if (blown && !out && hurt >= 0.3 * (Math.max(0, netWorth()) + hurt) && Math.random() < 0.05 && $("overlay").hidden && !liveGame()) { stressEnding("一下子亏掉了大半身家"); return; }
     checkBroke(out, blown ? "借钱炒股爆仓，输得一分不剩" : "钱全没了，一分不剩");
   }
   let brokeWhy = "", brokeWhyAt = 0;
@@ -4989,6 +4989,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const now = Date.now(); let strikes = 0, lates = 0, oldest = 0;
     for (const [id] of FR_NAMES) { const r = S.fr[id]; if (!r || r.owe <= 0) continue; strikes += r.strikes || 0; if (r.late) { lates++; oldest = Math.max(oldest, now - r.due); } }
     for (const l of lateLoans("net")) { lates++; oldest = Math.max(oldest, (now - l.lateAt) * 2); } // 网贷逾期，等的时间减半
+    if (S.bkBase > 0 && S.debt > 0) { lates++; oldest = Math.max(oldest, now - (S.bkAt || now)); } // 二号：破产欠银行的钱没期限，但银行照样派人追
     if (!lates) return false;
     if (oldest < (S.dunWait || 12) * 60e3) return false; // 逾期拖多久才上门，每一世随机 8 到 20 分钟
     return lates >= 2 || strikes >= 3 || S.shame >= 1;
@@ -5029,12 +5030,24 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "最后一单", l: ["凌晨三点，你挂了最后一笔单。", "然后把交易所的账号密码改成了一串乱码。", "那笔单子，一直没有成交。"] },
   ];
   const STRESS_AFTER = ["债没有跟着你消失。", "手机里，还有几十条没有读的消息。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
-  function stressEnding() {
-    const e = pick(STRESS_ENDS), lines = [...e.l, ...STRESS_AFTER];
+  function stressCause(why) { // 二号 12-06 倦猫「压力值爆了重开到时候补上原因」
+    const c = [];
+    if (parentsOwe() > 0) c.push("欠着爸妈的棺材本");
+    if (S.bkBase > 0 && S.debt > 0) c.push("破产后银行天天派人上门追债");
+    else if (S.debt > 0 && S.dun) c.push("欠银行的钱");
+    if (lateLoans("shark").length) c.push("龙哥的高利贷");
+    if (lateLoans("net").length) c.push("逾期的网贷");
+    if (FR_NAMES.some(([id]) => !COFFIN_IDS.includes(id) && S.fr[id] && S.fr[id].owe > 0 && S.fr[id].late)) c.push("欠亲友的钱一直没还");
+    if (why) c.unshift(why);
+    if (!c.length) c.push("催债的人一直上门");
+    return c;
+  }
+  function stressEnding(why) {
+    const e = pick(STRESS_ENDS), cause = stressCause(why), lines = [`压垮你的，是${cause.join("，还有")}。`, ...e.l, ...STRESS_AFTER];
     const lost = Math.floor(S.fame * 0.5); S.fame -= lost; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
     for (const i in S.pos) sellAll(i, true); closeAllOpts(); resetRun(); clearOutfits(); S.life = (S.life || 1) + 1;
     S.endK = "s:" + e.t;
-    log(`被债压垮了。这一世到此为止，名声扣掉 ${lost}`, "me", "down"); griefUntil = Date.now() + 5 * 60e3; mascotReact("sad", "……");
+    log(`被${cause.join("、")}压垮了。这一世到此为止，名声扣掉 ${lost}`, "me", "down"); griefUntil = Date.now() + 5 * 60e3; mascotReact("sad", "……");
     showCard(e.t, `<div class="ending-lines">${lines.map((x, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">名声扣掉 ${lost}。游戏里可以重来，现实里不能。如果你正被债务压得喘不过气，请一定告诉家人朋友，或者打心理援助热线，债可以慢慢还，总有人愿意帮你。</p></div>`,
       [["你已重来新的一世", () => { hideCard(); rebirthCard(`${pn()}的衣服要重新买了。`); }, "hot"]]);
     $("card").classList.add("ending"); save();
@@ -5044,11 +5057,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function tickStress() {
     const now = Date.now(), open = !$("overlay").hidden;
     let rate = S.dun ? 0.5 + Math.min(1, 0.5 * lateLoans("net").length) + (lateLoans("shark").length ? 1.5 : 0) : -2;
+    if (S.bkParents) { if (parentsOwe() > 0) rate = Math.max(rate, 0.6); else S.bkParents = false; } // 二号：借光棺材本破产后，欠着爸妈的钱压力一直涨
     if (rate > 0 && open) rate = 0; // 弹窗开着时不涨
     if (rate > 0 && S.job) rate *= 0.7; // 老老实实上班，心里踏实一点
     const dtm = clamp((now - (S.stressAt || now)) / 60e3, 0, rate < 0 ? 1e6 : 2); S.stressAt = now; // 降的时候按实际过了多久算
     const st = S.stress || 0;
-    S.stress = rate > 0 ? Math.min(st + rate * dtm, Math.max(st, 90)) : clamp(st + rate * dtm, 0, 100); // 光靠时间最多涨到 90，最后那一下得是催债上门
+    S.stress = rate > 0 ? Math.min(st + rate * dtm, Math.max(st, S.bkParents ? 100 : 90)) : clamp(st + rate * dtm, 0, 100); // 光靠时间最多涨到 90，最后那一下得是催债上门
     if (S.stress < 40) S.stressWarned = false; // 缓过来了，下次再到 70 还会提醒
     document.body.classList.toggle("stressed", S.stress >= 60);
     if (open || liveGame()) return;
@@ -5089,6 +5103,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   /* 借贷 */
   function borrow(n) {
+    if (S.bkBase > 0) { toast("破产欠银行的钱还没还清，银行不肯再借", "bad"); return; }
     const room = creditLimit() - S.debt; n = Math.min(n, room);
     if (n <= 0) { toast("额度用完了，银行不肯再借", "bad"); return; }
     S.cash += n; S.debt += n; if (!S.due) S.due = Date.now() + LOAN_MS;
@@ -5116,7 +5131,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       const t = `还款期限到，银行收走 ${fmt(owed)}` + (sold.length ? `，还变卖了 ${[...new Set(sold)].join("、")}` : "");
       log(t, "me", "down"); toast(t, "bad"); if (out) out.push(t); return;
     }
-    bankrupt(`还款期限到，变卖全部家产也还不上 ${fmt(owed)}`, out);
+    bankrupt(`还款期限到，变卖全部家产也还不上 ${fmt(owed)}`, out, sold);
   }
 
   /* 破产、捐款转生、赛季 */
@@ -5125,7 +5140,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function resetRun() {
     S.lk = "";
     S.futs = [];
-    S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
+    S.cash = startCash(); S.debt = 0; S.due = null; S.bkBase = 0; S.bkAt = 0; S.bkParents = false; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = MILESTONES.filter((m) => m[0] <= S.cash).length; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
     S.lux = { own: [], done: {}, spent: 0 }; spSig = ""; optSig = "";
     hlView = []; scLast = null; scSig = ""; bjView = null; for (const id of ["hlRes", "scRes", "bacRes", "horseRes", "bjRes", "diceRes", "slotRes", "wheelRes", "rkRes"]) $(id).textContent = "";
@@ -5151,17 +5166,30 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       [["你已重来新的一世", () => { hideCard(); rebirthCard(`${pn()}的衣服要重新买了。`); }, "hot"]]);
     $("card").classList.add("ending");
   }
-  function bankrupt(reason, out) {
+  // 二号 12-06 倦猫「破产代价去掉这个（这一世结束），因为可以打工还钱万一东山再起了呢」「继续欠着慢慢还」「银行也会派人追债，也会加压力值」「继续滚利息」
+  // 破产不再重开：卖光的家产抵掉一部分，剩下的银行欠款继续欠、继续滚利息（最多滚到破产时的 5 倍），没有期限，改由催债的人上门；还清前银行不借钱
+  // 借光爸妈棺材本又破产也不结束这一世，欠着爸妈钱的期间压力一直涨（tickStress）；压力到 100 才走 stressEnding
+  function bankrupt(reason, out, sold) {
     const bad = parentGone() || (parentsOwe() > 0 && (coffinDrained() || parentsOwe() >= 3e4));
     const lostFame = Math.floor(S.fame * (bad ? 0.5 : 0.3));
     S.fame -= lostFame; S.bankrupts += 1; S.season.bankrupts += 1; S.shame = (S.shame || 0) + 1;
-    const peak = S.peak; closeAllOpts(); resetRun(); clearOutfits(); S.life = (S.life || 1) + 1; S.endK = bad ? "bad" : "bk";
+    for (const i in S.pos) sellAll(i, true); closeAllOpts();
+    const gone = [...new Set((sold || []).filter((x) => x.startsWith("霓霓的")).map((x) => x.slice(3)))];
+    for (const x of pawnables()) { pawnThing(x.k, x.id, true); gone.push(x.name); }
+    clearOutfits();
+    const pay = Math.min(Math.max(0, Math.floor(S.cash)), S.debt); S.cash -= pay; S.debt -= pay; if (S.debt < 1) S.debt = 0;
+    S.due = null; S.bkBase = S.debt; S.bkAt = Date.now(); if (bad) S.bkParents = true;
     for (const [id] of FR_NAMES) frOf(id).trust = -2;
-    const t = `${reason}，破产了。这一世最高做到 ${fmt(peak)}。名声被扣掉 ${lostFame}，留下一次失信记录，亲戚朋友都不太想理你了。`;
-    log(t, "me", "down"); mascotReact("panic", "呜……");
-    if (out) { out.push(t + (bad ? "你借光了爸妈的棺材本……这一世到此为止了。" : "")); return; }
-    if (bad) badEnding(reason);
-    else rebirthCard(`${reason}。债主把你连人带铺盖扔出了交易所，${pn()}抱着你的腿哭了一路。` + `<br><span class="small">名声扣掉 ${lostFame}，失信一次，亲友都翻脸了。${pn()}的衣服也被拿去抵债，要重新买了。</span>`);
+    const cloth = gone.length ? `${pn()}的${gone.join("、")}也被拿去卖掉抵债了` : `${pn()}身上只剩那件旧卫衣，也没什么能卖的了`;
+    const t = `${reason}，破产了。${cloth}。还欠银行 ${fmt(S.debt)}，利息照滚，银行会派人上门追债。名声被扣掉 ${lostFame}，留下一次失信记录，亲戚朋友都不太想理你了。`;
+    log(t, "me", "down"); mascotReact("panic", "呜……我们去打工吧");
+    if (out) { out.push(t + (bad ? "你借光了爸妈的棺材本，那笔钱还没还上，心里的石头越压越重。" : "")); save(); return; }
+    showCard(bad ? "破产了，还欠着爸妈" : "破产了", `<p>${reason}。银行收走了能卖的一切，${cloth}。</p>`
+      + (S.debt > 0 ? `<p>还差 <b class="num">${fmt(S.debt)}</b> 没还上。这笔继续滚利息，银行会派人上门追债，还清以前银行不会再借钱给你。</p>` : "")
+      + (bad ? `<p>你借的是爸妈的棺材本。那笔钱还没还上，每天醒来都喘不过气，压力会一直往上涨，涨满 100 这一世就撑不住了。先把爸妈的钱还上。</p>` : "")
+      + `<p>这一世还没完。去打工慢慢还，说不定哪天就东山再起了。</p><p class="small">名声扣掉 ${lostFame}，失信一次，亲友都翻脸了。</p>`,
+      [["去打工", () => { hideCard(); setTab("work"); }, "hot"], ["知道了", hideCard]]);
+    save();
   }
   // 重开也是这一世到头了：先放一段隐晦的结局，其他照旧
   const RESTART_CLEAN = ["你没有欠谁的钱。", "只是那段日子，你很久没有跟人说过话了。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
@@ -5240,7 +5268,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     stepMarket(dt); checkLiquidation();
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     stepWork(dt);
-    if (S.debt > 0) { const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); S.debt += add; loss(add); }
+    if (S.debt > 0) { let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); }
+    if (S.bkBase > 0 && !(S.debt > 0)) { S.bkBase = 0; S.bkAt = 0; const t = "破产欠银行的钱还清了，银行又肯借钱给你了"; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "还清啦！"); }
     settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
@@ -5261,7 +5290,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (S.mkt.day > day0) rep.push(`股市过了 ${S.mkt.day - day0} 个交易日，霓虹指数 ${idx0.toFixed(0)} 变成 ${indexVal().toFixed(0)}`);
     if (S.debt > 0) {
       const leftAt = Date.now() - sec * 1000; const accr = S.due ? clamp((S.due - leftAt) / 1000, 0, sec) : sec;
-      const add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, accr / 60) - 1); S.debt += add; loss(add); rep.push(`利息滚了 ${fmt(add)}，现在欠 ${fmt(S.debt)}`);
+      let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, accr / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); rep.push(`利息滚了 ${fmt(add)}，现在欠 ${fmt(S.debt)}`);
     }
     { const now = Date.now(); for (const l of S.loans || []) if (now >= l.due) { const from = Math.max(l.due, now - sec * 1000); l.owe = Math.min(l.base * 5, l.owe * Math.pow(1 + LATE_RATE[l.kind], Math.min(sec, (now - from) / 1000) / 60)); } }
     settleLends(rep); settleFriends(rep); settleLoans(rep); tickDun(rep);
@@ -5460,7 +5489,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (S.tab === "loan") {
       $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
       $("loanNote").textContent = "利息关掉网页也在滚。到期现金不够，银行会先卖你的股票、转卖你放出去的债、当掉霓霓的衣服，再卖产业，卖光还不够就破产，破产会留下名声。";
-      $("borrowS").disabled = $("borrowM").disabled = $("borrowMax").disabled = creditLimit() - S.debt < 1;
+      $("borrowS").disabled = $("borrowM").disabled = $("borrowMax").disabled = S.bkBase > 0 || creditLimit() - S.debt < 1;
+      if (S.bkBase > 0) $("loanNote").textContent = `破产欠银行的 ${fmt(S.debt)} 还清以前，银行不会再借你。利息照滚，最多滚到破产时的 5 倍，银行会派人上门追债。去打工慢慢还。`;
       $("repayBtn").disabled = S.debt <= 0 || S.cash <= 0;
       $("repayBtn").textContent = S.debt > 0 ? `还 ${fmt(Math.min(Math.max(0, S.cash), S.debt))}` : "还钱";
       $("repayBtn").classList.toggle("gold", S.debt > 0); $("borrowS").classList.toggle("gold", !(S.debt > 0));
