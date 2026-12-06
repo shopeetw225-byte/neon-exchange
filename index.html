@@ -1195,7 +1195,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <div class="opt-cards" id="optType"></div>
       <div class="opt-step"><b>3</b><span>几天后见分晓</span><div class="seg" id="optDays"></div></div>
       <div class="opt-step"><b>4</b><span id="optKLbl">想稳一点还是博大一点</span><div class="seg" id="optK"></div></div>
-      <div class="opt-step"><b>5</b><label class="amt-in"><span id="optAmtLbl">花多少钱</span><input id="optAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="不填用四分之一现金" aria-label="期权用多少钱"></label><button class="btn amt-max" id="maxOpt" type="button">最多</button><button class="btn gold" id="optBuy">买</button></div>
+      <div class="opt-step"><b>5</b><label class="amt-in"><span id="optAmtLbl">花多少钱</span><input id="optAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="不填用1/4" aria-label="期权用多少钱"></label><button class="btn amt-max" id="maxOpt" type="button">最多</button><button class="btn gold" id="optBuy">买</button></div>
       <div class="hint" id="optHint"></div>
       <div class="opt-table" id="optTable"></div>
     </div>
@@ -2180,7 +2180,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const feeRate = (i, side) => (STOCK_DEFS[i].fund ? FEE.fund : side === "buy" ? FEE.buy : FEE.sell);
   const tradeFee = (i, side, notional) => Math.max(FEE.min, Math.round(notional * feeRate(i, side)));
   function payFee(f) { S.season.fees = (S.season.fees || 0) + f; }
-  function tradeMargin() { return Math.max(0, Math.floor(S.amtFix ? Math.min(S.cash, S.amtFix) : S.cash * S.amt)); }
+  function tradeMargin(dir) {
+    if (S.amtFix) return Math.max(0, Math.floor(Math.min(S.cash, S.amtFix)));
+    const r = Math.max(0, Math.floor(S.cash * S.amt)), mx = maxStock(dir); // 按比例时不超过「最多」，满了就不压，让证监会说明
+    return mx >= 100 && r > mx ? mx : r;
+  }
   function parseAmt(t) {
     const m = String(t).replace(/[,，\s]/g, "").match(/^(\d+(?:\.\d+)?)(万|w|亿|k|千)?$/i);
     if (!m) return 0;
@@ -2263,9 +2267,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function open(dir) {
     const i = S.sel, s = S.stocks[i], d = STOCK_DEFS[i];
     const old = S.pos[i];
-    if (!regStock(i, dir, tradeMargin())) return;
+    if (!regStock(i, dir, tradeMargin(dir))) return;
     if (old && Math.sign(old.shares) !== dir) { if (!canSell(i)) { toast(SELL_WAIT, "bad"); return; } sellAll(i); }
-    let margin = tradeMargin(), fee = tradeFee(i, "buy", margin * S.lev);
+    let margin = tradeMargin(dir), fee = tradeFee(i, "buy", margin * S.lev);
     if (margin + fee > S.cash) { margin = Math.floor((S.cash - FEE.min) / (1 + feeRate(i, "buy") * S.lev)); fee = tradeFee(i, "buy", margin * S.lev); }
     if (margin >= 100 && !regStock(i, dir, margin)) return;
     if (margin < 100 || margin + fee > S.cash) { toast(margin < 100 && S.cash >= 110 ? "一笔最少买 100" : "现金不够（还要付手续费），可以去借钱页借点", "bad"); return; }
@@ -2358,7 +2362,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const o = { i, type: S.optType, K, exp: S.mkt.day + S.optDays, qty: 1 };
     if (strg) o.K2 = +(sp * (1 + off)).toFixed(2);
     const f = optFair(o), per = isSell(S.optType) ? f * OPT_BID : f * OPT_ASK, mPer = strg ? sp * STRG_M : K;
-    const typed = parseAmt($("optAmt").value), amt = Math.floor(Math.min(S.cash, typed || S.cash * 0.25));
+    const typed = parseAmt($("optAmt").value); let amt = Math.floor(Math.min(S.cash, typed || S.cash * 0.25));
+    if (!typed) { // 不填用四分之一时，不超过这支还能做的量（满了就不压，让证监会说明）
+      const p = S.pos[i], unit = isSell(S.optType) ? mPer : per, left = Math.max(0, Math.floor(capSh(i) - optSh(i) - (p ? Math.abs(p.shares) : 0))), mx = Math.floor(left * unit * 0.99);
+      if (unit > 0 && mx >= unit && amt > mx) amt = mx;
+    }
     const qty = isSell(S.optType) ? Math.floor(amt / mPer) : per > 0.0001 ? Math.floor(amt / per) : 0;
     return { ...o, per, qty, amt, typed, mPer };
   }
@@ -2567,7 +2575,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     });
     for (const f of [...S.futs]) if (futVal(f, S.cmd[f.k].p) <= 0) { const t = closeFut(f.id, true); if (t && rep) rep.push(t); else if (t) toast(t, "bad"); }
   }
-  function futAmt() { const typed = parseAmt($("futAmt").value); return { typed, amt: Math.floor(Math.min(S.cash, typed || S.cash * S.futFrac)) }; }
+  function futAmt() {
+    const typed = parseAmt($("futAmt").value); let amt = Math.floor(Math.min(S.cash, typed || S.cash * S.futFrac));
+    if (!typed) { const mx = maxFut(); if (mx >= 200 && amt > mx) amt = mx; } // 按比例时不超过「最多」
+    return { typed, amt };
+  }
   function openFut(dir) {
     const k = S.futK, c = S.cmd[k], C = CMDS[k], { amt } = futAmt(), L = futLevNow(), fee = Math.ceil(amt * L * FUT_FEE), m = amt - fee;
     if (S.futs.length >= FUT_MAX) { toast(`期货最多同时拿 ${FUT_MAX} 笔，先平掉几笔`, "bad"); return; }
@@ -2844,7 +2856,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (vipLv() > before) toast(`赌场升你做 ${VIP[vipLv()].name}，单次最多押 ${fmt(VIP[vipLv()].cap)}`, "gold");
   }
   // 每把押多少：自己填了就按填的（现金不够就押光），没填按比例；都不超过会员上限
-  const betAmt = () => Math.max(0, Math.min(Math.floor(S.betFix > 0 ? Math.min(S.cash, S.betFix) : S.cash * S.betFrac), VIP[vipLv()].cap));
+  const betAmt = () => Math.max(0, Math.min(Math.floor(S.betFix > 0 ? Math.min(S.cash, S.betFix) : S.cash * S.betFrac), VIP[vipLv()].cap, S.betFix > 0 ? Infinity : REG.bet)); // 按比例时也不超过监管一注上限
   function takeBet(resId) {
     if (S.cg || spinning || S.stake) { $(resId).textContent = "先把另一桌玩完"; return 0; }
     const stake = betAmt();
@@ -5270,9 +5282,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   /* 二号：投钱的地方旁边都有一颗「最多 X」，写着现在最多能投多少，点一下就把这个数填进去（12-06 倦猫）。
      最多 = 现金和监管上限里小的那个，跟真的下单时算法一样（股票先扣手续费、按倍数算；期货扣手续费、按倍数算）。
      股价一直在跳，碰到持股上限时股票、期权少填 1%，按下去才不会刚好超过被拦 */
-  function maxStock() {
-    const i = S.sel, sp = S.stocks[i].p, q = S.pos[i], L = S.lev || 1;
-    const cur = (q && q.shares > 0 ? q.shares : 0) + optSh(i), left = Math.max(0, capSh(i) - cur) * sp;
+  function maxStock(dir) { // dir：1 买、-1 空，默认按买算
+    const i = S.sel, sp = S.stocks[i].p, q = S.pos[i], L = S.lev || 1, d = dir || 1;
+    const cur = (q && Math.sign(q.shares) === d ? Math.abs(q.shares) : 0) + optSh(i), left = Math.max(0, capSh(i) - cur) * sp;
     return Math.max(0, Math.floor(Math.min((S.cash - FEE.min) / (1 + feeRate(i, "buy") * L), left / L * 0.99)));
   }
   function maxOpt() {
@@ -5290,7 +5302,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     for (const [b, , f] of maxBtns()) {
       const el = $(b); if (!el || !el.offsetParent) continue;
       let v = 0; try { v = f(); } catch (e) {}
-      const t = "最多 " + fmt(v); if (el.textContent !== t) el.textContent = t; el.disabled = v < 1;
+      const lock = b === "maxOpt" && S.optType === "strg" && (S.lic || 1) < 3; // 卖宽跨要 Lv3 执照
+      const t = lock ? "要 Lv3 执照" : "最多 " + fmt(v); if (el.textContent !== t) el.textContent = t; el.disabled = lock || v < 1;
     }
   }
   function fillMax(inp, f) {
