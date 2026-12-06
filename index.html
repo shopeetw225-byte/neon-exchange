@@ -827,6 +827,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 .dz-shop { min-width: 0; }
 .seg.dz-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin-top: 2px; }
 .seg.dz-cats button { padding: 7px 2px; }
+.seg.sp-cats { margin-top: 10px; }
+@media (min-width: 560px) { .seg.sp-cats { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .shop-tip { margin: 0 0 8px; }
 .dz-grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); }
 .dz-it { position: relative; display: block; padding: 2px 2px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); cursor: pointer; touch-action: manipulation; min-width: 0; }
@@ -1515,11 +1517,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     <div class="panel">
       <h2 class="h-gold">爽花 <span>买下来的东西朋友都看得到</span></h2>
       <p class="info" id="spInfo"></p>
+      <div class="seg dz-cats sp-cats" id="spTabs"></div>
     </div>
-    <div class="two">
-      <div class="panel"><h2 class="h-pink">买买买 <span>买了算家当，急用钱能五折卖掉</span></h2><div class="lux" id="luxOwn"></div></div>
-      <div class="panel"><h2 class="h-cyan">挥霍一把 <span>花完就没了，只剩排场和名声</span></h2><div class="lux" id="luxFun"></div></div>
-    </div>
+    <div class="panel" id="spOwnP"><h2 class="h-pink">买下来 <span>算家当，急用钱能五折卖掉</span></h2><div class="lux" id="luxOwn"></div></div>
+    <div class="panel" id="spFunP"><h2 class="h-cyan">挥霍一把 <span>花完就没了，只剩排场和名声</span></h2><div class="lux" id="luxFun"></div></div>
   </section>
 
   <section class="page" data-page="friends" hidden>
@@ -2381,22 +2382,96 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
 
   /* 爽花：赚到钱拿出去花。家当按五折算进净资产，挥霍的钱花完就没了，换一点名声和排场 */
+  // 像商场一样分区；own 买下算家当（五折能卖），fun 挥霍完就没了。id 不能改，老存档靠它认东西
+  const SP_CATS = [["座驾", "car"], ["房产", "home"], ["珠宝", "jewel"], ["收藏", "art"], ["吃喝", "food"], ["玩乐", "play"], ["旅行", "trip"], ["排场", "show"]];
   const LUX = [
-    { id: "ebike", k: "own", g: "🛵", name: "小电驴", price: 3e3, ds: "先把通勤解决了" },
-    { id: "car", k: "own", g: "🏎️", name: "霓虹跑车", price: 3e5, ds: "开过交易所门口，所有人都回头" },
-    { id: "flat", k: "own", g: "🏙️", name: "江景大平层", price: 3e6, ds: "落地窗正对着霓虹塔" },
-    { id: "yacht", k: "own", g: "🛥️", name: "豪华游艇", price: 2e7, ds: "周末出海，信号不好正好不看盘" },
-    { id: "jet", k: "own", g: "✈️", name: "私人飞机", price: 1.2e8, ds: "想去哪就去哪" },
-    { id: "island", k: "own", g: "🏝️", name: "私人小岛", price: 1e9, ds: "岛上就你和" + "霓霓" },
-    { id: "tower", k: "own", g: "🗼", name: "霓虹塔顶层", price: 6e9, ds: "整座城最高的地方，归你了" },
-    { id: "tea", k: "fun", g: "🧋", name: "全楼奶茶我请", price: 5e3, ds: "整栋楼都知道你今天赚了" },
-    { id: "movie", k: "fun", g: "🎬", name: "包场看电影", price: 4e4, ds: "一整个影厅就你们俩" },
-    { id: "fire", k: "fun", g: "🎆", name: "江边放一场烟花", price: 2.5e5, ds: "半座城都在拍照" },
-    { id: "parents", k: "fun", g: "🏡", name: "给爸妈换套新房", price: 2e6, ds: "这次不是借，是给" },
-    { id: "park", k: "fun", g: "🎡", name: "包下游乐园一天", price: 1.5e6, ds: "所有项目随便玩，不用排队" },
-    { id: "star", k: "fun", g: "🎤", name: "请顶流明星唱生日歌", price: 8e6, ds: "热搜第一" },
-    { id: "lights", k: "fun", g: "🌃", name: "全城霓虹灯为你亮一晚", price: 5e7, ds: "每块屏幕都写着你的名字" },
-    { id: "moon", k: "fun", g: "🌕", name: "在月亮上投影你的名字", price: 5e8, ds: "全世界抬头都能看到" },
+    // 座驾
+    { id: "ebike", c: "car", k: "own", g: "🛵", name: "小电驴", price: 3e3, ds: "先把通勤解决了" },
+    { id: "moto", c: "car", k: "own", g: "🏍️", name: "二手摩托", price: 1.2e4, ds: "排气管一响，整条街都知道你来了" },
+    { id: "sedan", c: "car", k: "own", g: "🚗", name: "家用轿车", price: 1.5e5, ds: "终于不用挤早高峰的地铁了" },
+    { id: "car", c: "car", k: "own", g: "🏎️", name: "霓虹跑车", price: 3e5, ds: "开过交易所门口，所有人都回头" },
+    { id: "suv", c: "car", k: "own", g: "🚙", name: "豪华越野", price: 1.2e6, ds: "停在小区门口，保安都多看两眼" },
+    { id: "limo", c: "car", k: "own", g: "🚘", name: "加长礼宾车", price: 5e6, ds: "后座能躺下睡一觉" },
+    { id: "yacht", c: "car", k: "own", g: "🛥️", name: "豪华游艇", price: 2e7, ds: "周末出海，信号不好正好不看盘" },
+    { id: "hyper", c: "car", k: "own", g: "🏁", name: "限量超跑", price: 3e7, ds: "全世界只造了 99 台" },
+    { id: "heli", c: "car", k: "own", g: "🚁", name: "私人直升机", price: 8e7, ds: "楼顶就是停机坪，堵车跟你没关系" },
+    { id: "jet", c: "car", k: "own", g: "✈️", name: "私人飞机", price: 1.2e8, ds: "想去哪就去哪" },
+    { id: "ship", c: "car", k: "own", g: "🚀", name: "私人太空飞船", price: 5e10, ds: "下次度假，去近地轨道" },
+    // 房产
+    { id: "room", c: "home", k: "fun", g: "🪟", name: "换个朝南的出租屋", price: 8e3, ds: "终于能晒到太阳了" },
+    { id: "studio", c: "home", k: "own", g: "🏢", name: "市中心小公寓", price: 8e5, ds: "下楼就是地铁站" },
+    { id: "parents", c: "home", k: "fun", g: "🏡", name: "给爸妈换套新房", price: 2e6, ds: "这次不是借，是给" },
+    { id: "flat", c: "home", k: "own", g: "🏙️", name: "江景大平层", price: 3e6, ds: "落地窗正对着霓虹塔" },
+    { id: "shop", c: "home", k: "own", g: "🏪", name: "临街旺铺", price: 6e6, ds: "租出去也行，自己开店也行" },
+    { id: "villa", c: "home", k: "own", g: "🏘️", name: "半山别墅", price: 1.5e7, ds: "院子里种满了霓霓喜欢的花" },
+    { id: "castle", c: "home", k: "own", g: "🏰", name: "海外古堡", price: 2e8, ds: "据说半夜走廊里有人弹琴" },
+    { id: "island", c: "home", k: "own", g: "🏝️", name: "私人小岛", price: 1e9, ds: "岛上就你和霓霓" },
+    { id: "tower", c: "home", k: "own", g: "🗼", name: "霓虹塔顶层", price: 6e9, ds: "整座城最高的地方，归你了" },
+    { id: "street", c: "home", k: "own", g: "🏮", name: "买下一整条老街", price: 2e10, ds: "街坊们还是照常喊你小名" },
+    // 珠宝
+    { id: "shoes", c: "jewel", k: "own", g: "👟", name: "限量球鞋", price: 6e3, ds: "排了一整夜的队" },
+    { id: "bag", c: "jewel", k: "own", g: "👜", name: "名牌包", price: 3e4, ds: "终于不用背帆布袋了" },
+    { id: "watch", c: "jewel", k: "own", g: "⌚", name: "机械名表", price: 1.8e5, ds: "抬手看时间的动作，练了一下午" },
+    { id: "suits", c: "jewel", k: "own", g: "👔", name: "高定西装一整柜", price: 5e5, ds: "一个月不重样" },
+    { id: "ring", c: "jewel", k: "own", g: "💍", name: "大钻戒", price: 1e6, ds: "灯一照，晃得人睁不开眼" },
+    { id: "bowl", c: "jewel", k: "own", g: "🏆", name: "纯金饭碗", price: 3e6, ds: "金饭碗，字面意思" },
+    { id: "pearl", c: "jewel", k: "own", g: "📿", name: "深海黑珍珠项链", price: 1.2e7, ds: "潜水员说这样的一百年才出一颗" },
+    { id: "crown", c: "jewel", k: "own", g: "👑", name: "镶钻皇冠", price: 4e7, ds: "戴着打麻将，就是有点沉" },
+    { id: "ruby", c: "jewel", k: "own", g: "💎", name: "鸽子蛋红宝石", price: 1.5e8, ds: "全世界就这一颗" },
+    { id: "goldbar", c: "jewel", k: "own", g: "🧈", name: "一屋子金条", price: 1e9, ds: "睡觉的床是金条码的，有点硌" },
+    // 收藏
+    { id: "figure", c: "art", k: "own", g: "🧸", name: "手办全套", price: 1e4, ds: "柜子塞满了，霓霓也分到一个" },
+    { id: "cards", c: "art", k: "own", g: "🃏", name: "绝版卡牌", price: 8e4, ds: "评级满分，装在防弹盒里" },
+    { id: "meteor", c: "art", k: "own", g: "☄️", name: "一块陨石", price: 5e5, ds: "从天上掉下来的，跟你的股票一样" },
+    { id: "wine", c: "art", k: "own", g: "🍷", name: "年份红酒一酒窖", price: 2e6, ds: "一瓶都舍不得开" },
+    { id: "vase", c: "art", k: "own", g: "🏺", name: "古董瓷瓶", price: 8e6, ds: "打扫卫生的时候，所有人都屏住呼吸" },
+    { id: "violin", c: "art", k: "own", g: "🎻", name: "古董小提琴", price: 2.5e7, ds: "不会拉，但听说很值钱" },
+    { id: "paint", c: "art", k: "own", g: "🖼️", name: "大师油画", price: 3e7, ds: "看不太懂，挂在客厅很有面子" },
+    { id: "dino", c: "art", k: "own", g: "🦖", name: "恐龙化石", price: 1e8, ds: "客厅里站着一只霸王龙" },
+    { id: "museum", c: "art", k: "own", g: "🏛️", name: "自己的博物馆", price: 3e9, ds: "门票免费，馆名是你的" },
+    // 吃喝
+    { id: "buffet", c: "food", k: "fun", g: "🍱", name: "五星自助吃到扶墙", price: 2e3, ds: "扶着墙进，扶着墙出" },
+    { id: "tea", c: "food", k: "fun", g: "🧋", name: "全楼奶茶我请", price: 5e3, ds: "整栋楼都知道你今天赚了" },
+    { id: "hotpot", c: "food", k: "fun", g: "🍲", name: "请全公司吃火锅", price: 2e4, ds: "毛肚随便点，不看价格" },
+    { id: "sushi", c: "food", k: "fun", g: "🍣", name: "顶级日料包场", price: 2e5, ds: "师傅一晚上只做你这一桌" },
+    { id: "feast", c: "food", k: "fun", g: "🥢", name: "摆一百桌流水席", price: 1e6, ds: "全村都来了，连隔壁村也来了" },
+    { id: "chef", c: "food", k: "fun", g: "👨‍🍳", name: "请星级大厨做一年饭", price: 3e6, ds: "早饭都是八道菜" },
+    { id: "oldwine", c: "food", k: "fun", g: "🍾", name: "开一瓶天价老酒", price: 8e6, ds: "喝起来……好像跟普通的差不多" },
+    { id: "cake", c: "food", k: "fun", g: "🎂", name: "十层楼高的蛋糕", price: 5e7, ds: "切蛋糕要用吊车" },
+    { id: "allfood", c: "food", k: "fun", g: "🍽️", name: "全城餐馆今天我买单", price: 2e8, ds: "今天全城吃饭，都记你账上" },
+    // 玩乐
+    { id: "ktv", c: "play", k: "fun", g: "🎶", name: "KTV 包厢唱通宵", price: 3e3, ds: "嗓子哑了三天" },
+    { id: "movie", c: "play", k: "fun", g: "🎬", name: "包场看电影", price: 4e4, ds: "一整个影厅就你们俩" },
+    { id: "arcade", c: "play", k: "fun", g: "🕹️", name: "包下电玩城一天", price: 6e4, ds: "娃娃机里的娃娃全是你的了" },
+    { id: "golf", c: "play", k: "fun", g: "⛳", name: "高尔夫球会年卡", price: 8e5, ds: "打了一年，还是打不进洞" },
+    { id: "park", c: "play", k: "fun", g: "🎡", name: "包下游乐园一天", price: 1.5e6, ds: "所有项目随便玩，不用排队" },
+    { id: "horse", c: "play", k: "own", g: "🐎", name: "买一匹赛马", price: 4e6, ds: "跑不跑得赢不重要，名字好听就行" },
+    { id: "star", c: "play", k: "fun", g: "🎤", name: "请顶流明星唱生日歌", price: 8e6, ds: "热搜第一" },
+    { id: "esports", c: "play", k: "own", g: "🎮", name: "组一支电竞战队", price: 3e7, ds: "队服上印着你的名字" },
+    { id: "team", c: "play", k: "own", g: "⚽", name: "买下一支球队", price: 5e8, ds: "输了也是你的球队" },
+    { id: "zoo", c: "play", k: "own", g: "🦒", name: "私人动物园", price: 1.5e9, ds: "长颈鹿每天早上探头看你起床" },
+    // 旅行
+    { id: "beach", c: "trip", k: "fun", g: "🏖️", name: "周末去海边", price: 6e3, ds: "手机关机两天，什么盘都不看" },
+    { id: "stars", c: "trip", k: "fun", g: "🌌", name: "沙漠星空营地", price: 2e5, ds: "银河就挂在头顶" },
+    { id: "penguin", c: "trip", k: "fun", g: "🐧", name: "去南极看企鹅", price: 8e5, ds: "企鹅一点都不怕人" },
+    { id: "world", c: "trip", k: "fun", g: "🌍", name: "头等舱环游世界", price: 1.2e6, ds: "躺平飞了一圈地球" },
+    { id: "cruise", c: "trip", k: "fun", g: "🛳️", name: "豪华邮轮包下一层", price: 3e6, ds: "一整层甲板就你们俩" },
+    { id: "train", c: "trip", k: "fun", g: "🚂", name: "包一列观光火车", price: 1.5e7, ds: "想在哪停就在哪停" },
+    { id: "deep", c: "trip", k: "fun", g: "🐋", name: "深海潜艇探险", price: 6e7, ds: "窗外游过一条比潜艇还大的鲸鱼" },
+    { id: "space", c: "trip", k: "fun", g: "🛰️", name: "太空旅行一趟", price: 2e8, ds: "地球真的是圆的" },
+    { id: "moonwalk", c: "trip", k: "fun", g: "🌙", name: "去月亮上走一圈", price: 3e9, ds: "脚印会在那里留很久很久" },
+    // 排场
+    { id: "fire", c: "show", k: "fun", g: "🎆", name: "江边放一场烟花", price: 2.5e5, ds: "半座城都在拍照" },
+    { id: "coin", c: "show", k: "fun", g: "🪙", name: "印一套自己的纪念币", price: 5e5, ds: "正面是你，背面是霓霓" },
+    { id: "screen", c: "show", k: "fun", g: "📺", name: "霓虹大屏广告一个月", price: 2e6, ds: "只写了一句，我赚到了" },
+    { id: "taxi", c: "show", k: "fun", g: "🚕", name: "全城出租车免费坐一天", price: 3e6, ds: "司机师傅们都在打听你是谁" },
+    { id: "drone", c: "show", k: "fun", g: "🛸", name: "一千架无人机灯光秀", price: 4e6, ds: "天上拼出了你的名字" },
+    { id: "redpack", c: "show", k: "fun", g: "🧧", name: "全城发红包", price: 1e7, ds: "路过交易所的人都领到了" },
+    { id: "lights", c: "show", k: "fun", g: "🌃", name: "全城霓虹灯为你亮一晚", price: 5e7, ds: "每块屏幕都写着你的名字" },
+    { id: "gala", c: "show", k: "fun", g: "🎉", name: "办一场全城晚会", price: 1e8, ds: "全城都来给你鼓掌" },
+    { id: "statue", c: "show", k: "fun", g: "🗿", name: "交易所门口立你的雕像", price: 3e8, ds: "鸽子很喜欢" },
+    { id: "moon", c: "show", k: "fun", g: "🌕", name: "在月亮上投影你的名字", price: 5e8, ds: "全世界抬头都能看到" },
+    { id: "cityname", c: "show", k: "fun", g: "🌆", name: "霓虹城改用你的名字一天", price: 1e10, ds: "这一天，地图上写的是你" },
   ];
   const luxOf = (id) => LUX.find((x) => x.id === id);
   const luxValue = () => (S.lux.own || []).reduce((a, id) => a + (luxOf(id) ? luxOf(id).price * 0.5 : 0), 0);
@@ -2425,12 +2500,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const bestLux = () => { const o = (S.lux.own || []).map(luxOf).filter(Boolean).sort((a, b) => b.price - a.price)[0]; return o ? o.g : ""; };
   let spSig = "";
   function renderSpend() {
-    $("spInfo").innerHTML = `<span>这一世一共花掉 <b class="num">${fmt(S.lux.spent)}</b></span><span>家当值 <b class="num">${fmt(luxValue())}</b>（按五折算）</span>`;
-    const sig = JSON.stringify([S.lux, LUX.map((x) => S.cash >= x.price)]); if (sig === spSig) return; spSig = sig;
+    $("spInfo").innerHTML = `<span>这一世一共花掉 <b class="num">${fmt(S.lux.spent)}</b></span><span>家当 ${(S.lux.own || []).length} 件，值 <b class="num">${fmt(luxValue())}</b>（按五折算）</span>`;
+    const cat = SP_CATS.some(([, v]) => v === S.spTab) ? S.spTab : "car";
+    const sig = JSON.stringify([S.lux, cat, LUX.map((x) => S.cash >= x.price)]); if (sig === spSig) return; spSig = sig;
+    segButtons($("spTabs"), SP_CATS.map(([l, v]) => { const n = LUX.filter((x) => x.c === v && x.k === "own" && S.lux.own.includes(x.id)).length; return [n ? `${l} ${n}` : l, v]; }), () => cat, (v) => { S.spTab = v; spSig = ""; });
     const card = (x) => { const own = x.k === "own" && S.lux.own.includes(x.id), n = S.lux.done[x.id] || 0;
       return `<div class="lx${own ? " own" : ""}"><div class="lg">${x.g}</div><div class="lb"><b>${x.name}</b><div class="small">${x.ds.replace(/霓霓/g, pn())}</div><div class="num lp">${fmtP(x.price)}${n ? `　已挥霍 ${n} 次` : ""}</div></div>${own ? `<button class="btn" data-lsell="${x.id}">五折卖掉</button>` : `<button class="btn ${x.k === "own" ? "gold" : "hot"}" data-lbuy="${x.id}" ${S.cash < x.price ? "disabled" : ""}>${x.k === "own" ? "买下" : "花！"}</button>`}</div>`; };
-    $("luxOwn").innerHTML = LUX.filter((x) => x.k === "own").map(card).join("");
-    $("luxFun").innerHTML = LUX.filter((x) => x.k === "fun").map(card).join("");
+    const inCat = LUX.filter((x) => x.c === cat).sort((a, b) => a.price - b.price), own = inCat.filter((x) => x.k === "own"), fun = inCat.filter((x) => x.k === "fun");
+    $("luxOwn").innerHTML = own.map(card).join(""); $("luxFun").innerHTML = fun.map(card).join("");
+    $("spOwnP").hidden = !own.length; $("spFunP").hidden = !fun.length;
     document.querySelectorAll("[data-lbuy]").forEach((b) => { b.onclick = () => buyLux(b.dataset.lbuy); });
     document.querySelectorAll("[data-lsell]").forEach((b) => { b.onclick = () => sellLux(b.dataset.lsell); });
   }
