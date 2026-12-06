@@ -1582,7 +1582,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       <div class="trade"><span class="small">多久还</span><div class="seg" id="onlMins"></div></div>
       <div class="trade"><button class="btn hot" id="onlSend">发出请求</button><button class="btn" id="onlCancel">算了</button></div>
       <p class="small">对方点同意，钱才会从他那边转给你。游戏里的钱只是分数，不能充值也不能提现。</p>
-      <details class="help"><summary>不借、不还怎么办？</summary><p class="small">朋友不肯借，可以一直打电话骚扰 TA，每骚扰一次 TA 心烦一层，产业收入少 6%，最多 5 层，两小时后才消。借了钱到期不还，可以往 TA 家门口投屎，或者花钱找人揍 TA 一顿，每小时能出手一次。被投屎、被揍的人倒霉一整天，鉴宝、赌场更难赢，找亲戚朋友也更难借到钱。</p></details>
+      <details class="help"><summary>不借、不还怎么办？</summary><p class="small">朋友不肯借，可以一直打电话骚扰 TA，每骚扰一次 TA 心烦一层，产业收入少 6%，最多 5 层；每骚扰一次多烦 1 分钟，时间会叠加，倒计时走完才消。借了钱到期不还，可以往 TA 家门口投屎，或者花钱找人揍 TA 一顿，每小时能出手一次。被投屎、被揍的人倒霉一整天，鉴宝、赌场更难赢，找亲戚朋友也更难借到钱。</p></details>
     </div>
     <div class="two">
       <div class="panel"><h2 class="h-cyan">朋友找我借的</h2><div class="list" id="onlInc"></div></div>
@@ -1847,10 +1847,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   // 某种产业今天每家每秒赚多少（负数是亏）；有经理的亏损日少亏一半
   function bizRate(b) { const m = bizMood(b.id); return b.inc * (m > 0 ? m * (1 + 0.1 * perk("income")) : m * (S.mgr[b.id] ? 0.5 : 1)); }
   // 倒霉（被好友投屎、找人揍）：持续一天，鉴宝、赌场赢钱的机会和找亲友借到钱的机会都变小
-  // 心烦（被好友骚扰）：每层产业收入少 6%，最多 5 层，最后一次骚扰后 2 小时消失
+  // 心烦（被好友骚扰）：每层产业收入少 6%，最多 5 层。12-06 倦猫「加一个倒计时，倒计时一分钟，会叠加」：每被骚扰一次多 1 分钟，剩下的时间往上加，走完全部消掉
   const isBad = () => !!(S.bad && Date.now() < S.bad.until);
   const jinx = () => isBad() && Math.random() < 0.35; // 倒霉时，赢了也有三成多机会被改成重来一次
-  const annoyN = () => (S.annoy && Date.now() < S.annoy.until ? S.annoy.n : 0);
+  const annoyN = () => { const a = S.annoy; if (a && !a.v2) { a.v2 = 1; a.until = Math.min(a.until, Date.now() + a.n * 60e3); } return a && Date.now() < a.until ? a.n : 0; }; // 旧存档还挂着两小时的，改成每层 1 分钟
   const hms = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
   function bizIncome(offline) {
     let v = 0;
@@ -4265,7 +4265,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (r.owe <= 0) {
       r.owe = 0; r.due = 0;
       if (r.late) { r.late = false; r.trust = Math.max(-2, r.trust - 1); r.say = "总算还了"; }
-      else { r.trust = Math.min(3, r.trust + 1); r.say = "按时还，靠谱！下次还找我"; }
+      else { r.trust = Math.min(3, r.trust + 1); r.say = "按时还，靠谱！下次还找我"; keptWord(f.name); }
       if (!quiet) { log(`还清了${f.name}的钱`, "me"); toast(`还清了${f.name}的钱`, "gold"); }
     } else if (!quiet) toast(`还了${f.name} ${fmt(n)}，还差 ${fmt(r.owe)}`);
     if (!quiet) render();
@@ -4617,8 +4617,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       }
       if (q.status === "declined" && (q.hzN || 0) > ((S.hzSeen || {})[id] || 0)) { // 被骚扰
         const add = q.hzN - ((S.hzSeen || {})[id] || 0); S.hzSeen = { ...(S.hzSeen || {}), [id]: q.hzN };
-        const an = Math.min(5, annoyN() + add); S.annoy = { n: an, until: Date.now() + 2 * 3600e3 };
-        const t = pick(HZ_GOT).replace("{n}", q.fromName) + `（心烦 ×${an}，产业收入少 ${an * 6}%）`; log(t, "me", "down"); toast(t, "bad"); mascotReact("panic", pick(["又来了……", "手机一直在震……", "要不把 TA 拉黑吧"])); save();
+        const an = Math.min(5, annoyN() + add), now = Date.now(); S.annoy = { n: an, until: Math.max(now, annoyN() ? S.annoy.until : 0) + add * 60e3, v2: 1 };
+        const t = pick(HZ_GOT).replace("{n}", q.fromName) + `（心烦 ×${an}，产业收入少 ${an * 6}%，还要烦 ${hms(S.annoy.until - now)}）`; log(t, "me", "down"); toast(t, "bad"); mascotReact("panic", pick(["又来了……", "手机一直在震……", "要不把 TA 拉黑吧"])); save();
       }
       if (q.status === "pending" && !seenInc[id]) { seenInc[id] = 1; if (ONL.ready) { toast(`${q.fromName}想找你借 ${fmt(q.amt)}，去好友页看看`, "gold"); mascotReact("think", "有人找我借钱……"); } }
       if (q.status === "repaid" && !q.paidClaimed && !ONL.busy[id]) {
@@ -4790,9 +4790,9 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const ls = [...(S.loans || [])].sort((a, b) => (b.late - a.late) || ((b.kind === "shark") - (a.kind === "shark")) || a.due - b.due);
     for (const l of ls) {
       if (m <= 0) break; const n = Math.min(m, l.owe); l.owe -= n; m -= n; S.wkRepaid += n;
-      if (l.owe < 1) { S.loans.splice(S.loans.indexOf(l), 1); loanSig = ""; const t = `打工的钱还清了${l.name}`; log(t, "me", "up"); if (!quiet) { toast(t, "gold"); mascotReact("happy", "一点一点还，总能还完的！"); } }
+      if (l.owe < 1) { S.loans.splice(S.loans.indexOf(l), 1); loanSig = ""; if (!l.late) keptWord(l.name); const t = `打工的钱还清了${l.name}`; log(t, "me", "up"); if (!quiet) { toast(t, "gold"); mascotReact("happy", "一点一点还，总能还完的！"); } }
     }
-    if (m > 0 && S.debt > 0) { const n = Math.min(m, S.debt); S.debt -= n; m -= n; S.wkRepaid += n; if (S.debt < 1) { S.debt = 0; S.due = null; } }
+    if (m > 0 && S.debt > 0) { const ok = bankOnTime(), n = Math.min(m, S.debt); S.debt -= n; m -= n; S.wkRepaid += n; if (S.debt < 1) { S.debt = 0; S.due = null; if (ok) keptWord("银行贷款"); } }
     return m;
   }
   function payWage(v) { if (!(v > 0)) return; S.wkEarned += v; gain(v); S.cash += S.wkAuto ? autoRepay(v) : v; }
@@ -4949,7 +4949,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function repayLoan(id) {
     const l = loanOf(id); if (!l) return; const n = Math.min(Math.floor(S.cash), Math.ceil(l.owe)); if (n <= 0) return;
     S.cash -= n; l.owe -= n;
-    if (l.owe < 1) { S.loans.splice(S.loans.indexOf(l), 1); log(`还清了${l.name}的钱`, "me"); toast(`还清了${l.name}的钱`, "gold"); mascotReact("happy", "终于还清一家了！"); }
+    if (l.owe < 1) { S.loans.splice(S.loans.indexOf(l), 1); log(`还清了${l.name}的钱`, "me"); toast(`还清了${l.name}的钱`, "gold"); mascotReact("happy", "终于还清一家了！"); if (!l.late) keptWord(l.name); }
     else toast(`还了${l.name} ${fmt(n)}，还差 ${fmt(l.owe)}`);
     if (l.owe >= 1) sharkHit(l);
     loanSig = ""; save(); render();
@@ -5166,9 +5166,22 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     S.cash += n; S.debt += n; if (!S.due) S.due = Date.now() + LOAN_MS;
     render();
   }
+  // 12-06 倦猫「新的开始一直还钱可以提高信用」：有失信记录时，按时还清一笔（银行借满 10 分钟、网贷、高利贷、亲友）记一次守信，
+  // 攒满 3 次失信记录少一次，银行额度跟着回升；破产欠的钱还清也算一次。银行要借满 10 分钟，免得借了马上还刷次数
+  const KEPT_NEED = 3, KEPT_HOLD = 10 * 60e3;
+  const bankOnTime = () => !!(S.due && Date.now() < S.due && Date.now() - (S.due - LOAN_MS) >= KEPT_HOLD);
+  function keptWord(what) {
+    if (!(S.shame > 0)) return;
+    S.kept = (S.kept || 0) + 1;
+    if (S.kept >= KEPT_NEED) {
+      S.kept = 0; S.shame -= 1;
+      const t = `按时还钱攒够 ${KEPT_NEED} 次，失信记录少了一次${S.shame ? `（还剩 ${S.shame} 次）` : "，现在一次都没有了"}，银行额度回升了`;
+      log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "说到做到！");
+    } else toast(`${what}按时还清，守信 ${S.kept}/${KEPT_NEED}，攒满失信记录少一次`, "gold");
+  }
   function repay() {
     const n = Math.min(S.cash, S.debt); if (n <= 0) return;
-    S.cash -= n; S.debt -= n; if (S.debt < 1) { S.debt = 0; S.due = null; toast("债还清了", "gold"); } render();
+    const ok = bankOnTime(); S.cash -= n; S.debt -= n; if (S.debt < 1) { S.debt = 0; S.due = null; toast("债还清了", "gold"); if (ok) keptWord("银行贷款"); } render();
   }
   function collect(out) {
     const owed = S.debt; const sold = [];
@@ -5207,7 +5220,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
      借光爸妈棺材本又输光，就是坏结局。 */
   const pn = () => S.petName || "霓霓";
   function rebirthCard(lead) {
-    showCard("你已重来新的一世", `<div class="rebirth">${lead ? `<p>${lead}</p>` : ""}<p>第 <b class="num">${S.life}</b> 世开始了，带着 <b class="num">${fmt(S.cash)}</b> 重新起家。</p>${S.shame ? `<p class="small">失信记录 ${S.shame} 次，银行额度只剩原来的 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}%</p>` : ""}</div>`, [["重新开始", hideCard, "hot"]]);
+    showCard("你已重来新的一世", `<div class="rebirth">${lead ? `<p>${lead}</p>` : ""}<p>第 <b class="num">${S.life}</b> 世开始了，带着 <b class="num">${fmt(S.cash)}</b> 重新起家。</p>${S.shame ? `<p class="small">失信记录 ${S.shame} 次，银行额度只剩原来的 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}%。这一世按时还钱，每还清 ${KEPT_NEED} 笔能消掉一次</p>` : ""}</div>`, [["重新开始", hideCard, "hot"]]);
   }
   function badEnding(reason) {
     const lines = [
@@ -5326,7 +5339,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     stepWork(dt);
     if (S.debt > 0) { let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); }
-    if (S.bkBase > 0 && !(S.debt > 0)) { S.bkBase = 0; S.bkAt = 0; const t = "破产欠银行的钱还清了，银行又肯借钱给你了"; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "还清啦！"); }
+    if (S.bkBase > 0 && !(S.debt > 0)) { S.bkBase = 0; S.bkAt = 0; const t = "破产欠银行的钱还清了，银行又肯借钱给你了"; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "还清啦！"); keptWord("破产欠款"); }
     settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); tickKid(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
@@ -5544,7 +5557,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     }
     if (S.tab === "biz") { const dv = bizIncome(false) * DAY_SEC; $("owned").innerHTML = `<span>今天产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 天</span><span>离线按 <b class="num">${fmt(bizIncome(true) * DAY_SEC)}</b> / 天算</span>` + (S.patentInc ? `<span>含鉴宝专利每天 +${fmt(S.patentInc * DAY_SEC)}</span>` : "") + `<span>雇了经理：离线全额、亏损日少亏一半</span>`; }
     if (S.tab === "loan") {
-      $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
+      $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.shame > 0 ? `<span class="down">失信 ${S.shame} 次，额度打了 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}% 的折。按时还清 ${KEPT_NEED} 笔能消一次（现在 ${S.kept || 0}/${KEPT_NEED}）</span>` : ""}${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
       $("loanNote").textContent = "利息关掉网页也在滚。到期现金不够，银行会先卖你的股票、转卖你放出去的债、当掉霓霓的衣服，再卖产业，卖光还不够就破产，破产会留下名声。";
       $("borrowS").disabled = $("borrowM").disabled = $("borrowMax").disabled = S.bkBase > 0 || creditLimit() - S.debt < 1;
       if (S.bkBase > 0) $("loanNote").textContent = `破产欠银行的 ${fmt(S.debt)} 还清以前，银行不会再借你。利息照滚，最多滚到破产时的 5 倍，银行会派人上门追债。去打工慢慢还。`;
@@ -5562,7 +5575,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     $("hLife").textContent = `第 ${S.life || 1} 世`;
     { const st = Math.round(S.stress || 0); $("hStress").hidden = st < 1; $("hStressN").textContent = st; $("hStressBar").style.width = st + "%"; }
     { const bad = isBad(), an = annoyN(), now2 = Date.now(); $("hBuff").hidden = !bad && !an;
-      if (bad || an) $("hBuff").innerHTML = (bad ? `<span class="bf bad" title="鉴宝、赌场更难赢，亲友更难借到钱">倒霉 <b class="num">${hms(S.bad.until - now2)}</b></span>` : "") + (an ? `<span class="bf an" title="产业收入少 ${an * 6}%">心烦 ×${an}</span>` : ""); }
+      if (bad || an) $("hBuff").innerHTML = (bad ? `<span class="bf bad" title="鉴宝、赌场更难赢，亲友更难借到钱">倒霉 <b class="num">${hms(S.bad.until - now2)}</b></span>` : "") + (an ? `<span class="bf an" title="产业收入少 ${an * 6}%，倒计时走完就消">心烦 ×${an} <b class="num">${hms(S.annoy.until - now2)}</b></span>` : ""); }
     if (S.tab === "fame") {
       { const owe = oweForRebirth(); $("prestigeBtn").disabled = net < REBIRTH_NEED || owe > 0;
         $("prestigeBtn").textContent = owe > 0 ? "还欠着钱，不能转生" : net < REBIRTH_NEED ? "净资产到 500万 才能转生" : `捐款转生，名声 +${famGain(net)}`;
