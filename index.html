@@ -4792,7 +4792,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       if (m <= 0) break; const n = Math.min(m, l.owe); l.owe -= n; m -= n; S.wkRepaid += n;
       if (l.owe < 1) { S.loans.splice(S.loans.indexOf(l), 1); loanSig = ""; if (!l.late) keptWord(l.name); const t = `打工的钱还清了${l.name}`; log(t, "me", "up"); if (!quiet) { toast(t, "gold"); mascotReact("happy", "一点一点还，总能还完的！"); } }
     }
-    if (m > 0 && S.debt > 0) { const ok = bankOnTime(), n = Math.min(m, S.debt); S.debt -= n; m -= n; S.wkRepaid += n; if (S.debt < 1) { S.debt = 0; S.due = null; if (ok) keptWord("银行贷款"); } }
+    if (m > 0 && S.debt > 0) { const ok = bankOnTime(), n = Math.min(m, S.debt); S.debt -= n; m -= n; S.wkRepaid += n; if (S.debt < 1) { if (!ok) keptMiss(); S.debt = 0; S.due = null; if (ok) keptWord("银行贷款"); } }
     return m;
   }
   function payWage(v) { if (!(v > 0)) return; S.wkEarned += v; gain(v); S.cash += S.wkAuto ? autoRepay(v) : v; }
@@ -5169,7 +5169,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   // 12-06 倦猫「新的开始一直还钱可以提高信用」：有失信记录时，按时还清一笔（银行借满 10 分钟、网贷、高利贷、亲友）记一次守信，
   // 攒满 3 次失信记录少一次，银行额度跟着回升；破产欠的钱还清也算一次。银行要借满 10 分钟，免得借了马上还刷次数
   const KEPT_NEED = 3, KEPT_HOLD = 10 * 60e3;
-  const bankOnTime = () => !!(S.due && Date.now() < S.due && Date.now() - (S.due - LOAN_MS) >= KEPT_HOLD);
+  const bankHeld = () => (S.due ? Date.now() - (S.due - LOAN_MS) : 0);
+  const bankOnTime = () => !!(S.due && Date.now() < S.due && bankHeld() >= KEPT_HOLD);
+  // 12-06 倦猫「还了三次一次没消除」：没算进去时说清楚为什么
+  const keptMiss = () => { if (!(S.shame > 0)) return; toast(!S.due ? "这笔不算守信" : Date.now() >= S.due ? "过了期限才还，不算守信" : `借了不到 10 分钟就还，不算守信（借满 10 分钟、在期限内还清才算）`, "bad"); };
   function keptWord(what) {
     if (!(S.shame > 0)) return;
     S.kept = (S.kept || 0) + 1;
@@ -5181,7 +5184,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   function repay() {
     const n = Math.min(S.cash, S.debt); if (n <= 0) return;
-    const ok = bankOnTime(); S.cash -= n; S.debt -= n; if (S.debt < 1) { S.debt = 0; S.due = null; toast("债还清了", "gold"); if (ok) keptWord("银行贷款"); } render();
+    const ok = bankOnTime(); S.cash -= n; S.debt -= n; if (S.debt < 1) { if (!ok) keptMiss(); S.debt = 0; S.due = null; toast("债还清了", "gold"); if (ok) keptWord("银行贷款"); } render();
   }
   function collect(out) {
     const owed = S.debt; const sold = [];
@@ -5557,7 +5560,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     }
     if (S.tab === "biz") { const dv = bizIncome(false) * DAY_SEC; $("owned").innerHTML = `<span>今天产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 天</span><span>离线按 <b class="num">${fmt(bizIncome(true) * DAY_SEC)}</b> / 天算</span>` + (S.patentInc ? `<span>含鉴宝专利每天 +${fmt(S.patentInc * DAY_SEC)}</span>` : "") + `<span>雇了经理：离线全额、亏损日少亏一半</span>`; }
     if (S.tab === "loan") {
-      $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.shame > 0 ? `<span class="down">失信 ${S.shame} 次，额度打了 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}% 的折。按时还清 ${KEPT_NEED} 笔能消一次（现在 ${S.kept || 0}/${KEPT_NEED}）</span>` : ""}${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
+      $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.shame > 0 ? `<span class="down">失信 ${S.shame} 次，额度打了 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}% 的折。按时还清 ${KEPT_NEED} 笔能消一次（现在 ${S.kept || 0}/${KEPT_NEED}）。银行的要借满 10 分钟、在期限内还清才算${S.due && S.debt > 0 && bankHeld() < KEPT_HOLD ? `，这笔再等 <b class="num">${mmss(KEPT_HOLD - bankHeld())}</b> 还就算` : ""}</span>` : ""}${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
       $("loanNote").textContent = "利息关掉网页也在滚。到期现金不够，银行会先卖你的股票、转卖你放出去的债、当掉霓霓的衣服，再卖产业，卖光还不够就破产，破产会留下名声。";
       $("borrowS").disabled = $("borrowM").disabled = $("borrowMax").disabled = S.bkBase > 0 || creditLimit() - S.debt < 1;
       if (S.bkBase > 0) $("loanNote").textContent = `破产欠银行的 ${fmt(S.debt)} 还清以前，银行不会再借你。利息照滚，最多滚到破产时的 5 倍，银行会派人上门追债。去打工慢慢还。`;
