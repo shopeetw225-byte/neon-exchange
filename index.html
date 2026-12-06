@@ -1218,12 +1218,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     <details class="panel help">
       <summary>还是没看懂？</summary>
       <ul>
-        <li><b>押涨</b>：觉得它会涨就押涨。选 3 倍的话，它涨 1% 你赚押金的 3%，跌 1% 亏 3%；选 10 倍就是 10%</li>
-        <li><b>押跌</b>：反过来，它跌 1% 你赚，涨 1% 你亏，一样按你选的倍数放大</li>
-        <li><b>爆仓</b>：往你押的反方向走一段，押金正好亏光，会自动帮你平掉。3 倍要走 33%，10 倍只要 10%，20 倍只要 5%。最多亏掉押金，不会倒欠钱</li>
-        <li><b>收盘结算</b>：每个交易日收盘算一次账。赚的超出开仓保证金的部分直接打进现金；亏到开仓保证金六成以下要补，下次收盘前不补就强制平掉。关掉网页也照样结算，所以高倍数别放着不管</li>
+        <li><b>押涨</b>：觉得它会涨就押涨。它涨 1%，你赚押金的「倍数」%，比如 3 倍就赚 3%；跌 1% 一样按倍数亏</li>
+        <li><b>押跌</b>：反过来，它跌你赚、涨你亏，一样按倍数放大</li>
+        <li><b>爆仓</b>：往你押的反方向走「100 ÷ 倍数」%（3 倍是 33%，10 倍是 10%），押金正好亏光，会自动帮你平掉。最多亏掉押金，不会倒欠钱</li>
+        <li><b>收盘结算</b>：每次收盘结算一次，赚的打进现金，亏的从保证金扣；扣到开仓时的六成以下要补保证金，下次收盘前不补就强制平掉</li>
         <li><b>怎么猜</b>：原油跟着石油股、粮食跟着农业股一起动（动得比股票小一点），新闻说油价粮价要涨要跌的时候最好押；黄金在大盘跌的时候反而涨</li>
-        <li>开的时候收合约金额千分之五当手续费（3 倍等于押金的 1.5%，20 倍等于 10%），平掉不收钱</li>
+        <li>开的时候收合约金额千分之五当手续费（等于押金 × 倍数 × 0.5%，3 倍是 1.5%，10 倍是 5%），平掉不收钱</li>
       </ul>
     </details>
   </section>
@@ -1755,7 +1755,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   let S = load(); const fresh = !S; if (!S) S = newState();
   /* 三号 现金明细：S.cash 换成存取器，记下这一世每一类进了多少、出了多少（S.cashBook 跟存档走）；点顶部现金看 */
-  const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", futSettle: "期货", futTopUp: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", collect: "被追债变卖", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
+  const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", collect: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", futSettle: "期货", futTopUp: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
   let cashCtx = ""; const asCash = (c, f) => { const o = cashCtx; cashCtx = c; try { return f(); } finally { cashCtx = o; } };
   function cashWho() {
     if (cashCtx) return cashCtx;
@@ -2341,12 +2341,12 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     });
   }
 
-  /* 期货：押原油、黄金、粮食接下来涨还是跌，赚赔按选的倍数放大（默认 3 倍）；往反方向走 1/倍数 押金就亏光，自动爆仓，不会倒欠（所以不影响能不能转生）。
+  /* 期货：押原油、黄金、粮食接下来涨还是跌，赚赔按选的倍数放大（默认 3 倍，最高 10 倍）；往反方向走 1/倍数 押金就亏光，自动爆仓，不会倒欠（所以不影响能不能转生）。
      价格不另外算行情：原油、粮食跟着黑金石油、绿野农业动六成，黄金跟大盘反着走，再加一点自己的波动。
      倍数和跟随比例压低，是为了不比炒股好赚太多（股票有收盘才能卖的限制，期货没有） */
   const FUT_LEV = 3, FUT_FEE = 0.005, FUT_MAX = 6;
   // 三号：期货倍数跟交易执照走（第几级执照能选哪些倍数），默认 3 倍
-  const FUT_LEVS = [[2, 3], [2, 3, 5], [2, 3, 5, 10, 20]];
+  const FUT_LEVS = [[2, 3], [2, 3, 5], [2, 3, 5, 10]]; // 最高 10 倍，和股票借钱上限一样；再高看新闻的人一小时能翻好几成
   const futLevs = () => FUT_LEVS[Math.min(FUT_LEVS.length, Math.max(1, S.lic || 1)) - 1];
   const futLevNow = () => (futLevs().includes(S.futLev) ? S.futLev : FUT_LEV);
   const CMDS = [
