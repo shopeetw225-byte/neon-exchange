@@ -2138,9 +2138,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   }
   // 大单推价：成交额除以这支股票的盘子，最多推 8%；买的人按推之前和推之后的中间价成交
   const impactOf = (i, notional) => Math.min(0.08, Math.max(0, notional) / (STOCK_DEFS[i].fund ? 2e9 : 1e8));
+  /* 跨市场操纵（12-06 倦猫：先买期权再自己大笔买卖股票推价，现实不能这么做）：
+     手上有这支股票的期权时，自己的大单把股价推了多少（对数）记在每张期权上，跟股价一样每秒回落 0.0002 回到原本走势。
+     平仓和到期时按扣掉这部分的价格再算一次，多出来的就是操纵所得，没收再罚一倍（证券法第 55 条第 1 款第 7 项、第 192 条） */
+  const PUSH_FADE = 0.0002;
+  const mktSec = () => S.mkt.day * DAY_SEC + S.mkt.t;
+  const optPush = (o) => (o.mp || 0) * Math.exp(-PUSH_FADE * Math.max(0, mktSec() - (o.mpT || 0)));
   function pushPrice(i, dir, imp) {
-    if (STOCK_DEFS[i].fund || imp < 1e-4) return; const s = S.stocks[i], lim = limitOf(i);
+    if (STOCK_DEFS[i].fund || imp < 1e-4) return; const s = S.stocks[i], lim = limitOf(i), p0 = s.p;
     s.p = clamp(s.p * (1 + dir * imp), Math.max(0.2, s.prevClose * (1 - lim)), s.prevClose * (1 + lim)); if (s.p > s.high) s.high = s.p; if (s.p < s.low) s.low = s.p;
+    const dl = Math.log(s.p / p0); if (dl) for (const o of S.opts || []) if (o.i === i) { o.mp = optPush(o) + dl; o.mpT = mktSec(); }
   }
   function shock(i, p, len, delay) { shocks[i] = { rate: Math.log(1 + p) / len, left: len, delay: delay || 0 }; }
   /* 公司消息（12-06 倦猫）：不点名是哪支股票，只说是做什么的公司；没有辟谣反走，也不标真假。
@@ -2457,18 +2464,18 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const ncdf = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
   function sigmaDay(i) { const d = STOCK_DEFS[i]; if (d.fund) return 0.025; return Math.sqrt(Math.pow(d.vol * 0.05, 2) + Math.pow(d.beta * 0.0012, 2)) * Math.sqrt(DAY_SEC); }
   const optDaysLeft = (o) => Math.max(0, o.exp - S.mkt.day + (DAY_SEC - S.mkt.t) / DAY_SEC);
-  function legFair(i, put, K, T, sd) {
-    const sp = S.stocks[i].p;
+  function legFair(i, put, K, T, sd, sp0) {
+    const sp = sp0 || S.stocks[i].p;
     if (T <= 1e-6) return Math.max(0, put ? K - sp : sp - K);
     const sg = (sd || sigmaDay(i)) * Math.sqrt(T), d1 = (Math.log(sp / K) + sg * sg / 2) / sg, d2 = d1 - sg;
     return put ? K * ncdf(-d2) - sp * ncdf(-d1) : sp * ncdf(d1) - K * ncdf(d2);
   }
   // 卖宽跨 = 同时卖一个低处的看跌和一个高处的看涨，价格待在两个约定价中间就白赚
-  function optFair(o) { const T = optDaysLeft(o); return o.type === "strg" ? legFair(o.i, true, o.K, T, strgSd(o.i)) + legFair(o.i, false, o.K2, T, strgSd(o.i)) : legFair(o.i, o.type !== "call", o.K, T); }
+  function optFair(o, sp0) { const T = optDaysLeft(o); return o.type === "strg" ? legFair(o.i, true, o.K, T, strgSd(o.i), sp0) + legFair(o.i, false, o.K2, T, strgSd(o.i), sp0) : legFair(o.i, o.type !== "call", o.K, T, undefined, sp0); }
   const strgIntr = (o, sp) => Math.max(0, o.K - sp) + Math.max(0, sp - o.K2);
   // 卖宽跨的现值可以是负数（亏穿保证金），净资产照算
-  function optValue(o) { const f = optFair(o) * o.qty; return o.type === "sput" ? Math.max(0, o.coll - f * OPT_ASK) : o.type === "strg" ? o.coll - f * OPT_ASK : f * OPT_BID; }
-  const optsValue = () => (S.opts || []).reduce((a, o) => a + optValue(o), 0);
+  function optValue(o, sp0) { const f = optFair(o, sp0) * o.qty; return o.type === "sput" ? Math.max(0, o.coll - f * OPT_ASK) : o.type === "strg" ? o.coll - f * OPT_ASK : f * OPT_BID; }
+  const optsValue = () => (S.opts || []).reduce((a, o) => a + (o.mp ? Math.min(optValue(o), optValue(o, S.stocks[o.i].p * Math.exp(-optPush(o)))) : optValue(o)), 0);
   function optQuote() {
     const i = S.sel, sp = S.stocks[i].p, put = S.optType !== "call", strg = S.optType === "strg";
     const off = strg ? S.optK + 0.05 : S.optK; // 卖宽跨的两个约定价离现价 5%、10%、15%
@@ -2511,20 +2518,28 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   }
   function closeOpt(id, atExpiry, blow) {
     const k = (S.opts || []).findIndex((o) => o.id === id); if (k < 0) return null;
-    const o = S.opts[k], d = STOCK_DEFS[o.i], sp = S.stocks[o.i].p; let back, pnl;
-    if (atExpiry) {
-      const intr = (o.type === "strg" ? strgIntr(o, sp) : Math.max(0, o.type === "call" ? sp - o.K : o.K - sp)) * o.qty;
-      if (o.type === "sput") { back = Math.max(0, o.coll - intr); pnl = o.prem - Math.min(o.coll, intr); } else if (o.type === "strg") { back = o.coll - intr; pnl = o.prem - intr; } else { back = intr; pnl = intr - o.prem; }
-    } else {
-      back = optValue(o); if (blow) back -= o.qty * sp * rnd(0.01, 0.05); // 爆仓强平，慌乱中买回来更贵
-      pnl = isSell(o.type) ? o.prem - (o.coll - back) : back - o.prem;
-    }
+    const o = S.opts[k], d = STOCK_DEFS[o.i], sp = S.stocks[o.i].p, push = optPush(o); let back = optBack(o, sp, atExpiry), grab = 0, fine = 0;
+    if (blow) back -= o.qty * sp * rnd(0.01, 0.05); // 爆仓强平，慌乱中买回来更贵
+    else if (push) { const g = Math.floor(back - optBack(o, sp * Math.exp(-push), atExpiry)); if (g >= 1000) { grab = g; back -= g; } }
+    let pnl = isSell(o.type) ? o.prem - (o.coll - back) : back - o.prem;
     const owe = back < 0 ? Math.round(-back) : 0; if (owe >= 1) { S.debt += owe; if (!S.due) S.due = Date.now() + LOAN_MS; }
-    back = Math.max(0, Math.floor(back)); pnl = Math.round(pnl); S.cash += back; S.opts.splice(k, 1); optSig = "";
-    if (pnl >= 0) gain(pnl); else loss(-pnl);
+    back = Math.max(0, Math.floor(back)); S.cash += back; S.opts.splice(k, 1); optSig = "";
+    if (grab) { fine = Math.min(Math.max(0, Math.floor(S.cash)), grab); S.cash -= fine; pnl -= fine; }
+    pnl = Math.round(pnl); if (pnl >= 0) gain(pnl); else loss(-pnl);
     const t = blow ? `${d.name} 宽跨期权爆仓了，${fmt(o.coll)} 保证金全没了` + (owe >= 1 ? `，强平还倒亏 ${fmt(owe)}，记在银行的欠债上` : "")
-      : `${d.name} ${OPT_TYPES[o.type]}期权${atExpiry ? "到期了" : "提前平掉"}，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}` + (owe >= 1 ? `，亏穿保证金倒欠 ${fmt(owe)}，记在银行的欠债上` : "");
-    log(t, "me", pnl >= 0 ? "up" : "down"); return { t, pnl, owe };
+      : `${d.name} ${OPT_TYPES[o.type]}期权${atExpiry ? "到期了" : "提前平掉"}，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}` + (owe >= 1 ? `，亏穿保证金倒欠 ${fmt(owe)}，记在银行的欠债上` : "") + (grab ? `，自己推价多赚的 ${fmt(grab)} 被证监会没收${fine ? `，另罚 ${fmt(fine)}` : ""}` : "");
+    log(t, "me", pnl >= 0 ? "up" : "down"); if (grab) manipCard(d, o, push > 0, grab, fine); return { t, pnl, owe };
+  }
+  // 到期按约定价结算，提前平按现在的期权价
+  function optBack(o, sp, atExpiry) {
+    if (!atExpiry) return optValue(o, sp);
+    const intr = (o.type === "strg" ? strgIntr(o, sp) : Math.max(0, o.type === "call" ? sp - o.K : o.K - sp)) * o.qty;
+    return o.type === "sput" ? Math.max(0, o.coll - intr) : o.type === "strg" ? o.coll - intr : intr;
+  }
+  function manipCard(d, o, up, grab, fine) {
+    const html = `<p>你拿着${d.name}的${OPT_TYPES[o.type]}期权，又自己大笔${up ? "买进把股价推高" : "卖出把股价砸低"}，期权因此多赚 ${fmt(grab)}</p><p>这是跨市场操纵，多赚的全部没收${fine ? `，另罚 ${fmt(fine)}` : ""}</p><p class="small">现实里证券法第 55 条禁止，没收违法所得再罚一到十倍</p>`;
+    const go = () => { if ($("overlay").hidden) { showCard("证监会处罚", html, [["认了", hideCard, "hot"]]); mascotReact("panic", "被证监会罚了……"); } else setTimeout(go, 1000); };
+    setTimeout(go, 300);
   }
   function closeAllOpts() { for (const o of [...(S.opts || [])]) closeOpt(o.id, false); }
   let optSig = "";
