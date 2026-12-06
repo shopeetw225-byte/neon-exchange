@@ -904,6 +904,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 /* ===== 三号 净资产明细 结束 ===== */
 /* ===== 三号 现金明细 开始（整段由 patch_现金明细.py 生成，重跑会整段换新）===== */
 #hCashBox { cursor: pointer; }
+#hDebtBox { cursor: pointer; } /* 二号：欠款明细 */
+#hDebtBox:hover, #hDebtBox[aria-expanded="true"] { border-color: var(--brass, #c9a25a); }
+#hDebtBox:focus-visible { outline: 2px solid var(--brass, #c9a25a); outline-offset: 2px; }
+.net-pop .np-r .np-d { display: block; font-size: 11px; color: var(--muted); } .net-pop .np-r .np-d.late { color: #ff7a8e; }
 #hCashBox:hover, #hCashBox[aria-expanded="true"] { border-color: var(--brass, #c9a25a); }
 #hCashBox:focus-visible { outline: 2px solid var(--brass, #c9a25a); outline-offset: 2px; }
 .net-pop .np-g { font-size: 11px; color: var(--brass, #c9a25a); margin: 6px 0 1px; letter-spacing: 1px; }
@@ -1100,7 +1104,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   <div class="topbar">
     <section class="hud" aria-label="资金">
       <div class="stat" id="hCashBox" role="button" tabindex="0" aria-expanded="false" title="点一下看这一世现金进出"><label>现金 ▾</label><b class="num" id="hCash">0</b></div>
-      <div class="stat debt"><label id="hDebtL">欠债</label><b class="num" id="hDebt">0</b></div>
+      <div class="stat debt" id="hDebtBox" role="button" tabindex="0" aria-expanded="false" title="点一下看欠谁多少"><label id="hDebtL">欠债</label><b class="num" id="hDebt">0</b></div>
       <div class="stat net" id="hNetBox" role="button" tabindex="0" aria-expanded="false" title="点一下看明细"><label>净资产 ▾</label><b class="num" id="hNet">0</b></div>
       <div class="stat fame"><label>名声（永久）</label><b class="num" id="hFame">0</b></div>
     </section>
@@ -1819,7 +1823,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       + `<div class="np-r np-t"><span>现金</span><b class="num">${fmt(S.cash)}</b></div>`;
   }
   function cashPopPlace() { const r = $("hCashBox").getBoundingClientRect(); cashPop.style.top = Math.round(r.bottom + 6) + "px"; cashPop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - cashPop.offsetWidth - 8))) + "px"; }
-  function cashPopShow(on) { cashPop.hidden = !on; $("hCashBox").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { if (typeof netPopShow === "function") netPopShow(false); cashPopFill(); cashPopPlace(); } }
+  function cashPopShow(on) { cashPop.hidden = !on; $("hCashBox").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { if (typeof debtPopShow === "function") debtPopShow(false); if (typeof netPopShow === "function") netPopShow(false); cashPopFill(); cashPopPlace(); } }
   $("hCashBox").addEventListener("click", (e) => { e.stopPropagation(); cashPopShow(cashPop.hidden); });
   $("hCashBox").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cashPopShow(cashPop.hidden); } });
   document.addEventListener("click", (e) => { if (!cashPop.hidden && !cashPop.contains(e.target) && !$("hCashBox").contains(e.target)) cashPopShow(false); }, true);
@@ -1888,13 +1892,46 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       + `<div class="np-r np-t"><span>净资产</span><b class="num">${fmt(netWorth())}</b></div>`;
   }
   function netPopPlace() { const r = $("hNetBox").getBoundingClientRect(); netPop.style.top = Math.round(r.bottom + 6) + "px"; netPop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - netPop.offsetWidth - 8))) + "px"; }
-  function netPopShow(on) { netPop.hidden = !on; $("hNetBox").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { netPopFill(); netPopPlace(); } }
+  function netPopShow(on) { netPop.hidden = !on; $("hNetBox").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { if (typeof debtPopShow === "function") debtPopShow(false); netPopFill(); netPopPlace(); } }
   $("hNetBox").addEventListener("click", (e) => { e.stopPropagation(); netPopShow(netPop.hidden); });
   $("hNetBox").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); netPopShow(netPop.hidden); } });
   document.addEventListener("click", (e) => { if (!netPop.hidden && !netPop.contains(e.target)) netPopShow(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !netPop.hidden) netPopShow(false); });
   window.addEventListener("resize", () => { if (!netPop.hidden) netPopPlace(); });
   window.addEventListener("scroll", () => { if (!netPop.hidden) netPopPlace(); }, { passive: true });
+  /* 二号 12-06 倦猫「欠款那边把所有欠的都加进去……也需要一个明细」：顶栏欠债＝银行＋亲友＋网贷/高利贷＋联机好友，点一下看明细 */
+  function debtParts() {
+    const now = Date.now(), g = [];
+    if (S.debt > 0) g.push(["银行", [["银行贷款", S.debt, S.due || 0, false]]]);
+    const fr = FR_NAMES.filter(([id]) => S.fr[id] && S.fr[id].owe > 0).map(([id, n]) => [n, S.fr[id].owe, S.fr[id].due || 0, !!S.fr[id].late]);
+    if (fr.length) g.push(["亲友", fr]);
+    const ln = (S.loans || []).filter((l) => l.owe > 0).map((l) => [l.kind === "shark" ? l.name + "（高利贷）" : l.name + "（网贷）", l.owe, l.due || 0, !!l.late]);
+    if (ln.length) g.push(["网贷和高利贷", ln]);
+    const on = Object.values((typeof ONL !== "undefined" && ONL.out) || {}).filter((q) => q.status === "funded" && q.claimed && !oldLife(q)).map((q) => [q.toName || "好友", oweOf(q), q.due || 0, now > (q.due || 0)]);
+    if (on.length) g.push(["联机好友", on]);
+    return g;
+  }
+  const debtTotal = () => debtParts().reduce((a, [, rows]) => a + rows.reduce((b, r) => b + r[1], 0), 0);
+  function debtHead(now) { // 顶栏：总数，加上最早到期的那笔还剩多久；有逾期的直接标逾期
+    const rows = debtParts().flatMap(([, r]) => r); let total = 0, late = false, soon = 0;
+    for (const [, v, due, lt] of rows) { total += v; if (lt || (due && now >= due)) late = true; else if (due && (!soon || due < soon)) soon = due; }
+    return { total, late, soon };
+  }
+  const debtPop = document.createElement("div"); debtPop.className = "net-pop"; debtPop.id = "debtPop"; debtPop.hidden = true; document.body.appendChild(debtPop);
+  function debtPopFill() {
+    const now = Date.now(), g = debtParts();
+    const when = (due, lt) => (lt || (due && now >= due)) ? `<span class="np-d late">已逾期</span>` : due ? `<span class="np-d">还剩 ${mmss(due - now)}</span>` : "";
+    debtPop.innerHTML = `<div class="np-h">欠了谁多少</div>` + (g.length ? g.map(([name, rows]) => `<div class="np-g">${name}</div>` + rows.map(([n, v, due, lt]) => `<div class="np-r neg"><span>${n}${when(due, lt)}</span><b class="num">${fmt(v)}</b></div>`).join("")).join("") : `<div class="np-r"><span>谁的钱都不欠</span><b class="num">0</b></div>`)
+      + `<div class="np-r np-t"><span>一共欠</span><b class="num">${fmt(debtTotal())}</b></div>` + (g.length ? `<div class="np-g">去「借钱」页还钱，联机好友的在好友页还</div>` : "");
+  }
+  function debtPopPlace() { const r = $("hDebtBox").getBoundingClientRect(); debtPop.style.top = Math.round(r.bottom + 6) + "px"; debtPop.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - debtPop.offsetWidth - 8))) + "px"; }
+  function debtPopShow(on) { debtPop.hidden = !on; $("hDebtBox").setAttribute("aria-expanded", on ? "true" : "false"); if (on) { netPopShow(false); if (typeof cashPopShow === "function") cashPopShow(false); debtPopFill(); debtPopPlace(); } }
+  $("hDebtBox").addEventListener("click", (e) => { e.stopPropagation(); debtPopShow(debtPop.hidden); });
+  $("hDebtBox").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); debtPopShow(debtPop.hidden); } });
+  document.addEventListener("click", (e) => { if (!debtPop.hidden && !debtPop.contains(e.target) && !$("hDebtBox").contains(e.target)) debtPopShow(false); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !debtPop.hidden) debtPopShow(false); });
+  window.addEventListener("resize", () => { if (!debtPop.hidden) debtPopPlace(); });
+  window.addEventListener("scroll", () => { if (!debtPop.hidden) debtPopPlace(); }, { passive: true });
   const vipLv = () => { let k = 0; VIP.forEach((x, i) => { if (S.wagered >= x.need) k = i; }); return k; };
   const apprLv = () => APPR_XP.filter((t) => S.apprXp >= t).length;
   const eyeMult = () => 1.3 - 0.1 * apprLv();
@@ -5368,7 +5405,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const now = Date.now(), sn = S.season, net = netWorth();
     renderMascot();
     $("hCash").textContent = fmt(S.cash);
-    $("hDebt").textContent = fmt(S.debt); $("hDebt").parentNode.classList.toggle("zero", !(S.debt > 0)); $("hDebtL").textContent = S.due ? (isPhone() ? `欠债 ${mmss(S.due - now)}` : `欠债（${mmss(S.due - now)} 后到期）`) : "欠债";
+    { const d = debtHead(now); $("hDebt").textContent = fmt(d.total); $("hDebt").parentNode.classList.toggle("zero", !(d.total > 0)); $("hDebtL").textContent = d.late ? (isPhone() ? "欠债 逾期" : "欠债（有逾期）▾") : d.soon ? (isPhone() ? `欠债 ${mmss(d.soon - now)}` : `欠债（${mmss(d.soon - now)} 后到期）▾`) : d.total > 0 ? "欠债 ▾" : "欠债"; if (!debtPop.hidden) debtPopFill(); }
     $("hNet").textContent = fmt(net); $("hFame").textContent = S.fame; if (!netPop.hidden) netPopFill(); cashTap(false); if (!cashPop.hidden) cashPopFill();
     $("hSeason").innerHTML = `第 <b>${sn.n}</b> 季 · 还剩 ${dur((seasonEnd() - now) / 1000)}`;
     const ms = MILESTONES[S.msDone];
