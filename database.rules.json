@@ -36,6 +36,16 @@
         ".write": "auth != null && (auth.uid === $uid || (!newData.exists() && data.child('t').isNumber() && data.child('t').val() < now - 604800000))",
         ".validate": "newData.hasChildren(['d', 't', 'dev']) && newData.child('d').isString() && newData.child('d').val().length < 2000000"
       }
+    },
+    "codes": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "f"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['c', 'f']) && newData.child('c').isString() && newData.child('c').val().length === 12 && newData.child('f').isString() && newData.child('f').val().length === 6"
+      }
     }
   }
 }
