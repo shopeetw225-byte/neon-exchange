@@ -1168,7 +1168,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
             <li>单子越大，自己就会把股价推得越多，成交价比现价差一点，几万几十万没感觉，上百万就明显了</li>
             <li>每天收盘会给买进满一天的股票分红，股票每天 0.6%，指数基金 0.4%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
-            <li>市场有监管，一支股票（加上它的期权）最多拿到流通股的 5%，一种期货最多 2 亿，放贷一笔最多 5000 万，赌场不归证监会管，下多少都行，超过的操作会被证监会拦下，不成交也不扣钱</li>
+            <li>市场有监管，一支股票（加上它的期权）最多拿到流通股的 5%，一种期货最多 2 亿，赌场不归证监会管，下多少都行，超过的操作会被证监会拦下，不成交也不扣钱</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多，指数基金只收 0.02%</li>
             <li>标着大事的是战争、选举、原材料这些消息，同一件事有的行业涨、有的行业跌，分析师会说个大概，但不一定准</li>
             <li>怕亏太多可以去期权页，或者买指数基金拿着不动</li>
@@ -2373,7 +2373,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     S.peak = Math.min(S.peak, Math.max(REG_CEIL, netWorth())); if (S.season) S.season.peak = Math.min(S.season.peak, Math.max(0, netWorth()));
     if (!lines.length) return;
     for (const t of lines) log(`证监会稽查 ${t}`, "me", "down");
-    const html = `<p>市场开始监管以后，证监会把之前的账翻了一遍</p><ul>${lines.map((t) => `<li>${t}</li>`).join("")}</ul><p class="small">以后单只股票最多拿流通股的 5%，一种期货最多 2 亿，放贷一笔最多 5000 万，这次稽查只查一次</p>`;
+    const html = `<p>市场开始监管以后，证监会把之前的账翻了一遍</p><ul>${lines.map((t) => `<li>${t}</li>`).join("")}</ul><p class="small">以后单只股票最多拿流通股的 5%，一种期货最多 2 亿，这次稽查只查一次</p>`;
     const go = () => { if ($("overlay").hidden) { showCard("证监会稽查", html, [["认了", hideCard, "hot"]]); mascotReact("panic", "钱被收走了……"); } else setTimeout(go, 1000); };
     setTimeout(go, 300); save();
     // 排行榜上的净资产：联机连上以后马上发一次（开机时还没连上，就等连上再发），云存档也一起更新
@@ -4295,7 +4295,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const riskOf = (k) => LEND_RISK.find((x) => x.k === k) || LEND_RISK[0];
   function newLendOffer() {
     const [who, why] = pick(LEND_WHO), rk = pick(LEND_RISK);
-    const amt = Math.min(REG.lend, Math.max(1000, Math.round(Math.max(5000, netWorth() * 0.04) * rnd(1, 5) / 1000) * 1000)); // 放贷一笔最多 5000 万（监管）
+    const raw = Math.max(1000, Math.round(Math.max(5000, netWorth() * 0.04) * rnd(1, 5) / 1000) * 1000);
+    const amt = raw <= 1e5 ? raw : Math.round(rnd(8000, 1e5) / 1000) * 1000; // 12-07 倦猫：一笔最多 10 万，身家小的照原本算（REG.lend 只留给旧档稽查）
     return { who, why, k: rk.k, amt, rate: +rnd(rk.r[0], rk.r[1]).toFixed(2), mins: pick([10, 15, 20, 30, 45, 60]) };
   }
   function rollLendOffers() { S.lendOffers = [0, 1, 2].map(newLendOffer); S.lendRefreshAt = Date.now() + LEND_REFRESH_MS; }
@@ -5133,7 +5134,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     showCard("身上不对劲", `<div class="ending-lines">${ls.map((x, i) => `<p style="animation-delay:${(i * 1.1).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(ls.length * 1.1).toFixed(1)}s">${note}</p></div>`, [["……", hideCard, ""]]);
     $("card").classList.add("ending");
   }
-  const nightPay = () => Math.round(clamp(0.3 * (loansOwe() + S.debt + friendOwe()), 3000, 2e4 + 0.05 * S.peak) / 100) * 100;
+  const nightPay = () => Math.round(clamp(0.3 * (loansOwe() + S.debt + friendOwe()), 3000, 3e4) / 100) * 100; // 12-07 倦猫：3000 到 3 万，不跟身家涨
   function goNight() {
     if (Date.now() < (S.nightAt || 0) + NIGHT_CD) return;
     const go = () => {
@@ -5304,7 +5305,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { t: "门上的字", l: ["早上出门，门上被泼了红漆", "四个字，还没干，一直往下淌", "欠债还钱", "邻居的门开了一条缝，又关上了"], m: "门上……那是什么", fx: () => { const n = Math.floor(S.fame * 0.05); S.fame -= n; return `名声 -${n}`; } },
     { t: "一张照片", l: ["信箱里塞着一个信封，没有邮票", "里面是三张照片，拍的都是你", "交易所门口，便利店，还有今天早上的楼下", "背面写着，我们知道你每天走哪条路"], m: "今晚……可以开着灯睡吗" },
     { t: "所有人都知道了", l: ["你通讯录里的每一个人，都收到了同一条短信", "上面有你的名字、你的照片、你欠的数字", "家族群里很久没有人说话", "然后，你被移出了群聊"], m: "大家都不回我消息了……", fx: () => { const n = Math.floor(S.fame * 0.1); S.fame -= n; for (const [id] of FR_NAMES) { const r = frOf(id); r.trust = Math.max(-2, (r.trust || 0) - 1); } return `名声 -${n}，亲友对你更冷了`; } },
-    { t: "敲门声", l: ["咚，咚，咚", "三下，停一会，又是三下", "猫眼外面是黑的，有人用手指堵住了它", "开门，我们知道你在家", "你开了门，他们翻走了你身上一半的现金"], m: "别开门……别开……", fx: () => { const take = Math.floor(S.cash * 0.5), paid = payDown(take); S.cash -= take; loss(take - paid); return `被拿走 ${fmt(take)}，其中 ${fmt(paid)} 抵了债，剩下的算上门费`; } },
+    { t: "敲门声", l: ["咚，咚，咚", "三下，停一会，又是三下", "猫眼外面是黑的，有人用手指堵住了它", "开门，我们知道你在家", "你开了门，他们从你身上翻走了一沓现金"], m: "别开门……别开……", fx: () => { const take = Math.max(0, Math.min(Math.floor(S.cash * 0.5), Math.round(rnd(1e5, 2.5e5) / 100) * 100)), paid = payDown(take); S.cash -= take; loss(take - paid); return `被拿走 ${fmt(take)}，其中 ${fmt(paid)} 抵了债，剩下的算上门费`; } },
     { t: "他们搬空了家", l: ["你回到家，门是开着的", "柜子倒在地上，抽屉全被抽了出来", "值钱的东西一件都不剩", "墙上用红漆写着，东西先拿走，下次来，找的是你本人", "霓霓抱着你的胳膊，一句话也不说"], m: "他们……他们还会再来吗", fx: () => { let got = 0; const c = Math.floor(S.cash); S.cash -= c; got += c; for (const id of [...S.lux.own]) { got += Math.floor(luxOf(id).price * 0.3); } S.lux.own = []; spSig = ""; for (const x of pawnables()) { const b = S.cash; pawnThing(x.k, x.id, true); got += S.cash - b; S.cash = b; } const paid = payDown(got); loss(got - paid); const n = Math.floor(S.fame * 0.2); S.fame -= n; return `现金、家当、衣服全被拿走，一共 ${fmt(got)}，抵掉 ${fmt(paid)} 的债，名声 -${n}`; } },
   ];
   const DUN_PLEAD = ["手机又在震了……我们接一下，好好跟人家说吧", "我不要新衣服了，先把钱还给人家好不好", "欠人家的钱，是不是还了就没事了", "我把存钱罐拿出来了，虽然只有一点点", "你别怕，我陪你一起想办法"];
