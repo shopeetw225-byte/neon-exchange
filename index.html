@@ -1923,13 +1923,15 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const trendRoll = () => TREND_DAY * pick([-2, -1.5, -1, -0.5, 0, 1, 1.5, 2, 3, 4, 5]);
   function trendInit() { const M = S.mkt; if (!Array.isArray(M.tr) || M.tr.length !== STOCK_DEFS.length) M.tr = STOCK_DEFS.map((d, i) => (M.tr && M.tr[i] && M.tr[i].L > 0 ? M.tr[i] : { L: 1, r: trendRoll() })); }
   function stepMarket(dt) {
-    const M = S.mkt; M.t += dt; trendInit();
+    const M = S.mkt; M.t += dt; trendInit(); oilStep(dt); const oh = oilHeat();
     const mr = gauss() * 0.0012 * Math.sqrt(dt) + M.mood * 0.00005 * dt; // 大盘一天大约动 2%
     S.stocks.forEach((s, i) => {
       const d = STOCK_DEFS[i];
       if (d.fund) return;
       const tr = M.tr[i]; tr.L = Math.max(0.3, tr.L + tr.r * dt / DAY_SEC);
       let r = d.beta * mr + gauss() * d.vol * Math.sqrt(dt) * 0.05 + (Math.log(d.p * tr.L) - Math.log(s.p)) * 0.0002 * dt; // 平时一天大约动 2% 到 8%；大行情靠消息（12-05 倦猫：消息要有用）
+      if (d.sector === "石油") r += 0.5 * oilDl + 0.0003 * oh * dt; else if (d.sector === "能源") r += 0.35 * oilDl + 0.00012 * oh * dt; // 石油股跟着油价走，油价高钱就往这跑
+      else if (oh) r -= 0.0008 * (OIL_SENS[d.sector] ?? 0.4) * oh * dt; // 12-06 倦猫：原油涨疯了会把别的股票弄崩，钱流出的就跌
       const sh = shocks[i];
       if (sh) {
         if (sh.delay > 0) sh.delay -= dt;
@@ -2030,7 +2032,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const i = pick(pool), d = STOCK_DEFS[i], h = hintOf(i), kind = pick(["story", "story", "story", "sector", "macro"]);
     if (kind === "macro") {
       const good = Math.random() < 0.5;
-      log(good ? "央行降息，市场上的钱变多了，大盘普遍上涨" : "央行加息，市场上的钱变少了，大盘普遍下跌", "macro");
+      log(good ? "央行降息，市场上的钱变多了，大盘普遍上涨，黄金也跟着涨" : "央行加息，市场上的钱变少了，大盘普遍下跌，存钱有利息了，黄金没人要", "macro");
+      if (S.cmd && S.cmd[1]) { const c = S.cmd[1]; c.p = +clamp(c.p * (1 + (good ? 1 : -1) * rnd(0.02, 0.04)), CMDS[1].p * 0.2, CMDS[1].p * 5).toFixed(2); } // 消息一出金价马上就跳，来不及抢
       S.mkt.mood = clamp(S.mkt.mood + (good ? 0.8 : -0.8), -1, 1); S.mkt.moodDays = 2; return;
     }
     let head, clue, no, p;
@@ -2071,6 +2074,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "{a}和{b}在边境开火，局势一下子紧张起来", fx: { 军工: [0.07, 0.14], 石油: [0.05, 0.1], 矿业: [0.03, 0.07], 稀土: [0.03, 0.06], 农业: [0.02, 0.05], 航空: [-0.12, -0.06], 旅游: [-0.12, -0.06], 航运: [-0.08, -0.03] }, mood: -0.6 },
     { t: "{a}和{b}签了停火协议，打不起来了", fx: { 军工: [-0.1, -0.05], 石油: [-0.08, -0.03], 航空: [0.04, 0.09], 旅游: [0.05, 0.1], 航运: [0.03, 0.06] }, mood: 0.5 },
     { t: "几个产油大国联手减产，油价要涨", fx: { 石油: [0.06, 0.12], 航空: [-0.09, -0.04], 物流: [-0.07, -0.03], 电车: [0.03, 0.07], 新能源: [0.03, 0.07] } },
+    { t: "海峡里油轮接连被扣，几个产油国停产，油价一夜涨疯", fx: { 石油: [0.12, 0.22], 航空: [-0.16, -0.08], 物流: [-0.12, -0.05], 航运: [-0.1, -0.04], 旅游: [-0.08, -0.03], 电车: [-0.06, -0.02] }, oilX: 2.5, rare: 0.15, mood: -0.6 },
     { t: "产油国谈崩了，大家抢着多卖油，油价大跌", fx: { 石油: [-0.12, -0.06], 航空: [0.04, 0.09], 物流: [0.03, 0.06], 新能源: [-0.05, -0.02] } },
     { t: "{a}宣布限制稀土出口", fx: { 稀土: [0.08, 0.15], 芯片: [-0.08, -0.03], 电车: [-0.07, -0.03], 电池: [-0.06, -0.02] } },
     { t: "南方大旱，今年粮食要减产", fx: { 农业: [0.06, 0.12], 食品: [-0.07, -0.03], 宠物: [-0.06, -0.02], 外卖: [-0.04, -0.01] } },
@@ -2097,10 +2101,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     { t: "医保把一大批新药纳入报销", fx: { 医药: [0.06, 0.12], 保险: [-0.05, -0.02] } },
     { t: "黄金价格创新高，大家都在避险", fx: { 矿业: [0.05, 0.1], 银行: [-0.03, -0.01] }, mood: -0.3 },
   ];
-  const WORLD_NO = {"{a}和{b}在边境开火，局势一下子紧张起来": "{a}和{b}边境一切平静，双方都说没开过火", "{a}和{b}签了停火协议，打不起来了": "{a}和{b}的停火谈判没谈成，协议并没有签", "几个产油大国联手减产，油价要涨": "产油国开完会，决定照常生产，不减产", "产油国谈崩了，大家抢着多卖油，油价大跌": "产油国最后谈妥了，油价也稳住了", "{a}宣布限制稀土出口": "{a}表示稀土照常出口，没有限制", "南方大旱，今年粮食要减产": "南方连下了几场大雨，今年粮食不减产", "风调雨顺，粮食大丰收，粮价往下走": "最新统计出来，今年粮食产量跟去年差不多", "大选结果出来了，新上台的说要大搞新能源": "新政府公布施政计划，新能源没有排在前面", "新政府宣布减税，还发消费券": "财政部说，减税和消费券都还没定", "{a}对咱们加关税，贸易战开打": "{a}说加关税只是谈判筹码，并没有真的加", "和{a}签了自由贸易协定，关税全免": "和{a}的贸易谈判卡住了，协定没签成", "铁矿石一个月涨了一倍": "铁矿石价格回到原来的水平，之前的数字统计错了", "政府放宽买房限制，楼市要热起来": "住建部门说，买房限制不会放宽", "{a}北部发现超大锂矿": "复查发现，{a}北部那个锂矿远没有说的那么大", "锂矿工人大罢工，锂价暴涨": "锂矿工人已经复工，锂价回落", "流感大爆发，大家都不出门了": "卫生部门说，这次只是普通流感，不用太紧张", "运河被一艘大货船堵死了": "运河其实没堵，那艘货船早就开走了", "超强台风登陆沿海城市": "台风半路转向，没有登陆", "{a}被好几个国家联手制裁": "几个国家都否认要联手制裁{a}", "{a}宣布五年内登陆火星，太空竞赛开始了": "{a}说登陆火星只是远期设想，没有具体时间表", "全球最大的晶圆厂失火停工": "晶圆厂的火很快就扑灭了，生产没受影响", "新游戏审批一口气批了一大批": "这批游戏审批其实只批了几个", "新规出台，未成年人每周只能玩三小时游戏": "那条游戏新规只是征求意见稿，还没有正式实施", "彩票严管新规出台": "彩票严管新规暂缓，还在讨论", "彩票奖池滚到天价，全城排队买彩票": "彩票奖池被人一次中走了，排队的人都散了", "热浪来袭，全城空调开到最大": "冷空气南下，热浪提前结束了", "医保把一大批新药纳入报销": "医保名单还没定，新药能不能报销还不知道", "黄金价格创新高，大家都在避险": "金价冲高以后很快又掉了回来"};
+  const WORLD_NO = {"{a}和{b}在边境开火，局势一下子紧张起来": "{a}和{b}边境一切平静，双方都说没开过火", "{a}和{b}签了停火协议，打不起来了": "{a}和{b}的停火谈判没谈成，协议并没有签", "几个产油大国联手减产，油价要涨": "产油国开完会，决定照常生产，不减产", "产油国谈崩了，大家抢着多卖油，油价大跌": "产油国最后谈妥了，油价也稳住了", "海峡里油轮接连被扣，几个产油国停产，油价一夜涨疯": "被扣的油轮都放行了，产油国说生产一切正常", "{a}宣布限制稀土出口": "{a}表示稀土照常出口，没有限制", "南方大旱，今年粮食要减产": "南方连下了几场大雨，今年粮食不减产", "风调雨顺，粮食大丰收，粮价往下走": "最新统计出来，今年粮食产量跟去年差不多", "大选结果出来了，新上台的说要大搞新能源": "新政府公布施政计划，新能源没有排在前面", "新政府宣布减税，还发消费券": "财政部说，减税和消费券都还没定", "{a}对咱们加关税，贸易战开打": "{a}说加关税只是谈判筹码，并没有真的加", "和{a}签了自由贸易协定，关税全免": "和{a}的贸易谈判卡住了，协定没签成", "铁矿石一个月涨了一倍": "铁矿石价格回到原来的水平，之前的数字统计错了", "政府放宽买房限制，楼市要热起来": "住建部门说，买房限制不会放宽", "{a}北部发现超大锂矿": "复查发现，{a}北部那个锂矿远没有说的那么大", "锂矿工人大罢工，锂价暴涨": "锂矿工人已经复工，锂价回落", "流感大爆发，大家都不出门了": "卫生部门说，这次只是普通流感，不用太紧张", "运河被一艘大货船堵死了": "运河其实没堵，那艘货船早就开走了", "超强台风登陆沿海城市": "台风半路转向，没有登陆", "{a}被好几个国家联手制裁": "几个国家都否认要联手制裁{a}", "{a}宣布五年内登陆火星，太空竞赛开始了": "{a}说登陆火星只是远期设想，没有具体时间表", "全球最大的晶圆厂失火停工": "晶圆厂的火很快就扑灭了，生产没受影响", "新游戏审批一口气批了一大批": "这批游戏审批其实只批了几个", "新规出台，未成年人每周只能玩三小时游戏": "那条游戏新规只是征求意见稿，还没有正式实施", "彩票严管新规出台": "彩票严管新规暂缓，还在讨论", "彩票奖池滚到天价，全城排队买彩票": "彩票奖池被人一次中走了，排队的人都散了", "热浪来袭，全城空调开到最大": "冷空气南下，热浪提前结束了", "医保把一大批新药纳入报销": "医保名单还没定，新药能不能报销还不知道", "黄金价格创新高，大家都在避险": "金价冲高以后很快又掉了回来"};
   let worldClock = 25; const worldLast = [], worldPending = [];
-  function applyWorld(fx, scale, len, delay) {
+  function applyWorld(fx, scale, len, delay, oilX) {
     const up = [], dn = [], open = avail();
+    if (fx.石油 && scale > 0) cshock(0, Math.max(-0.6, rnd(fx.石油[0], fx.石油[1]) * (oilX || 0.6) * scale), (len || 80) * (oilX ? 2 : 1), delay === undefined ? rnd(10, 20) : delay); // 油价跟着大事动，石油股再跟着油价
     STOCK_DEFS.forEach((d, i) => {
       let lo = 0, hi = 0, hit = false;
       for (const t of d.tags) if (fx[t]) { lo += fx[t][0]; hi += fx[t][1]; hit = true; }
@@ -2114,7 +2119,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   // 分析师只说行业，不点名股票
   function worldTip(fx) { const up = [], dn = []; for (const t in fx) (fx[t][0] + fx[t][1] > 0 ? up : dn).push(t); return [up.length ? `${up.join("、")}可能受益` : "", dn.length ? `${dn.join("、")}可能受损` : ""].filter(Boolean).join("，"); }
   function fireWorld(ev, text, scale, len, delay, noLog) {
-    applyWorld(ev.fx, scale, len, delay);
+    applyWorld(ev.fx, scale, len, delay, ev.oilX);
     if (ev.mood) { S.mkt.mood = clamp(S.mkt.mood + ev.mood * scale, -1, 1); S.mkt.moodDays = Math.max(S.mkt.moodDays, 2); }
     if (!noLog) worldNews(ev, text);
   }
@@ -2123,7 +2128,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     toast(`大事，${text}`, "gold"); mascotReact("think", "出大事了，看看手里的股票……");
   }
   function worldEvent() {
-    let k; do { k = Math.floor(Math.random() * WORLD.length); } while (worldLast.includes(k));
+    let k; do { k = Math.floor(Math.random() * WORLD.length); } while (worldLast.includes(k) || (WORLD[k].rare && Math.random() > WORLD[k].rare)); // 石油危机这种很少见
+
     worldLast.push(k); if (worldLast.length > 8) worldLast.shift();
     const ev = WORLD[k], a = pick(LANDS); let b = pick(LANDS); while (b === a) b = pick(LANDS);
     const text = ev.t.replace("{a}", a).replace("{b}", b), r = Math.random();
@@ -2350,8 +2356,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const futLevs = () => FUT_LEVS[Math.min(FUT_LEVS.length, Math.max(1, S.lic || 1)) - 1];
   const futLevNow = () => (futLevs().includes(S.futLev) ? S.futLev : FUT_LEV);
   const CMDS = [
-    { name: "原油", g: "🛢️", p: 72, ref: "OILX", beta: 0.6, ds: "跟着石油股走，产油国减产就涨" },
-    { name: "黄金", g: "🥇", p: 480, ref: "", beta: -0.5, ds: "大盘一跌，大家抢黄金避险，它反而涨" },
+    { name: "原油", g: "🛢️", p: 72, ref: "", own: true, beta: 0, ds: "自己有行情，打仗、减产就涨。油价太高会把航空、物流、科技股往下拽，石油股反而涨" },
+    { name: "黄金", g: "🥇", p: 480, ref: "", beta: -0.5, ds: "大盘一跌，大家抢黄金避险，它反而涨；加息它跌，降息它涨" },
     { name: "粮食", g: "🌾", p: 26, ref: "FARM", beta: 0.6, ds: "闹天灾就涨，大丰收就跌" },
   ];
   const cmdRef = (C) => { if (!C.ref) return indexVal(); const i = STOCK_DEFS.findIndex((d) => d.code === C.ref); return i >= 0 ? S.stocks[i].p : 1; };
@@ -2389,12 +2395,33 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     log(`给${CMDS[f.k].name}期货补了 ${fmt(need)} 保证金`, "me"); toast(`补了 ${fmt(need)} 保证金`, "gold"); save(); render();
   }
   function futsValue() { let v = 0; for (const f of (S && S.futs) || []) { const c = S.cmd && S.cmd[f.k]; if (c) v += Math.max(0, futVal(f, c.p)); } return v; }
+  // 商品的冲击（打仗、减产、加息……），跟股票的 shocks 一样按秒走完
+  const cshocks = {}; // 同一样东西可以叠好几个冲击（石油危机还没走完又来一条减产）
+  function cshock(k, pct, len, delay) { (cshocks[k] = cshocks[k] || []).push({ rate: Math.log(1 + pct) / len, left: len, delay: delay || 0 }); }
+  function cshockStep(k, dt) { const L = cshocks[k]; if (!L) return 0; let r = 0; for (const sh of L) { if (sh.delay > 0) { sh.delay -= dt; continue; } const t = Math.min(dt, sh.left); sh.left -= t; r += sh.rate * t; } cshocks[k] = L.filter((sh) => sh.left > 0); return r; }
+  // 原油有自己的行情：慢慢回到常态价，消息来了大涨大跌。油价离常态越远，钱越往石油股跑，别的股票被抽走
+  const OIL_BASE = 72, OIL_BAND = 0.15;
+  let oilDl = 0; // 这一步油价变了多少（对数），石油股跟着动
+  const OIL_SENS = { 科技: 1, 航空: 1.6, 物流: 1.2, 航运: 0.9, 汽车: 0.9, 旅游: 0.9, 航天: 0.8, 游戏: 0.6, 钢铁: 0.6, 消费: 0.5, 食品: 0.5, 电池: 0.5, 博彩: 0.5, 宠物: 0.4, 集团: 0.4, 地产: 0.4, 稀土: 0.4, 金融: 0.3, 保险: 0.3, 医药: 0.3, 新能源: -0.6, 农业: 0, 军工: 0, 资源: 0, 石油: 0, 能源: 0, 基金: 0 };
+  const oilHeat = () => { const c = S.cmd && S.cmd[0]; if (!c) return 0; const h = Math.log(c.p / OIL_BASE); return h > OIL_BAND ? h - OIL_BAND : h < -OIL_BAND ? h + OIL_BAND : 0; };
+  function oilStep(dt) {
+    if (!Array.isArray(S.cmd) || !S.cmd[0]) cmdInit();
+    const c = S.cmd[0], C = CMDS[0], p0 = c.p;
+    const lr = 0.0012 * Math.sqrt(dt) * gauss() + (Math.log(OIL_BASE) - Math.log(c.p)) * 0.00015 * dt + cshockStep(0, dt);
+    c.p = +clamp(c.p * Math.exp(lr), C.p * 0.2, C.p * 5).toFixed(2); oilDl = Math.log(c.p / p0);
+    const z = c.p >= 100 ? 2 : c.p >= 85 ? 1 : c.p <= 55 ? -1 : 0, z0 = S.mkt.oilZ || 0; // 油价过线报一声（回落要多退一点才报，免得来回刷）
+    if (z !== z0 && (z > z0 || (z0 === 2 && c.p < 95) || (z0 === 1 && c.p < 80) || (z0 === -1 && c.p > 60))) {
+      S.mkt.oilZ = z; if (quiet) return;
+      log(z === 2 ? `油价冲破 ${Math.floor(c.p)}，烧油的行业成本暴涨，钱都在往石油股跑，航空、物流、科技股被抛` : z === 1 ? `油价涨到 ${Math.floor(c.p)}，航空、物流的日子开始难过了` : z === -1 ? `油价跌到 ${Math.floor(c.p)}，航空、物流松了一口气，石油股没人要` : `油价回到 ${Math.floor(c.p)}，市场慢慢平静下来`, "macro");
+    }
+  }
   function futStep(dt, rep) {
     if (!S.cmd || !Array.isArray(S.futs)) cmdInit();
     S.cmd.forEach((c, k) => {
-      const C = CMDS[k], r = cmdRef(C), ratio = c.r > 0 && r > 0 ? r / c.r : 1; c.r = r;
-      const p = c.p * Math.pow(ratio, C.beta) * Math.exp(0.0012 * Math.sqrt(Math.min(dt, 3600)) * gauss());
-      c.p = +clamp(p, C.p * 0.2, C.p * 5).toFixed(2);
+      const C = CMDS[k];
+      if (!C.own) { const r = cmdRef(C), ratio = c.r > 0 && r > 0 ? r / c.r : 1; c.r = r;
+        const p = c.p * Math.pow(ratio, C.beta) * Math.exp(0.0012 * Math.sqrt(Math.min(dt, 3600)) * gauss() + cshockStep(k, dt) + (C.ref ? 0 : (Math.log(C.p) - Math.log(c.p)) * 0.0001 * Math.min(dt, 3600))); // 黄金没有对应的股票，慢慢回到常态价，免得加息降息来回几次就跑偏
+        c.p = +clamp(p, C.p * 0.2, C.p * 5).toFixed(2); }
       if (c.d !== S.mkt.day) { c.d = S.mkt.day; c.o = c.p; }
       c.hs += dt; if (c.hs >= 10) { c.hs = 0; c.h.push(c.p); if (c.h.length > 60) c.h.splice(0, c.h.length - 60); }
     });
