@@ -1118,6 +1118,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
             <li>单子越大，自己就会把股价推得越多，成交价比现价差一点。几万几十万没感觉，上百万就明显了</li>
             <li>每天收盘会给买进满一天的股票分红，股票每天 0.6%，指数基金 0.4%，按你自己投进去那部分算，关掉网页最多算几个小时</li>
             <li>一开始有几支，净资产越高开放的股票越多，借钱倍数和做空要买交易执照</li>
+            <li>市场有监管：一支股票（加上它的期权）最多拿到流通股的 5%，一种期货最多 2 亿，赌场一注最多 1 亿，放贷一笔最多 5000 万。超过的操作会被证监会拦下，不成交也不扣钱</li>
             <li>买卖都收手续费，买 0.1%、卖 0.15%，按成交金额算，借钱倍数越高手续费越多。指数基金只收 0.02%</li>
             <li>标着大事的是战争、选举、原材料这些消息，同一件事有的行业涨、有的行业跌，分析师会说个大概，但不一定准</li>
             <li>怕亏太多可以去期权页，或者买指数基金拿着不动</li>
@@ -1191,7 +1192,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
         <li><b>押它涨</b>，像付订金订一套房。房价涨了，你按原来说好的价买，赚差价；房价没涨，你不买了，只亏订金</li>
         <li><b>押它跌</b>，像给手上的股票买保险。股票大跌，保险赔你；没跌，保费就花掉了。手上没有这支股票也能买，纯粹押它跌</li>
         <li><b>收租</b>，像你来当保险公司。先收别人一笔保费，这几天没出事（没大跌）保费就归你；真出事了（大跌）你要赔，跌得越多赔得越多</li>
-        <li><b>赌横盘</b>（卖宽跨），像同时卖两份保险，一份保大涨、一份保大跌。几天里它不温不火，两份保费都归你；不管往哪边大动，都要赔，走得越远赔得越多，没有上限。只押现价两成当保证金，赔到不够就当场爆仓，亏穿的部分变成欠银行的钱</li>
+        <li><b>赌横盘</b>（卖宽跨），像同时卖两份保险，一份保大涨、一份保大跌。几天里它不温不火，两份保费都归你；不管往哪边大动，都要赔，走得越远赔得越多，没有上限。只押现价两成当保证金，赔到不够就当场爆仓，亏穿的部分变成欠银行的钱。要先买交易执照 Lv3</li>
         <li>到期那天按收盘价自动算钱，也可以提前平掉。买的时候比公道价贵 8%，提前平掉便宜 7%，这就是手续费</li>
       </ul>
     </details>
@@ -1631,7 +1632,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const LICENSES = [
     { lv: 1, levs: [1, 2], cost: 0, need: 0, txt: "可以借钱 2 倍" },
     { lv: 2, levs: [1, 2, 3], cost: 2e4, need: 5e4, txt: "开放借钱 3 倍" },
-    { lv: 3, levs: [1, 2, 3, 10], cost: 3e5, need: 5e5, txt: "开放借钱 10 倍和做空" },
+    { lv: 3, levs: [1, 2, 3, 10], cost: 3e5, need: 5e5, txt: "开放借钱 10 倍、做空和卖宽跨期权" },
   ];
   /* 产业：生意有好有坏，每个交易日结一次运气，平均几个小时才回本；赚钱大头在股市 */
   const BIZ = [
@@ -1668,6 +1669,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const LOG_LO = Math.log(0.04), LOG_HI = Math.log(32);
   const PITCH = ["祖传的，绝对老东西", "我也不知道里面是啥", "上一个买家开出过金条", "急用钱，便宜卖", "从拍卖行流出来的", "懂的人自然懂", "别问，问就是好东西"];
   const APPR_XP = [0, 5, 15, 35, 70, 120];
+  const REG = { hold: 0.05, fut: 2e8, bet: 1e8, lend: 5e7 }; // 市场监管的上限，说明见 regStop
   const VIP = [
     { name: "散客", need: 0, cap: 1e4 },
     { name: "银卡", need: 5e4, cap: 1e5 },
@@ -2168,12 +2170,47 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   // 买进当天不能卖，等收盘、到下一个交易日才能卖（爆仓、收债、破产这些强制卖出不受限）
   const SELL_WAIT = "今天刚买的，要等收盘，下一个交易日才能卖";
   const canSell = (i) => { const p = S.pos[i]; return !p || !(p.day >= S.mkt.day); };
+  /* 市场监管（12-06 倦猫：有人赚到一万亿太夸张了，不合规的直接弹窗拦下；照现实的规矩来）
+     股票：现实里持股到一家公司 5% 要举牌公告、暂停买卖。这里每支股票按开盘价算有 10 亿流通市值（指数基金 100 亿），
+       一个人（借钱放大后）最多拿到流通股的 5%，大约 5000 万（基金 5 亿）；同一支股票上的期权，对应股数也算在这 5% 里。
+     期权：现实里保证金卖出开仓要三级权限，这里卖宽跨要交易执照 Lv3；卖看跌是全额押现金，不受限。
+     期货：现实里交易所对每个品种限仓，这里一种期货押金乘倍数最多 2 亿。
+     赌场：每张台子有单注上限，这里一注最多 1 亿。放贷：一笔最多 5000 万。
+     分红、放贷这些按本金比例的收入有了上限，钱就不会无限翻倍 */
+  const floatSh = (i) => (STOCK_DEFS[i].fund ? 1e10 : 1e9) / STOCK_DEFS[i].p; // 流通股数
+  const capSh = (i) => floatSh(i) * REG.hold;
+  const optSh = (i, skip) => (S.opts || []).filter((o) => o.i === i && o !== skip).reduce((a, o) => a + o.qty, 0);
+  function regStop(what, why, tip) {
+    log(`证监会拦下了你的操作：${what}`, "me", "down");
+    mascotReact("panic", "被证监会盯上了……");
+    showCard("证监会：这笔不合规", `<p>${why}</p>${tip ? `<p>${tip}</p>` : ""}<p class="small">市场有规矩，单只股票、单个品种、单笔下注和单笔放贷都有上限。超过上限的操作会被拦下，不会成交，也不扣钱。</p>`, [["知道了", hideCard, "gold"]]);
+  }
+  // 赌场：一注（包括轮盘赢了接着押）不能超过上限
+  function regBet(stake, resId, ride) {
+    if (stake <= REG.bet) return true;
+    if (resId) $(resId).textContent = `一注最多 ${fmtP(REG.bet)}`;
+    regStop(`赌场${ride ? "接着押" : "下注"} ${fmt(stake)}`, `赌场每张台子都有单注上限，一注最多 ${fmtP(REG.bet)}，你这注是 ${fmt(stake)}。`, ride ? "先把赢的钱收起来，再重新下注。" : `在下注金额里填 ${fmtP(REG.bet)} 以内就可以。`);
+    return false;
+  }
+  // 股票：同方向已有的股数、这支股票上的期权股数，加上这笔放大后买的股数，不能超过流通股的 5%
+  function regStock(i, dir, margin) {
+    const d = STOCK_DEFS[i], sp = S.stocks[i].p, cap = capSh(i), q = S.pos[i];
+    const cur = (q && Math.sign(q.shares) === dir ? Math.abs(q.shares) : 0) + optSh(i), add = margin * S.lev / sp;
+    if (cur + add <= cap) return true;
+    const left = Math.max(0, cap - cur) * sp;
+    regStop(`${d.name} ${dir > 0 ? "买进" : "做空"} ${fmt(margin * S.lev)}`,
+      `一个人持有一支${d.fund ? "指数基金" : "股票"}最多到流通股的 5%，${d.name}是 ${Math.floor(cap).toLocaleString("en-US")} 股，按现价约 ${fmtP(cap * sp)}。借钱放大后的股数、这支股票上的期权都算在里面。现实里持股到 5% 要举牌公告、暂停买卖。`,
+      left >= 100 * S.lev ? `这支最多还能${dir > 0 ? "买" : "空"} ${fmt(left)}${S.lev > 1 ? `，用 ${S.lev} 倍就是填 ${fmt(Math.floor(left / S.lev))} 现金` : ""}。` : "这支已经满了，换一支吧。");
+    return false;
+  }
   function open(dir) {
     const i = S.sel, s = S.stocks[i], d = STOCK_DEFS[i];
     const old = S.pos[i];
+    if (!regStock(i, dir, tradeMargin())) return;
     if (old && Math.sign(old.shares) !== dir) { if (!canSell(i)) { toast(SELL_WAIT, "bad"); return; } sellAll(i); }
     let margin = tradeMargin(), fee = tradeFee(i, "buy", margin * S.lev);
     if (margin + fee > S.cash) { margin = Math.floor((S.cash - FEE.min) / (1 + feeRate(i, "buy") * S.lev)); fee = tradeFee(i, "buy", margin * S.lev); }
+    if (margin >= 100 && !regStock(i, dir, margin)) return;
     if (margin < 100 || margin + fee > S.cash) { toast(margin < 100 && S.cash >= 110 ? "一笔最少买 100" : "现金不够（还要付手续费），可以去借钱页借点", "bad"); return; }
     S.cash -= margin + fee; payFee(fee);
     const imp = impactOf(i, margin * S.lev), px = s.p * (1 + dir * imp / 2);
@@ -2272,6 +2309,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const q = optQuote(), d = STOCK_DEFS[q.i];
     if ((S.opts || []).length >= 8) { toast("期权最多同时拿 8 张，先平掉几张", "bad"); return; }
     if (q.qty < 1) { toast("钱不够买一股的期权", "bad"); return; }
+    if (q.type === "strg" && (S.lic || 1) < 3) { regStop(`卖出 ${d.name} 宽跨期权`, "卖宽跨是保证金卖出开仓，亏损没有上限。现实里个人要有三级期权权限才能做，这里要先买交易执照 Lv3。", "交易执照在股市页买。卖看跌是全额押现金，不用执照。"); return; }
+    { const p = S.pos[q.i], cur = optSh(q.i) + (p ? Math.abs(p.shares) : 0), cap = capSh(q.i);
+      if (cur + q.qty > cap) { const left = Math.max(0, Math.floor(cap - cur));
+        regStop(`${d.name} 期权 ${q.qty.toLocaleString("en-US")} 股`, `一个人在一支股票上，股票加期权最多到流通股的 5%，${d.name}是 ${Math.floor(cap).toLocaleString("en-US")} 股。你已经有 ${Math.floor(cur).toLocaleString("en-US")} 股，这张对应 ${q.qty.toLocaleString("en-US")} 股，超过上限了。`,
+          left >= 1 ? `这支最多还能做 ${left.toLocaleString("en-US")} 股，把金额填小一点。` : "这支已经满了，换一支吧。"); return; } }
     const id = Date.now() + Math.random();
     if (isSell(q.type)) {
       const strg = q.type === "strg", coll = strg ? Math.ceil(q.mPer * q.qty) : q.K * q.qty, prem = Math.floor(q.per * q.qty); if (coll > S.cash) return;
@@ -2432,6 +2474,10 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const k = S.futK, c = S.cmd[k], C = CMDS[k], { amt } = futAmt(), L = futLevNow(), fee = Math.ceil(amt * L * FUT_FEE), m = amt - fee;
     if (S.futs.length >= FUT_MAX) { toast(`期货最多同时拿 ${FUT_MAX} 笔，先平掉几笔`, "bad"); return; }
     if (m < 100) { toast("钱太少了，至少要押一百多块", "bad"); return; }
+    { const cur = (S.futs || []).filter((f) => f.k === k).reduce((a, f) => a + f.m * f.lev, 0), add = m * L;
+      if (cur + add > REG.fut) { const left = Math.max(0, REG.fut - cur);
+        regStop(`${C.name}期货 ${fmt(add)}`, `一种期货，押金乘倍数最多 ${fmtP(REG.fut)}，现实里交易所对每个品种都限仓。你${cur > 0 ? `手上已经有 ${fmt(cur)}，` : ""}这笔是 ${fmt(add)}，超过上限了。`,
+          left >= 100 * L ? `${C.name}最多还能押 ${fmt(Math.floor(left / L))}（${L} 倍）。` : `${C.name}已经满了，换一种吧。`); return; } }
     S.cash -= amt; S.futs.push({ id: Date.now() + Math.random(), k, dir, lev: L, m, m0: m, q: m * L / c.p, paid: amt, e: c.p });
     log(`押${C.name}${dir > 0 ? "涨" : "跌"}，押金 ${fmt(m)}，放大 ${L} 倍，开在 ${c.p.toFixed(2)}`, "me");
     mascotReact("think", dir > 0 ? `${C.name}给我涨！` : `${C.name}快跌！`);
@@ -2648,10 +2694,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   function spin(color, fromRide) {
     if (spinning || S.cg) return;
     let stake;
-    if (fromRide) stake = S.stake;
+    if (fromRide) { stake = S.stake; if (!regBet(stake, "wheelRes", true)) return; }
     else {
       stake = betAmt();
       if (stake < 1) { $("wheelRes").textContent = "没钱下注了，去借钱页借点？"; return; }
+      if (!regBet(stake, "wheelRes")) return;
       S.cash -= stake; S.stake = stake; S.rideBase = stake;
     }
     addWager(stake);
@@ -2704,6 +2751,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (S.cg || spinning || S.stake) { $(resId).textContent = "先把另一桌玩完"; return 0; }
     const stake = betAmt();
     if (stake < 1) { $(resId).textContent = "没钱下注了，去借钱页借点？"; return 0; }
+    if (!regBet(stake, resId)) return 0;
     S.cash -= stake; addWager(stake); return stake;
   }
   function settleCg() {
@@ -3846,7 +3894,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   const riskOf = (k) => LEND_RISK.find((x) => x.k === k) || LEND_RISK[0];
   function newLendOffer() {
     const [who, why] = pick(LEND_WHO), rk = pick(LEND_RISK);
-    const amt = Math.max(1000, Math.round(Math.max(5000, netWorth() * 0.04) * rnd(1, 5) / 1000) * 1000);
+    const amt = Math.min(REG.lend, Math.max(1000, Math.round(Math.max(5000, netWorth() * 0.04) * rnd(1, 5) / 1000) * 1000)); // 放贷一笔最多 5000 万（监管）
     return { who, why, k: rk.k, amt, rate: +rnd(rk.r[0], rk.r[1]).toFixed(2), mins: pick([10, 15, 20, 30, 45, 60]) };
   }
   function rollLendOffers() { S.lendOffers = [0, 1, 2].map(newLendOffer); S.lendRefreshAt = Date.now() + LEND_REFRESH_MS; }
