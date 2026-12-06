@@ -5092,6 +5092,8 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     S.cash = startCash(); S.debt = 0; S.due = null; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = MILESTONES.filter((m) => m[0] <= S.cash).length; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
     S.lux = { own: [], done: {}, spent: 0 }; spSig = ""; optSig = "";
+    // 新的一世，女儿的衣服、饰品、买的发型都要重新买；发色肤色瞳色免费，留着（12-06 倦猫）
+    S.outfits = ["hoodie"]; S.wear = "hoodie"; S.accs = []; S.accOn = ""; S.hairs = ["long"]; S.look = { ...lookOf(), hair: "long" };
     hlView = []; scLast = null; scSig = ""; bjView = null; for (const id of ["hlRes", "scRes", "bacRes", "horseRes", "bjRes", "diceRes", "slotRes", "wheelRes", "rkRes"]) $(id).textContent = "";
     if (!avail().includes(S.sel)) S.sel = 0;
   }
@@ -5125,7 +5127,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     log(t, "me", "down"); mascotReact("panic", "呜……");
     if (out) { out.push(t + (bad ? "你借光了爸妈的棺材本……这一世到此为止了。" : "")); return; }
     if (bad) badEnding(reason);
-    else rebirthCard(`${reason}。债主把你连人带铺盖扔出了交易所，${pn()}抱着你的腿哭了一路。` + `<br><span class="small">名声扣掉 ${lostFame}，失信一次，亲友都翻脸了。</span>`);
+    else rebirthCard(`${reason}。债主把你连人带铺盖扔出了交易所，${pn()}抱着你的腿哭了一路。` + `<br><span class="small">名声扣掉 ${lostFame}，失信一次，亲友都翻脸了，${pn()}的衣服也被收走了。</span>`);
   }
   // 重开也是这一世到头了：先放一段隐晦的结局，其他照旧
   const RESTART_CLEAN = ["你没有欠谁的钱。", "只是那段日子，你很久没有跟人说过话了。", "霓霓在门口等了很久很久。", "这一世，到此为止了。"];
@@ -5137,11 +5139,11 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     mascotReact("sad", "……");
     const lines = [...e.l, ...after];
     showCard(e.t, `<div class="ending-lines">${lines.map((x, k) => `<p style="animation-delay:${(k * 1.5).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.5).toFixed(1)}s">游戏里可以重来，现实里不能。如果你正被债务或者心事压得喘不过气，请一定告诉家人朋友，或者打心理援助热线，总有人愿意帮你。</p></div>`,
-      [["你已重来新的一世", () => { hideCard(); rebirthCard("你决定重开。名声、衣服、" + pn() + "都还在。"); }, "hot"]]);
+      [["你已重来新的一世", () => { hideCard(); rebirthCard("你决定重开。名声和" + pn() + "都还在，" + pn() + "的衣服要重新买了。"); }, "hot"]]);
     $("card").classList.add("ending");
   }
   function askRestart() {
-    showCard("重开", `<p>重开这一世，现金、股票、产业、债务、家当都清零，名声、衣服和${pn()}留着。</p><p class="small">想彻底从零开始，可以选全部清空。</p>`,
+    showCard("重开", `<p>重开这一世，现金、股票、产业、债务、家当，还有${pn()}的衣服、饰品、发型都清零，名声和${pn()}留着。</p><p class="small">想彻底从零开始，可以选全部清空。</p>`,
       [["重开这一世", restartLife, "hot"], ["全部清空", () => { hideCard(); wipeAll(); }, ""], ["算了", hideCard, ""]]);
   }
   // 捐款转生的美好结局，随机一个，不跟上一次重复
@@ -5172,7 +5174,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     let k = Math.floor(Math.random() * GOOD_ENDS.length); if (k === S.lastGood) k = (k + 1) % GOOD_ENDS.length; S.lastGood = k;
     const e = GOOD_ENDS[k], lines = [`你把 ${fmt(net)} 全部捐了出去。`, ...e.l, "这一世，圆满了。"];
     mascotReact("star", "这一世真好");
-    showCard(e.t, `<div class="ending-lines">${lines.map((x, i) => `<p style="animation-delay:${(i * 1.4).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.4).toFixed(1)}s">名声 +${g}。转生成第 ${S.life} 世，带着 ${fmt(S.cash)} 重新起家。名声、名声加成、鉴宝师等级、赌场会员、衣服和${pn()}都留着。</p></div>`, [["开始新的一世", hideCard, "hot"]]);
+    showCard(e.t, `<div class="ending-lines">${lines.map((x, i) => `<p style="animation-delay:${(i * 1.4).toFixed(1)}s">${x}</p>`).join("")}<p class="ending-note" style="animation-delay:${(lines.length * 1.4).toFixed(1)}s">名声 +${g}。转生成第 ${S.life} 世，带着 ${fmt(S.cash)} 重新起家。名声、名声加成、鉴宝师等级、赌场会员和${pn()}都留着，${pn()}的衣服要重新买。</p></div>`, [["开始新的一世", hideCard, "hot"]]);
     $("card").classList.add("good");
   }
   const seasonEnd = () => S.season.start + SEASON_MS;
@@ -5442,7 +5444,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       { const owe = oweForRebirth(); $("prestigeBtn").disabled = net < 1e6 || owe > 0;
         $("prestigeBtn").textContent = owe > 0 ? "还欠着钱，不能转生" : net < 1e6 ? "净资产到 100万 才能转生" : `捐款转生，名声 +${famGain(net)}`;
         $("fameNow").textContent = S.fame; $("fameGet").textContent = net >= 1e6 ? `现在转生能拿 +${famGain(net)}` : "";
-        $("prestigeNote").innerHTML = owe > 0 ? `<span style="color:#ff7a8e">你还欠着 ${fmt(owe)}，先把钱还清才能捐款转生。</span>` : net >= 1e6 ? "现金、股票、产业、执照全捐掉，转生成下一世重新起家。名声和加成留着。" : `净资产到 100万 才能转生，到时候大约能拿 ${famGain(1e6)} 名声，越有钱拿得越多。`; }
+        $("prestigeNote").innerHTML = owe > 0 ? `<span style="color:#ff7a8e">你还欠着 ${fmt(owe)}，先把钱还清才能捐款转生。</span>` : net >= 1e6 ? "现金、股票、产业、执照和" + pn() + "的衣服全捐掉，转生成下一世重新起家。名声和加成留着。" : `净资产到 100万 才能转生，到时候大约能拿 ${famGain(1e6)} 名声，越有钱拿得越多。`; }
       $("bankNote").textContent = `总共破产 ${S.bankrupts} 次，捐款转生 ${S.prestiges} 次。`;
       $("saveNote").textContent = storageOk ? "进度自动存在这个浏览器里，每 5 秒存一次。" : "这个浏览器存不了档，关掉网页进度会丢。";
     }
