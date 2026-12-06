@@ -1200,28 +1200,30 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   <!-- 期货 -->
   <section class="page" data-page="fut" hidden>
     <div class="panel fut-panel">
-      <h2 class="h-gold">期货 <span id="futCnt">押涨押跌，赚赔都放大 3 倍</span></h2>
-      <p class="info"><span>一句话：选一样东西，押它接下来涨还是跌。押对了赚涨跌的 3 倍，押错了也是 3 倍地亏，往反方向走三分之一押金就亏光。</span></p>
+      <h2 class="h-gold">期货 <span id="futCnt">押涨押跌，放大几倍自己选</span></h2>
+      <p class="info"><span>一句话：选一样东西，押它接下来涨还是跌。放大几倍自己选，倍数越高赚赔越猛。每次收盘结算一次，赚的打进现金，亏的从保证金扣，扣到六成以下要补，不补就强平。</span></p>
       <div class="opt-step"><b>1</b><span>选一样东西</span></div>
       <div class="fut-goods" id="futGoods"></div>
       <p class="small fut-ds" id="futDs"></p>
       <div class="opt-step"><b>2</b><span>押多少钱</span><div class="seg" id="futFrac"></div><label class="amt-in"><span>或自己填</span><input id="futAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="比如 5000" aria-label="期货押多少钱"></label></div>
-      <div class="opt-step"><b>3</b><span>押涨还是押跌</span></div>
+      <div class="opt-step"><b>3</b><span>放大几倍</span><div class="seg" id="futLevSeg"></div><span class="small" id="futLevNote"></span></div>
+      <div class="opt-step"><b>4</b><span>押涨还是押跌</span></div>
       <div class="fut-btns"><button class="btn fut-up" id="futLong" type="button">押涨 ▲</button><button class="btn fut-dn" id="futShort" type="button">押跌 ▼</button></div>
       <div class="hint" id="futHint"></div>
     </div>
     <div class="panel">
-      <h2 class="h-gold">我手上的期货 <span>想平就平，没有到期日</span></h2>
+      <h2 class="h-gold">我手上的期货 <span>想平就平，每次收盘结算</span></h2>
       <div class="pos" id="futBox"></div>
     </div>
     <details class="panel help">
       <summary>还是没看懂？</summary>
       <ul>
-        <li><b>押涨</b>：觉得它会涨就押涨。它涨 1%，你赚押金的 3%；跌 1%，亏押金的 3%</li>
-        <li><b>押跌</b>：反过来，它跌 1% 你赚押金的 3%，涨 1% 亏 3%</li>
-        <li><b>爆仓</b>：往你押的反方向走 33%，押金正好亏光，会自动帮你平掉。最多亏掉押金，不会倒欠钱</li>
+        <li><b>押涨</b>：觉得它会涨就押涨。选 3 倍的话，它涨 1% 你赚押金的 3%，跌 1% 亏 3%；选 10 倍就是 10%</li>
+        <li><b>押跌</b>：反过来，它跌 1% 你赚，涨 1% 你亏，一样按你选的倍数放大</li>
+        <li><b>爆仓</b>：往你押的反方向走一段，押金正好亏光，会自动帮你平掉。3 倍要走 33%，10 倍只要 10%，20 倍只要 5%。最多亏掉押金，不会倒欠钱</li>
+        <li><b>收盘结算</b>：每个交易日收盘算一次账。赚的超出开仓保证金的部分直接打进现金；亏到开仓保证金六成以下要补，下次收盘前不补就强制平掉。关掉网页也照样结算，所以高倍数别放着不管</li>
         <li><b>怎么猜</b>：原油跟着石油股、粮食跟着农业股一起动（动得比股票小一点），新闻说油价粮价要涨要跌的时候最好押；黄金在大盘跌的时候反而涨</li>
-        <li>开的时候收合约金额千分之五当手续费（等于押金的 1.5%），平掉不收钱</li>
+        <li>开的时候收合约金额千分之五当手续费（3 倍等于押金的 1.5%，20 倍等于 10%），平掉不收钱</li>
       </ul>
     </details>
   </section>
@@ -1753,7 +1755,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 
   let S = load(); const fresh = !S; if (!S) S = newState();
   /* 三号 现金明细：S.cash 换成存取器，记下这一世每一类进了多少、出了多少（S.cashBook 跟存档走）；点顶部现金看 */
-  const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", collect: "被追债变卖", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
+  const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", futSettle: "期货", futTopUp: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", collect: "被追债变卖", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
   let cashCtx = ""; const asCash = (c, f) => { const o = cashCtx; cashCtx = c; try { return f(); } finally { cashCtx = o; } };
   function cashWho() {
     if (cashCtx) return cashCtx;
@@ -1954,6 +1956,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     const M = S.mkt; const idx = indexVal(); const chg = idx / M.idxPrev - 1;
     for (const o of [...(S.opts || [])]) if (o.exp <= M.day) { const r = closeOpt(o.id, true); if (r) { if (awayOut) awayOut.push(r.t); else toast(r.t, r.pnl >= 0 ? "gold" : "bad"); } }
     payDividends();
+    futSettle();
     S.stocks.forEach((s) => {
       s.bars.push({ o: s.open, h: s.high, l: s.low, c: s.p }); if (s.bars.length > 30) s.bars.shift();
       s.prevClose = s.p; s.open = s.p; s.high = s.p; s.low = s.p; s.intra = [s.p];
@@ -2338,10 +2341,14 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     });
   }
 
-  /* 期货：押原油、黄金、粮食接下来涨还是跌，赚赔都放大 3 倍；往反方向走三分之一押金就亏光，自动爆仓，不会倒欠（所以不影响能不能转生）。
+  /* 期货：押原油、黄金、粮食接下来涨还是跌，赚赔按选的倍数放大（默认 3 倍）；往反方向走 1/倍数 押金就亏光，自动爆仓，不会倒欠（所以不影响能不能转生）。
      价格不另外算行情：原油、粮食跟着黑金石油、绿野农业动六成，黄金跟大盘反着走，再加一点自己的波动。
      倍数和跟随比例压低，是为了不比炒股好赚太多（股票有收盘才能卖的限制，期货没有） */
   const FUT_LEV = 3, FUT_FEE = 0.005, FUT_MAX = 6;
+  // 三号：期货倍数跟交易执照走（第几级执照能选哪些倍数），默认 3 倍
+  const FUT_LEVS = [[2, 3], [2, 3, 5], [2, 3, 5, 10, 20]];
+  const futLevs = () => FUT_LEVS[Math.min(FUT_LEVS.length, Math.max(1, S.lic || 1)) - 1];
+  const futLevNow = () => (futLevs().includes(S.futLev) ? S.futLev : FUT_LEV);
   const CMDS = [
     { name: "原油", g: "🛢️", p: 72, ref: "OILX", beta: 0.6, ds: "跟着石油股走，产油国减产就涨" },
     { name: "黄金", g: "🥇", p: 480, ref: "", beta: -0.5, ds: "大盘一跌，大家抢黄金避险，它反而涨" },
@@ -2355,7 +2362,32 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     if (!(S.futK >= 0 && S.futK < CMDS.length)) S.futK = 0; if (![0.25, 0.5, 1].includes(S.futFrac)) S.futFrac = 0.25;
   }
   // 现在这笔值多少（押金加上放大后的盈亏，亏穿就是 0 以下）；写成函数声明，净资产早早调用也不出错
-  function futVal(f, p) { return f.m + f.m * f.lev * f.dir * (p / f.e - 1); }
+  function futVal(f, p) { return f.m + futQ(f) * f.dir * (p - f.e); }
+  // 三号：逐日盯市。q 是这笔合约的数量（开仓时 押金×倍数÷价格，之后不变）；m0 是开仓保证金
+  const FUT_KEEP = 0.6; // 维持保证金：开仓保证金的六成
+  function futQ(f) { if (!(f.q > 0)) f.q = f.m * f.lev / f.e; if (!(f.m0 > 0)) f.m0 = f.m; return f.q; }
+  function futSettle() {
+    if (!Array.isArray(S.futs) || !S.cmd) return;
+    const say = (t) => { if (awayOut) awayOut.push(t); else toast(t, "bad"); };
+    for (const f of [...S.futs]) {
+      const C = CMDS[f.k], p = S.cmd[f.k].p, q = futQ(f);
+      f.m += q * f.dir * (p - f.e); f.e = p;
+      if (f.m <= 0) { const t = closeFut(f.id, true); if (t) say(t); continue; }
+      if (f.m > f.m0) { const x = Math.floor(f.m - f.m0); if (x >= 1) { f.m -= x; S.cash += x; f.got = (f.got || 0) + x; log(`${C.name}期货收盘结算赚了 ${fmt(x)}，打进现金`, "me", "up"); } }
+      if (f.m < f.m0 * FUT_KEEP) {
+        if (f.call) { const t = closeFut(f.id, false), msg = `${C.name}期货保证金没补上，被强制平仓${t ? "，" + t.replace(`${C.name}期货平掉了，`, "") : ""}`; log(msg, "me", "down"); say(msg); }
+        else { f.call = true; const t = `${C.name}期货保证金不够了，下次收盘前补 ${fmt(Math.ceil(f.m0 - f.m))}，不补就强平`; log(t, "me", "down"); say(t); }
+      } else f.call = false;
+    }
+    futSig = "";
+  }
+  function futTopUp(id) {
+    const f = (S.futs || []).find((x) => x.id === id); if (!f) return; futQ(f);
+    const need = Math.ceil(f.m0 - f.m); if (need <= 0) return;
+    if (S.cash < need) { toast(`现金不够，要 ${fmt(need)}`, "bad"); return; }
+    S.cash -= need; f.m += need; f.add = (f.add || 0) + need; f.call = false; futSig = "";
+    log(`给${CMDS[f.k].name}期货补了 ${fmt(need)} 保证金`, "me"); toast(`补了 ${fmt(need)} 保证金`, "gold"); save(); render();
+  }
   function futsValue() { let v = 0; for (const f of (S && S.futs) || []) { const c = S.cmd && S.cmd[f.k]; if (c) v += Math.max(0, futVal(f, c.p)); } return v; }
   function futStep(dt, rep) {
     if (!S.cmd || !Array.isArray(S.futs)) cmdInit();
@@ -2370,24 +2402,24 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   }
   function futAmt() { const typed = parseAmt($("futAmt").value); return { typed, amt: Math.floor(Math.min(S.cash, typed || S.cash * S.futFrac)) }; }
   function openFut(dir) {
-    const k = S.futK, c = S.cmd[k], C = CMDS[k], { amt } = futAmt(), fee = Math.ceil(amt * FUT_LEV * FUT_FEE), m = amt - fee;
+    const k = S.futK, c = S.cmd[k], C = CMDS[k], { amt } = futAmt(), L = futLevNow(), fee = Math.ceil(amt * L * FUT_FEE), m = amt - fee;
     if (S.futs.length >= FUT_MAX) { toast(`期货最多同时拿 ${FUT_MAX} 笔，先平掉几笔`, "bad"); return; }
     if (m < 100) { toast("钱太少了，至少要押一百多块", "bad"); return; }
-    S.cash -= amt; S.futs.push({ id: Date.now() + Math.random(), k, dir, lev: FUT_LEV, m, paid: amt, e: c.p });
-    log(`押${C.name}${dir > 0 ? "涨" : "跌"}，押金 ${fmt(m)}，放大 ${FUT_LEV} 倍，开在 ${c.p.toFixed(2)}`, "me");
+    S.cash -= amt; S.futs.push({ id: Date.now() + Math.random(), k, dir, lev: L, m, m0: m, q: m * L / c.p, paid: amt, e: c.p });
+    log(`押${C.name}${dir > 0 ? "涨" : "跌"}，押金 ${fmt(m)}，放大 ${L} 倍，开在 ${c.p.toFixed(2)}`, "me");
     mascotReact("think", dir > 0 ? `${C.name}给我涨！` : `${C.name}快跌！`);
     $("futAmt").value = ""; futSig = ""; save(); render();
   }
   function closeFut(id, blow) {
     const k = (S.futs || []).findIndex((f) => f.id === id); if (k < 0) return null;
-    const f = S.futs[k], C = CMDS[f.k], back = blow ? 0 : Math.max(0, Math.floor(futVal(f, S.cmd[f.k].p))), pnl = back - f.paid;
+    const f = S.futs[k], C = CMDS[f.k], back = blow ? 0 : Math.max(0, Math.floor(futVal(f, S.cmd[f.k].p))), pnl = back + (f.got || 0) - f.paid - (f.add || 0);
     S.cash += back; S.futs.splice(k, 1); futSig = "";
     if (pnl >= 0) gain(pnl); else loss(-pnl);
     const t = blow ? `${C.name}期货爆仓了，押的 ${fmt(f.m)} 全没了` : `${C.name}期货平掉了，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}`;
     log(t, "me", pnl >= 0 ? "up" : "down"); if (blow) mascotReact("sad", "爆仓了……"); return t;
   }
   function closeAllFuts() { for (const f of [...(S.futs || [])]) closeFut(f.id, false); }
-  let futSig = "", futBuilt = false;
+  let futSig = "", futBuilt = false, futLevSig = "";
   const futPct = (x) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(2)}%`;
   function futSpark(h, up) {
     if (h.length < 2) return "";
@@ -2410,24 +2442,27 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       const cc = b.querySelector(".fg-c"); cc.textContent = futPct(ch); cc.title = "今天涨跌"; cc.className = "num fg-c " + (ch >= 0 ? "up" : "down");
       b.querySelector(".fg-sp").innerHTML = futSpark(c.h.concat(c.p), c.p >= c.h[0]);
     });
-    const C = CMDS[S.futK], c = S.cmd[S.futK], { typed, amt } = futAmt(), fee = Math.ceil(amt * FUT_LEV * FUT_FEE), m = amt - fee;
+    const C = CMDS[S.futK], c = S.cmd[S.futK], { typed, amt } = futAmt(), L = futLevNow(), fee = Math.ceil(amt * L * FUT_FEE), m = amt - fee;
+    const lvs = futLevs(); if (futLevSig !== lvs.join() + "|" + L) { futLevSig = lvs.join() + "|" + L; segButtons($("futLevSeg"), lvs.map((l) => [`${l} 倍`, l]), () => futLevNow(), (v) => { S.futLev = v; futLevSig = ""; }); }
+    { const nx = FUT_LEVS[S.lic || 1]; $("futLevNote").textContent = nx ? `升级交易执照开放 ${nx.filter((l) => !lvs.includes(l)).join("、")} 倍` : ""; }
     $("futDs").textContent = `${C.name}：${C.ds}`;
     const ok = m >= 100 && S.futs.length < FUT_MAX, full = S.futs.length >= FUT_MAX;
     $("futAmt").classList.toggle("bad", !!$("futAmt").value.trim() && !typed);
     $("futLong").textContent = `押${C.name}涨 ▲`; $("futShort").textContent = `押${C.name}跌 ▼`;
     $("futLong").disabled = $("futShort").disabled = !ok;
     $("futHint").textContent = full ? `最多同时拿 ${FUT_MAX} 笔，先平掉几笔。` : m < 100 ? "现金不够，至少要押一百多块。"
-      : `押 ${fmt(amt)}，其中手续费 ${fmt(fee)}。${C.name}现在 ${c.p.toFixed(2)}，每动 1%，你就赚或赔 ${fmt(m * FUT_LEV / 100)}；往你押的反方向走 ${Math.round(100 / FUT_LEV)}%，押金就全没了。`;
-    const list = S.futs, box = $("futBox"), sig = list.map((f) => f.id).join();
+      : `押 ${fmt(amt)}，其中手续费 ${fmt(fee)}。${C.name}现在 ${c.p.toFixed(2)}，每动 1%，你就赚或赔 ${fmt(m * L / 100)}；往你押的反方向走 ${Math.round(1000 / L) / 10}%，押金就全没了。`;
+    const list = S.futs, box = $("futBox"), sig = list.map((f) => `${f.id}:${f.call ? 1 : 0}:${Math.round(f.m)}`).join() + "|";
     if (sig !== futSig) {
       futSig = sig;
-      box.innerHTML = list.length ? list.map((f) => { const F = CMDS[f.k]; return `<div class="prow opt fut" data-fid="${f.id}"><span class="a"><b>${F.g} ${F.name} <span class="${f.dir > 0 ? "up" : "down"}">押${f.dir > 0 ? "涨" : "跌"}</span></b><br><span class="small">押金 ${fmt(f.m)} · 开在 ${f.e.toFixed(2)} · 到 ${(f.e * (1 - f.dir / f.lev)).toFixed(2)} 爆仓</span></span><span class="b small"></span><span class="e num"></span><button class="btn" data-fcl="${f.id}">平掉</button></div>`; }).join("") : `<div class="small">还没有期货。上面选一样东西，押它涨或跌。</div>`;
+      box.innerHTML = list.length ? list.map((f) => { const F = CMDS[f.k]; return `<div class="prow opt fut" data-fid="${f.id}"><span class="a"><b>${F.g} ${F.name} <span class="${f.dir > 0 ? "up" : "down"}">押${f.dir > 0 ? "涨" : "跌"}</span></b><br><span class="small">保证金 ${fmt(f.m)} · ${f.lev} 倍 · 结算价 ${f.e.toFixed(2)} · 到 ${(f.e - f.dir * f.m / futQ(f)).toFixed(2)} 爆仓</span>${f.call ? `<br><span class="small" style="color:#ff7a8e">保证金不够，下次收盘前补 ${fmt(Math.ceil(f.m0 - f.m))}，不补就强平</span>` : ""}</span><span class="b small"></span><span class="e num"></span>${f.call ? `<button class="btn gold" data-fadd="${f.id}">补保证金</button>` : ""}<button class="btn" data-fcl="${f.id}">平掉</button></div>`; }).join("") : `<div class="small">还没有期货。上面选一样东西，押它涨或跌。</div>`;
+      box.querySelectorAll("[data-fadd]").forEach((b) => { b.onclick = () => futTopUp(+b.dataset.fadd); });
       box.querySelectorAll("[data-fcl]").forEach((b) => { b.onclick = () => { const t = closeFut(+b.dataset.fcl, false); if (t) toast(t, t.includes("赚") ? "gold" : "bad"); save(); render(); }; });
     }
-    $("futCnt").textContent = list.length ? `你手上有 ${list.length} 笔` : `押涨押跌，赚赔都放大 ${FUT_LEV} 倍`;
+    $("futCnt").textContent = list.length ? `你手上有 ${list.length} 笔` : `押涨押跌，放大几倍自己选`;
     box.querySelectorAll("[data-fid]").forEach((r) => {
       const f = list.find((x) => String(x.id) === r.dataset.fid); if (!f) return;
-      const p = S.cmd[f.k].p, v = Math.max(0, futVal(f, p)), pnl = v - f.paid;
+      const p = S.cmd[f.k].p, v = Math.max(0, futVal(f, p)), pnl = v + (f.got || 0) - f.paid - (f.add || 0);
       r.querySelector(".b").textContent = `现价 ${p.toFixed(2)}`;
       const e = r.querySelector(".e"); e.className = "e num " + (pnl >= 0 ? "up" : "down"); e.innerHTML = `值 ${fmt(v)}<br>${pnl >= 0 ? "+" : ""}${fmt(pnl)}`;
     });
