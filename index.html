@@ -922,6 +922,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 /* ===== 三号 切换帐号 结束 ===== */
 /* 二号：「最多 X」按钮 */
 .btn.amt-max { white-space: nowrap; font-size: 12px; padding: 4px 10px; flex: none; }
+.nw-amt { white-space: nowrap; } /* 二号：金额跟单位不拆开 */
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1930,9 +1931,22 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
       newsSeen = NEWS.world.length ? NEWS.world[0].k : 0;
     }
   }
+  /* 二号：弹窗和提示里的金额跟单位（3亿、1.20万）包成一块，手机上不会断成「3」和「亿」两行（12-06） */
+  function nwAmt(root) { try { nwAmt0(root); } catch (e) {} } // 主对话：不支援 TreeWalker 的环境直接跳过，出错也不影响弹窗和提示
+  function nwAmt0(root) {
+    if (!root || typeof document.createTreeWalker !== "function" || typeof NodeFilter === "undefined") return;
+    const re = /[-+]?\d[\d,]*(?:\.\d+)?(?:万亿|亿|万| ?(?:股|倍|手|元))/g, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) { re.lastIndex = 0; if (re.test(n.nodeValue) && !(n.parentNode && n.parentNode.closest && n.parentNode.closest(".nw-amt"))) hits.push(n); }
+    for (const n of hits) {
+      const t = n.nodeValue, f = document.createDocumentFragment(); let last = 0; re.lastIndex = 0;
+      for (let m; (m = re.exec(t)); ) { if (m.index > last) f.append(t.slice(last, m.index)); const sp = document.createElement("span"); sp.className = "nw-amt"; sp.textContent = m[0]; f.append(sp); last = m.index + m[0].length; }
+      if (last < t.length) f.append(t.slice(last));
+      n.parentNode.replaceChild(f, n);
+    }
+  }
   function toast(text, cls) {
     if (quiet) return;
-    const el = document.createElement("div"); el.className = "toast " + (cls || ""); el.textContent = String(text).replace(/霓霓/g, S.petName || "霓霓");
+    const el = document.createElement("div"); el.className = "toast " + (cls || ""); el.textContent = String(text).replace(/霓霓/g, S.petName || "霓霓"); nwAmt(el);
     $("toasts").appendChild(el);
     while ($("toasts").children.length > (isPhone() ? 2 : 4)) $("toasts").firstChild.remove();
     setTimeout(() => el.remove(), 4500);
@@ -5206,7 +5220,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
     card.classList.remove("ending", "dun", "good"); const nm = (S && S.petName) || "霓霓"; card.innerHTML = `<h3>${title}</h3><div>${String(html).replace(/霓霓/g, nm)}</div><div class="row"></div>`;
     const row = card.querySelector(".row");
     btns.forEach(([label, fn, cls]) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = label; b.onclick = fn; row.appendChild(b); });
-    $("overlay").hidden = false; try { row.querySelector("button").focus({ preventScroll: true }); } catch (e) {} card.scrollTop = 0;
+    nwAmt(card); $("overlay").hidden = false; try { row.querySelector("button").focus({ preventScroll: true }); } catch (e) {} card.scrollTop = 0;
   }
   function hideCard() { $("overlay").hidden = true; render(); }
 
