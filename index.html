@@ -3612,7 +3612,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "twincurl", name: "卷卷双马尾", price: 5e4, ds: "两边一圈一圈卷下来", back: "bob", sides: "locks", bangs: "zig", x: ["twinCurl"] },
     { id: "ponycurl", name: "卷卷高马尾", price: 5.5e4, ds: "高高扎起再烫卷", back: "short", sides: "short", bangs: "side", x: ["ponyCurl"], ahoge: 0 },
     { id: "twinlong", name: "落地双马尾", price: 7e4, ds: "长到快拖地，偶像同款", back: "bob", sides: "locks", bangs: "zig", x: ["twinLong"] },
-    { id: "punk", name: "朋克短发", price: 4.2e4, ds: "刘海盖住一只眼，酷酷的", back: "punk", sides: "punk", bangs: "punk", ahoge: 3 },
+    { id: "punk", name: "朋克短发", price: 4.2e4, ds: "刘海盖住一只眼，侧边扎个小马尾", back: "punk", sides: "punk", bangs: "punk", x: ["punkTail"], ahoge: 0 },
   ].sort((a, b) => a.price - b.price);
   // 颜色免费换：发色 [渐变上, 渐变下, 主色, 暗色, 亮色]、肤色 [主, 暗]、眼睛 [上, 中, 下]
   // 12-07 倦猫「发色太少了，发色和瞳孔颜色都多一点」：发色 24 种、瞳色 19 种，旧 id 都在
@@ -3790,7 +3790,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   };
   // 鬓发：每边两缕，后面一缕宽、从太阳穴直直垂下，前面一缕细、贴着脸颊；尾巴都收成尖往里弯
   const HAIR_SIDE = {
-    punk: (G) => `<path d="M33.6 48C32 54 31.8 61 33.4 67.4Q35 62.8 36.3 58C37 55 37.3 51.6 37.1 49Z" fill="${G}"/><path d="M86.2 46C90.6 56 91.6 70 89.4 82Q87.6 78.6 85.6 76.4C86.4 68 86 58 83.4 50Z" fill="${G}"/>` + strand("M88.4 56Q89.6 68 88.2 78", .3),
+    punk: (G) => `<path d="M33.6 48C32 55 31.6 63 32.8 73Q34.6 67 35.8 61C36.8 56 37.3 51.6 37.1 49Z" fill="${G}"/><path d="M86.2 46C90.6 56 91.6 70 89.4 82Q87.6 78.6 85.6 76.4C86.4 68 86 58 83.4 50Z" fill="${G}"/>` + strand("M88.4 56Q89.6 68 88.2 78", .3),
     locks: (G) => both(`<path d="M31 41C26.5 54 25.5 70 26.5 84C27 92 27.5 98 29.5 104Q31 96 33.5 90C35 78 36 62 39.5 44Z" fill="${G}"/><path d="M37 46C34 58 33.5 72 34.5 84Q35.5 90 37.5 95Q37.6 86 38.2 80C38.8 68 39.8 56 41.5 47Z" fill="${G}"/>` + strand("M30 52Q28 72 29.5 96", .28)),
     short: (G) => both(`<path d="M31.5 41C28 51 28 60 29 68Q30 73 32 77Q32.5 70 34.5 66C36 58 37 50 39.5 44Z" fill="${G}"/><path d="M37 46C35 54 34.8 62 35.6 69Q36.5 72 38 74.5Q38 68 38.6 64C39.2 57 40 51 41.5 47Z" fill="${G}"/>`),
     hime: (G) => both(`<path d="M33.5 44C31.5 56 31.5 72 31.5 86Q31.5 87.5 33 87.5L37.5 87.5Q38.8 87.5 38.7 86C38.2 72 38.2 56 39.5 46Z" fill="${G}"/>` + strand("M35.2 52V84", .22)),
@@ -3808,6 +3808,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   };
   // 马尾双马尾：从头侧长出来，S 形往下弯，尾巴分两个尖往里勾；绑小蝴蝶结
   const HAIR_X = {
+    punkTail: { d: (G) => `<path d="M32 27C24 26.5 17.6 32 16.4 41C15.4 48.6 17.4 54 16.2 61` + h_z([[16.2, 61], [17.6, 69.6], [20.4, 62.6], [23.2, 71], [25.4, 61.4]]) + `C26.4 54 26.6 46 29.4 38Z" fill="${G}"/><path d="M31 29C25.6 19.4 18.4 14.6 10.6 16.6Q12 17.4 13.4 17.6C19 18 24.4 22.6 28.2 31Z" fill="${G}"/>` + strand("M21 35Q18.6 46 19.8 60M25.4 34Q23 44 23.6 58", .28) + `<path d="M20.6 38Q19.8 42.6 20.4 47" stroke="${HAIR_L}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="30.2" cy="30.6" rx="1.2" ry="2.3" transform="rotate(35 30.2 30.6)" fill="#2f2b3a" stroke-width=".7"/>` },
     twinHigh: { d: (G) => both(`<path d="M34 28C14 20 5 38 8 58C10 72 4 84 7 98C9 108 6 116 9 124Q12 118 13.5 116Q15 122 18 126Q17.5 116 19 108C21 98 16 86 19 74C22 60 24 46 37 37Z" fill="${G}"/>` + strand("M14 44Q9 60 12 76Q14 90 11 106M20 46Q16 62 17 80Q19 94 16 110", .26) + tie(33, 31, 3)) },
     twinLow: { d: (G) => both(`<path d="M32 60C19 66 15 80 17 94C19 106 14 116 17 128Q18.5 134 21 138Q22 130 24 128Q25.5 133 28.5 135Q26.5 126 27.5 118C28.5 104 25.5 92 29 82C31 74 33 68 37 66Z" fill="${G}"/>` + strand("M21 74Q18 90 21 106Q22 118 21 130", .26) + tie(32.5, 63, 2.8)) },
     pony: { d: (G) => `<path d="M80 22C99 13 113 30 107 50C103 62 109 74 105 88C103 96 105 104 102 112Q101 118 98 122Q98 114 96.5 110Q96 116 93 119Q95.5 110 95 102C94 92 96 84 95 76C94 66 91 58 93 48C94 40 90 33 82 30Z" fill="${G}"/>` + strand("M99 30Q104 44 100 58Q98 70 101 82Q103 94 99 108", .26) + tie(83, 25, 3) },
@@ -3831,11 +3832,11 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     punk: (G) => `<path d="M31.6 54.4C29.6 34 42 14.2 60 14C78.6 14.2 91.6 32 90.8 52Q91 62 89.2 69.6` + h_z([[89.2, 69.6], [87.4, 77.4], [84, 70.8], [81, 76.4], [77.4, 71], [73.6, 74.6], [69.6, 69.2]]) + `Q63.6 62.4 58.2 54.6Q55.8 51.2 54.4 49.6` + h_z([[54.4, 49.6], [51.6, 52.6], [50.2, 46.4], [46.4, 51], [44.2, 44.6]]) + `Q40 47.6 36.6 47.8Q33.2 49.6 31.6 54.4Z" fill="${G}"/>`
       + strand("M47 20Q58 30 66 47Q70 56 72 66M56 17Q68 28 76 46Q80 56 82 68M70 18Q82 28 86 44Q88 54 87 66M44 24Q40 34 41 44", .3)
       + `<path d="M64 21Q71 22.4 76 27.6M69.4 25.6Q74.6 27.6 78 32" stroke="${HAIR_L}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".85"/><path d="M42.6 27.4Q45.6 24.2 49.6 23.4" stroke="${HAIR_L}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".75"/>`
-      + `<g transform="rotate(-28 39.5 36)" stroke-width=".7"><rect x="34.6" y="33.8" width="9.6" height="1.6" rx=".8" fill="#f2f3fa"/><rect x="35.2" y="37.4" width="9" height="1.6" rx=".8" fill="#f2f3fa"/></g>`,
+      + `<g stroke-width=".7" fill="#d4d6e2"><rect x="40.8" y="27.4" width="9.4" height="1.5" rx=".75" transform="rotate(-40 45.5 28.2)"/><rect x="33.6" y="36.4" width="9.2" height="1.5" rx=".75" transform="rotate(-8 38.2 37.2)"/><rect x="34" y="39.8" width="8.8" height="1.5" rx=".75" transform="rotate(-8 38.4 40.6)"/></g>`,
   };
   function hairParts(h, G, u) {
     const xs = (h.x || []).map((k) => HAIR_X[k]).filter(Boolean);
-    const ah = h.ahoge === 0 ? "" : h.ahoge === 3 ? `<path d="M47.8 17.4C45 9.4 39.6 5.2 34 5.4C39 7.6 42.8 11.4 45 18.2Z" fill="${HAIR}"/>` : `<path d="M60 15C55 5 62 0 69 3C63 4 62 9 62.5 15Z" fill="${HAIR}"/>` + (h.ahoge === 2 ? `<path d="M57 15C50 8 51 2 56 1C54 5 55 10 59 15Z" fill="${HAIR}"/>` : "");
+    const ah = h.ahoge === 0 ? "" : `<path d="M60 15C55 5 62 0 69 3C63 4 62 9 62.5 15Z" fill="${HAIR}"/>` + (h.ahoge === 2 ? `<path d="M57 15C50 8 51 2 56 1C54 5 55 10 59 15Z" fill="${HAIR}"/>` : "");
     return {
       back: (HAIR_BACK[h.back] || HAIR_BACK.shoulder)(G) + xs.filter((x) => !x.front).map((x) => x.d(G)).join(""),
       sides: (HAIR_SIDE[h.sides] || HAIR_SIDE.locks)(G),
@@ -3915,23 +3916,33 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const o_hsock = (c, hc, top = 124) => leg(c, top) + [51, 69].map((x) => [[-1.7, 4.4], [1.8, 9.2], [-1.5, 14], [1.6, 18.6]].map(([dx, dy]) => hrt(x + dx, top + dy, 1.05, hc)).join("")).join("");
   const o_stripes = (ys, y1, fl, c, w = 1.5) => `<path d="${ys.map((y) => `M${(o_xl(y, y1, fl) + .6).toFixed(1)} ${y}Q60 ${y + 2.6} ${(o_xr(y, y1, fl) - .6).toFixed(1)} ${y}`).join("")}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
   // 荷叶边裙摆：下缘一个一个往下鼓的小波浪，褶线从腰往波浪之间散开
+  const o_spike = (cx, cy, w, h, ang, n) => `<g transform="translate(${cx} ${cy}) rotate(${ang})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx=".9" fill="#e0505e" stroke-width=".85"/>` + [-w * .3, 0, w * .3].map((x) => `<circle cx="${x.toFixed(1)}" cy="0" r=".62" fill="#eef0f8" stroke="none"/>`).join("") + (n ? `<path d="M${-w / 2} ${-h * .3}L${-w / 2 - 1.8} 0L${-w / 2} ${h * .3}ZM${w / 2} ${-h * .3}L${w / 2 + 1.8} 0L${w / 2} ${h * .3}Z" fill="#eef0f8" stroke-width=".45"/>` : "") + `</g>`;
   const o_ruffle = (c, y0, y1, w0, fl, n) => { const sg = (t) => y1 + 4.5 * t * (1 - t); let d = `M${60 - w0} ${y0}H${60 + w0}L${60 + fl} ${y1}`, fold = ""; for (let i = n - 1; i >= 0; i--) { const t0 = (i + 1) / n, t1 = i / n, tm = (t0 + t1) / 2, x1 = +(60 - fl + 2 * fl * t1).toFixed(1), xm = +(60 - fl + 2 * fl * tm).toFixed(1); d += `Q${xm} ${(sg(tm) + 3.4).toFixed(1)} ${x1} ${sg(t1).toFixed(1)}`; if (i) fold += `M${(60 - w0 + 2 * w0 * t1).toFixed(1)} ${y0 + 1.5}L${x1} ${(sg(t1) - .4).toFixed(1)}`; } return `<path d="${d}Z" fill="${c}"/>` + o_ln(fold, .55, .3); };
   const DRESS = {
     punk: (u) => ({
-      legs: leg("#fbf9ff") + [51, 69].map((x) => `<path d="M${x - 6.6} 145Q${x - 7} 138.8 ${x} 138.6Q${x + 7} 138.8 ${x + 6.6} 145Z" fill="#2f2b3a"/><rect x="${x - 7.3}" y="144" width="14.6" height="4.6" rx="1.6" fill="#5b5568"/><rect x="${x - 5.4}" y="141.2" width="10.8" height="2" rx=".9" fill="#e0505e" stroke-width=".8"/>` + o_dot(x - 3, 142.2, .55, "#eef0f8") + o_dot(x, 142.2, .55, "#eef0f8") + o_dot(x + 3, 142.2, .55, "#eef0f8")).join("")
-        + [[51, 132.6, -1.8], [69, 130, 1.8]].map(([x, sy, tl]) => `<path d="M${x - 5.2} 125.4Q${x} 127.2 ${x + 5.2} 125.4L${x + 5.8} 130.6Q${x + 6.6} 134 ${x + 5.8} 140.2H${x - 5.8}Q${x - 6.6} 134 ${x - 5.8} 129.6Z" fill="#4a4556"/>` + o_ln(`M${x - 4.2} 129.4Q${x} 131.2 ${x + 4.4} 129.2M${x - 4.8} 135.4Q${x} 137.2 ${x + 4.8} 135`, .6, .45) + `<path d="M${x - 6.2} ${sy - tl / 2}L${x + 6.2} ${sy + tl / 2}L${x + 6.2} ${sy + tl / 2 + 2.4}L${x - 6.2} ${sy - tl / 2 + 2.4}Z" fill="#e0505e" stroke-width=".8"/>` + [-3.6, 0, 3.6].map((dx) => o_dot(x + dx, +(sy + 1.2 + tl * dx / 12.4).toFixed(1), .6, "#eef0f8")).join("")).join(""),
+      // 脚：堆堆袜上口翻边，脚踝露一截菱格袜和黑色细绑带，厚底玛丽珍鞋面一条红铆钉带
+      legs: leg("#fbf9ff") + [51, 69].map((x) => `<rect x="${x - 3.6}" y="137" width="7.2" height="4.6" fill="url(#fn${u})" stroke="none"/><path d="M${x - 6.8} 145.2Q${x - 7.2} 141 ${x - 3.6} 140.8H${x + 3.6}Q${x + 7.2} 141 ${x + 6.8} 145.2Z" fill="#2f2b3a"/><rect x="${x - 7.3}" y="144" width="14.6" height="4.6" rx="1.6" fill="#5b5568"/><path d="M${x - 3.2} 139.6L${x + 3.2} 138.6" stroke="#2f2b3a" stroke-width="1"/>` + o_spike(x, 142.3, 10.8, 2, 0, 1)).join("")
+        + [[51, 132.6, -9], [69, 130.4, 9]].map(([x, sy, tl]) => `<path d="M${x - 5.2} 125.4Q${x} 127.2 ${x + 5.2} 125.4L${x + 5.8} 130.6Q${x + 6.6} 134 ${x + 5.8} 137.4H${x - 5.8}Q${x - 6.6} 134 ${x - 5.8} 129.6Z" fill="#4a4556"/><path d="M${x - 5.7} 124.4Q${x} 126.6 ${x + 5.7} 124.4L${x + 6} 128.4Q${x} 130.6 ${x - 6} 128.4Z" fill="#5a5566"/>` + o_ln(`M${x - 4.8} 134.6Q${x} 136.4 ${x + 4.8} 134.2`, .6, .45) + o_spike(x, sy, 12.4, 2.4, tl, 1)).join(""),
       body: `<pattern id="fn${u}" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H2.6M0 0V2.6" stroke="#4a4458" stroke-width=".5" fill="none"/></pattern><g stroke="none" fill="url(#fn${u})"><rect x="47.7" y="116" width="6.6" height="25.4"/><rect x="65.7" y="116" width="6.6" height="25.4"/></g>`
         + o_ruffle("#2f2b3a", 110, 126, 18.5, 26.5, 9) + o_ruffle("#3d384b", 106, 119, 17, 22.6, 8)
+        // 裙子前面垂着三圈深紫灰的绳子
+        + `<path d="M44.6 111.4Q54 119 67 112.4M44 114.6Q55 123 69 115.8M46 118Q56 125.4 65.4 119.8" stroke="#6a6084" stroke-width=".85" fill="none" stroke-linecap="round"/>`
         + `<path d="M44.5 85Q60 80.5 75.5 85L76 93H44Z" fill="${SKIN}"/><path d="M46 86.6L49.2 83.4Q54.4 89.8 60 89.8Q65.6 89.8 70.8 83.4L74 86.6Q76.4 98 78 110.4Q60 114 42 110.4Q43.6 98 46 86.6Z" fill="#3f3a4e"/>`
-        + `<g stroke="none" fill="#f4f2fa"><circle cx="60" cy="97.6" r="3.6"/><rect x="57.7" y="99.8" width="4.6" height="2.8" rx=".8"/></g><g stroke="none" fill="#3f3a4e"><circle cx="58.6" cy="97.8" r="1"/><circle cx="61.4" cy="97.8" r="1"/><path d="M60 99.2L59.4 100.4H60.6Z"/></g>` + o_ln("M58.9 100.6V102.4M60 100.6V102.4M61.1 100.6V102.4", .45, .7)
-        + `<path d="M52.4 90.8L50.2 95.8H52.8L50.6 101.2M67.6 90.8L69.8 95.8H67.2L69.4 101.2" stroke="#f4f2fa" stroke-width=".95" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`
-        + `<path d="M42.6 103.6L77.6 106.4L77.4 109.8L42.4 107Z" fill="#e0505e"/>` + [46, 50, 54, 58, 71.6, 75].map((x) => o_dot(x, +(105.4 + (x - 42.5) * .08).toFixed(1), .62, "#eef0f8")).join("")
+        // 胸前图案：灰色绳圈、白色裂纹十字、小星星、骷髅挂在绳圈下面
+        + `<ellipse cx="58.6" cy="98.6" rx="6" ry="8.6" transform="rotate(-12 58.6 98.6)" stroke="#8a8698" stroke-width="1.05" fill="none"/>`
+        + `<path d="M51.6 90.4L52.2 92.6L51.4 94.6L52.2 97.4L51.6 100.4L52 102.2M47.6 94.8L49.6 94.2L51 94.9L53.2 94.3L55.6 94.9M64.6 95.6L66.6 94.8L68.6 95.6" stroke="#f4f2fa" stroke-width=".95" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`
+        + `<path d="${starPath(60.4, 95.2, 2.2, .9)}" stroke="#d8d6e2" stroke-width=".5" fill="none"/>`
+        + `<g stroke="none" fill="#f4f2fa"><circle cx="60" cy="100.6" r="3"/><rect x="58.1" y="102.4" width="3.8" height="2.4" rx=".7"/></g><g stroke="none" fill="#3f3a4e"><circle cx="58.9" cy="100.8" r=".85"/><circle cx="61.1" cy="100.8" r=".85"/><path d="M60 101.9L59.5 102.9H60.5Z"/></g>` + o_ln("M59.1 103V104.6M60 103V104.6M60.9 103V104.6", .4, .7)
+        // 红皮带斜挂、尖刺、骷髅扣，扣旁一圈链子，腰边再垂一条长链
+        + `<path d="M42.6 103.6L77.6 106.4L77.4 109.8L42.4 107Z" fill="#e0505e"/>` + [46, 50.4, 54.8, 59.2, 71.4, 75.4].map((x) => { const y = +(105.4 + (x - 42.5) * .08).toFixed(1); return `<path d="M${x - 1.2} ${y}L${x} ${y - .75}L${x + 1.2} ${y}L${x} ${y + .75}Z" fill="#eef0f8" stroke="none"/>`; }).join("") + `<path d="M42.5 104.2L40.4 105.4L42.4 106.4Z" fill="#eef0f8" stroke-width=".5"/>`
         + `<circle cx="65.6" cy="107.2" r="2.5" fill="#f4f2fa" stroke-width=".8"/><g stroke="none" fill="#3f3a4e"><circle cx="64.7" cy="107" r=".62"/><circle cx="66.5" cy="107" r=".62"/></g>`
-        + `<path d="M73.8 109.4Q79.6 115.6 77 124.4M47.6 109.6Q58 116.6 69.8 110.8" stroke="#c9ccd8" stroke-width="1.05" stroke-dasharray="1.1 .65" fill="none" stroke-linecap="butt"/>`
-        + `<rect x="55.3" y="80.6" width="9.4" height="2.8" rx="1.2" fill="#e0505e" stroke-width=".8"/>` + o_dot(57.4, 82, .55, "#eef0f8") + o_dot(60, 82, .55, "#eef0f8") + o_dot(62.6, 82, .55, "#eef0f8")
-        + `<path d="M56.6 83.4Q60 87.6 63.4 83.4" stroke="#c9ccd8" stroke-width=".6" fill="none"/><g stroke-width=".6"><rect x="59.3" y="86.6" width="1.4" height="5.8" rx=".4" fill="#e6e8f2"/><rect x="57.8" y="88" width="4.4" height="1.4" rx=".4" fill="#e6e8f2"/></g>`,
+        + `<path d="M66.6 109.4Q70 116.4 75.4 109.6M75.6 109.2Q79.6 115.6 77.4 125.6" stroke="#b4b8c8" stroke-width="1.05" stroke-dasharray="1.1 .6" fill="none" stroke-linecap="butt"/>`
+        // 红颈圈两头尖刺，黑色十字项链，锁骨上两条细链
+        + `<path d="M56.6 83.4Q55.4 88 54.6 91.6M63.4 83.4Q65 88.6 64.4 92.4" stroke="#b4b8c8" stroke-width=".55" stroke-dasharray=".7 .45" fill="none"/>`
+        + `<rect x="55.3" y="80.6" width="9.4" height="2.8" rx="1.2" fill="#e0505e" stroke-width=".8"/>` + o_dot(57.4, 82, .55, "#eef0f8") + o_dot(60, 82, .55, "#eef0f8") + o_dot(62.6, 82, .55, "#eef0f8") + `<path d="M55.4 81.2L53.6 82L55.4 82.8ZM64.6 81.2L66.4 82L64.6 82.8Z" fill="#eef0f8" stroke-width=".45"/>`
+        + `<g stroke-width=".6"><rect x="59.25" y="83.4" width="1.5" height="6.4" rx=".4" fill="#2e2a38"/><rect x="57.6" y="85" width="4.8" height="1.5" rx=".4" fill="#2e2a38"/></g>`,
       sleeve: SKIN,
-      // 两只手：从左边肩膀出来的那只戴黑色露指手套加两圈红铆钉手环，另一只戴银链手链
+      // 两只手：从左边肩膀出来的那只戴灰色露指手套、两条红尖刺手环交叉缠着；另一只戴两圈深色链子，手背画一个小十字
       wrist: (p) => {
         const [a, b, c] = p, f = (v) => +v.toFixed(1), path = `M${a[0]} ${a[1]}Q${b[0]} ${b[1]} ${c[0]} ${c[1]}`;
         const Q = (t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]];
@@ -3939,9 +3950,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         const tube = (col, wd, from, to) => `<path d="${path}" pathLength="100" stroke="${col}" stroke-width="${wd}" fill="none" stroke-linecap="butt" stroke-dasharray="${to - from} 300" stroke-dashoffset="${-from}"/>`;
         const across = (t, offs, fn) => { const [x, y] = Q(t), [nx, ny] = N(t); return offs.map((o) => fn(f(x + nx * o), f(y + ny * o))).join(""); };
         const [x, y] = c, tl = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, tx = (c[0] - b[0]) / tl, ty = (c[1] - b[1]) / tl;
-        if (a[0] < 60) return `<g>` + tube(LINE, 7.8 + LW * 2, 84, 93) + `<circle cx="${x}" cy="${y}" r="${3.6 + LW}" fill="${LINE}"/>` + tube("#3a3646", 7.8, 84, 93) + `<circle cx="${x}" cy="${y}" r="3.6" fill="#3a3646"/><circle cx="${f(x + tx * 2.5)}" cy="${f(y + ty * 2.5)}" r="1.7" fill="${SKIN}" stroke="${LINE}" stroke-width=".8"/>`
-          + [.64, .76].map((t) => { const [bx, by] = Q(t), [nx, ny] = N(t), ang = f(Math.atan2(ny, nx) * 180 / Math.PI); return `<rect x="${f(bx - 5)}" y="${f(by - 1.45)}" width="10" height="2.9" rx="1" transform="rotate(${ang} ${f(bx)} ${f(by)})" fill="#e0505e" stroke-width=".9"/>` + across(t, [-3.1, 0, 3.1], (cx, cy) => `<circle cx="${cx}" cy="${cy}" r=".66" fill="#eef0f8" stroke="none"/>`); }).join("") + `</g>`;
-        return `<g>` + across(.8, [-2.7, -.9, .9, 2.7], (cx, cy) => `<circle cx="${cx}" cy="${cy}" r=".85" fill="none" stroke="#8e94aa" stroke-width=".6"/>`) + across(.84, [-1.8, 0, 1.8], (cx, cy) => `<circle cx="${cx}" cy="${cy}" r=".85" fill="none" stroke="#8e94aa" stroke-width=".6"/>`) + `</g>`;
+        if (a[0] < 60) return `<g>` + tube(LINE, 7.8 + LW * 2, 83, 93) + `<circle cx="${x}" cy="${y}" r="${3.6 + LW}" fill="${LINE}"/>` + tube("#5e5c6a", 7.8, 83, 93) + `<circle cx="${x}" cy="${y}" r="3.6" fill="#5e5c6a"/><circle cx="${f(x + tx * 2.5)}" cy="${f(y + ty * 2.5)}" r="1.7" fill="${SKIN}" stroke="${LINE}" stroke-width=".8"/>`
+          + [[.7, 0], [.6, 26]].map(([t, tw]) => { const [bx, by] = Q(t), [nx, ny] = N(t); return o_spike(f(bx), f(by), 10, 2.7, f(Math.atan2(ny, nx) * 180 / Math.PI + tw), 1); }).join("") + `</g>`;
+        const ring = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r=".85" fill="none" stroke="#4e4a60" stroke-width=".65"/>`;
+        return `<g>` + across(.78, [-2.7, -.9, .9, 2.7], ring) + across(.84, [-2.6, -.8, 1, 2.8], ring) + `<path d="M${x} ${f(y - 1.5)}V${f(y + 1.5)}M${f(x - 1)} ${f(y - .5)}H${f(x + 1)}" stroke="#4a3552" stroke-width=".45" fill="none"/></g>`;
       },
     }),
     tee: (u) => ({
@@ -4166,7 +4178,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const a_bell = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe7a0"/><path d="M${x - r * .7} ${y - r * .1}H${x + r * .7}" stroke-width=".6" fill="none"/><circle cx="${x}" cy="${y + r * .45}" r="${(r * .22).toFixed(2)}" fill="${LINE}" stroke="none"/>`;
   const ACC_SVG = {
     // 耳饰：挂在耳垂上（露耳的发型看得到耳朵，其他发型挂在鬓发上），十字耳坠照原画只戴一边
-    crossear: `<path d="M31.4 64.2V67.4" stroke="#b8bccc" stroke-width=".7" fill="none"/><circle cx="31.4" cy="64.2" r=".9" fill="#dfe2ee" stroke-width=".6"/><path d="M30.7 67.2H32.1V68.9H33.8V70.3H32.1V74.6H30.7V70.3H29V68.9H30.7Z" fill="#e6e8f2" stroke-width=".6"/>`,
+    crossear: `<path d="M31.4 64.6V67.4" stroke="#4a4658" stroke-width=".6" fill="none"/><circle cx="31.4" cy="64.2" r="1.1" fill="#2e2a38" stroke-width=".5"/><path d="M30.8 67.2H32V69H33.8V70.2H32V75H30.8V70.2H29V69H30.8Z" fill="#8c88a0" stroke-width=".55"/><path d="M31.4 67.8V74.2" stroke="#d4d2e0" stroke-width=".35" fill="none"/>`,
     starear: both(`<path d="${starPath(31.4, 64.8, 2.6, 1.2)}" fill="#fff1a8" stroke-width=".6"/>`),
     hoopear: both(`<circle cx="31.2" cy="66.8" r="2.5" fill="none" stroke="${LINE}" stroke-width="1.9"/><circle cx="31.2" cy="66.8" r="2.5" fill="none" stroke="#ffd98a" stroke-width="1"/>`),
     pearlear: both(`<path d="M31.4 64.2V66" stroke="#d9c58a" stroke-width=".7" fill="none"/><circle cx="31.4" cy="64.2" r=".8" fill="#ffe7a0" stroke-width=".5"/><circle cx="31.4" cy="67.8" r="1.9" fill="#fffaf4" stroke-width=".6"/><circle cx="30.8" cy="67.2" r=".55" fill="#fff" stroke="none"/>`),
