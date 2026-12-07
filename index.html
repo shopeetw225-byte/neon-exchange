@@ -4902,30 +4902,42 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     ONL.busy[id] = 0; save(); render();
   }
   function setStatus(id, from, to, extra) { return tx(id, (c) => { if (c.status !== from) return; c.status = to; Object.assign(c, extra || {}); return c; }); }
-  // 三号 12-07：还钱先记一笔待确认再扣钱；交易没回来就关了网页，下次连线 payCheck 对一次，钱不会两边都没有，也不会重复退
+  // 三号 12-07：还钱先记一笔待确认再扣钱；交易的结果一律交给 payFinish，20 秒没回来先提示、不退钱；
+  // 网页关掉或重新整理时交易还没回来，下次连线 payCheck 照服务器上的单子对帐，钱不会两边都没有，也不会重复退
+  const PAY_WAIT = 20e3, payLive = {};
   function payPend() { return S.payPend || (S.payPend = {}); }
   async function repayReq(id) {
     const q = ONL.out[id]; if (!q || q.status !== "funded" || !q.claimed || ONL.busy[id]) return;
     if (payPend()[id]) { toast("上一笔还在确认，等一下", "bad"); return; }
     const owe = oweOf(q); if (S.cash < owe) { toast(`现金不够还，要 ${fmt(owe)}`, "bad"); return; }
-    const pk = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    ONL.busy[id] = 1; payPend()[id] = { amt: owe, pk, n: q.toName, base: q.amt }; S.cash -= owe; save(); onlSig = ""; render();
-    try {
-      const r = await setStatus(id, "funded", "repaid", { paid: owe, paidAt: Date.now(), pk });
-      delete payPend()[id];
-      if (r.committed) {
-        if (ONL.out[id]) ONL.out[id] = { ...ONL.out[id], status: "repaid", paid: owe, paidAt: Date.now(), pk }; // 不等监听，按钮马上消失
-        loss(owe - q.amt); log(`还清了${q.toName}的 ${fmt(owe)}`, "me"); toast(`还清了${q.toName}的钱`, "gold");
-      } else { S.cash += owe; toast("这笔已经不用还了", "gold"); }
-    } catch (e) { delete payPend()[id]; S.cash += owe; toast("没还成，网络不太稳", "bad"); }
-    ONL.busy[id] = 0; onlSig = ""; save(); render();
+    const pk = Math.random().toString(36).slice(2, 10) + Date.now().toString(36), p = { amt: owe, pk, n: q.toName, base: q.amt };
+    ONL.busy[id] = 1; payLive[id] = 1; payPend()[id] = p; S.cash -= owe; save(); onlSig = ""; render();
+    // 对帐占住（rk）以后，这笔交易就算重跑也不会再写成已还
+    const run = tx(id, (c) => { if (c.status !== "funded" || c.rk === pk) return; c.status = "repaid"; c.paid = owe; c.paidAt = Date.now(); c.pk = pk; return c; });
+    const end = (r) => { delete payLive[id]; ONL.busy[id] = 0; payFinish(id, p, r); };
+    run.then(end, () => end(null));
+    let timer = 0; const back = await Promise.race([run.then(() => 1, () => 1), new Promise((res) => { timer = setTimeout(() => res(0), PAY_WAIT); })]);
+    clearTimeout(timer);
+    if (!back && payPend()[id] === p) toast("网络不太稳，这笔还在确认", "bad");
+  }
+  function payFinish(id, p, r) {
+    if (payPend()[id] !== p) return; // 已经对过帐
+    delete payPend()[id];
+    if (r && r.committed) {
+      if (ONL.out[id]) ONL.out[id] = { ...ONL.out[id], status: "repaid", paid: p.amt, paidAt: Date.now(), pk: p.pk }; // 不等监听，按钮马上消失
+      loss(p.amt - p.base); log(`还清了${p.n}的 ${fmt(p.amt)}`, "me"); toast(`还清了${p.n}的钱`, "gold");
+    } else {
+      S.cash += p.amt; const still = ONL.out[id] && ONL.out[id].status === "funded";
+      toast(!r ? "没还成，网络不太稳，钱退回来了" : still ? "没还成，钱退回来了" : "这笔已经不用还了", r && !still ? "gold" : "bad");
+    }
+    onlSig = ""; save(); render();
   }
   function payDone(id, p) { delete payPend()[id]; loss(p.amt - (p.base || p.amt)); log(`还清了${p.n || "朋友"}的 ${fmt(p.amt)}`, "me"); onlSig = ""; save(); render(); }
-  function payBack(id, p) { delete payPend()[id]; S.cash += p.amt; const t = `上次还${p.n || "朋友"}的 ${fmt(p.amt)} 没还成，钱退回来了`; log(t, "me"); toast(t, "gold"); onlSig = ""; save(); render(); }
+  function payBack(id, p) { delete payPend()[id]; S.cash += p.amt; const t = `还${p.n || "朋友"}的 ${fmt(p.amt)} 没还成，钱退回来了`; log(t, "me"); toast(t, "gold"); onlSig = ""; save(); render(); }
   function payCheck() {
     const pp = S.payPend; if (!pp) return;
     for (const [id, p] of Object.entries(pp)) {
-      if (ONL.busy[id]) continue; // 这次打开网页自己发的交易还在跑
+      if (payLive[id] || ONL.busy[id]) continue; // 这次打开网页发的交易还在跑，结果交给 payFinish；本机画面可能是还没确认的已还
       const q = ONL.out[id];
       if (!q || (q.status === "repaid" && q.pk === p.pk)) { payDone(id, p); continue; } // 单子不在了是对方领完钱删掉的
       if (q.rk === p.pk) { payBack(id, p); continue; } // 上次占住了但没来得及退
