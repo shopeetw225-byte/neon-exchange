@@ -1131,6 +1131,17 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   details.help > summary { min-height: 44px; box-sizing: border-box; padding: 12px 0; line-height: 20px; }
 }
 /* MOBILE-PATCH-END */
+/* 二号 12-07：持仓一行一笔，点卖或平才展开 */
+.prow.pr1 { grid-template-columns: minmax(0, 1fr) auto auto !important; align-items: center; }
+#posBox .prow.pr1 { cursor: pointer; }
+.prow.pr1 .btn { min-height: 36px; padding: 4px 14px; white-space: nowrap; }
+.prow.pr1 .fut-acts { flex-direction: row; gap: 6px; }
+.sell-x { display: grid; gap: 6px; margin: 0 0 4px; padding: 8px; border: 1px solid var(--brass); border-radius: 6px; background: #1a120d; }
+.sell-x .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.sell-x .seg button { min-height: 38px; font-size: 14px; }
+.sell-x .sell-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.sell-x input { min-width: 0; min-height: 40px; font-size: 16px; }
+.sell-x input.bad { border-color: #ff5a6e; }
 </style>
 </head>
 <body>
@@ -2431,14 +2442,19 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     log(`${dir > 0 ? "买入" : "做空"} ${d.name} ${fmt(margin)}，${S.lev} 倍，约 ${Math.abs(Math.round(add))} 股，手续费 ${fmt(fee)}${imp >= 0.003 && !d.fund ? `，单子太大把股价${dir > 0 ? "推高" : "压低"}了 ${(imp * 100).toFixed(1)}%` : ""}`, "me");
     mascotReact("peace", dir > 0 ? `买了${d.name}，冲！` : `做空${d.name}，跌吧跌吧`);
   }
-  function sellAll(i, silent) {
-    const p = S.pos[i]; if (!p) return 0;
-    const imp = impactOf(i, Math.abs(p.shares) * S.stocks[i].p), raw = Math.max(0, posValue(i) - Math.abs(p.shares) * S.stocks[i].p * imp / 2), fee = raw > 0 ? Math.min(raw, tradeFee(i, "sell", Math.abs(p.shares) * S.stocks[i].p)) : 0;
+  // 二号 12-07 倦猫「现实股票可以自己选择要卖多少吗」：frac 是卖掉几成，不传就全卖。成本、本金、手续费、推价都只算卖掉的那部分，剩下的照旧拿着
+  function sellAll(i, silent, frac) {
+    i = +i; const p = S.pos[i]; if (!p) return 0;
+    let r = frac > 0 && frac < 1 ? frac : 1;
+    if (r < 1 && ((1 - r) * Math.max(0, posValue(i)) < 100 || (1 - r) * Math.abs(p.shares) < 1)) r = 1; // 剩下不到 100 块或不到 1 股就全清
+    const sp = S.stocks[i].p, sh = Math.abs(p.shares) * r;
+    const imp = impactOf(i, sh * sp), raw = Math.max(0, posValue(i) * r - sh * sp * imp / 2), fee = raw > 0 ? Math.min(raw, tradeFee(i, "sell", sh * sp)) : 0;
     pushPrice(i, -Math.sign(p.shares), imp);
-    const v = raw - fee; const pnl = v - p.cost; payFee(fee);
-    S.cash += v; delete S.pos[i];
+    const v = raw - fee, pnl = v - p.cost * r; payFee(fee);
+    S.cash += v;
+    if (r >= 1) delete S.pos[i]; else { p.shares *= 1 - r; p.margin *= 1 - r; p.cost *= 1 - r; }
     if (pnl < 0) loss(-pnl); else gain(pnl);
-    if (!silent) { log(`卖出 ${STOCK_DEFS[i].name}，扣掉手续费 ${fmt(fee)}，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}`, "me", pnl >= 0 ? "up" : "down"); mascotReact(pnl >= 0 ? "happy" : "sad", pnl >= 0 ? `卖掉了，赚 ${fmt(pnl)}！` : `割肉了……亏 ${fmt(-pnl)}`); }
+    if (!silent) { log(`卖出 ${STOCK_DEFS[i].name}${r < 1 ? ` ${Math.round(sh).toLocaleString("en-US")} 股` : ""}，扣掉手续费 ${fmt(fee)}，${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(pnl))}`, "me", pnl >= 0 ? "up" : "down"); mascotReact(pnl >= 0 ? "happy" : "sad", pnl >= 0 ? `卖掉了，赚 ${fmt(pnl)}！` : `割肉了……亏 ${fmt(-pnl)}`); }
     return v;
   }
   /* 爆仓：借钱的仓位被强平时按更差的价格成交（滑掉仓位市值的 1% 到 5%），亏穿本金的部分记成欠银行的债。
@@ -2570,6 +2586,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     setTimeout(go, 300);
   }
   function closeAllOpts() { for (const o of [...(S.opts || [])]) closeOpt(o.id, false); }
+  // 二号 12-07：期权平一部分股数，权利金、保证金按比例拆出来再平，操纵没收和罚款也只算平掉的那部分。到期和爆仓照旧整张平
+  function closeOptPart(id, r) {
+    const o = (S.opts || []).find((x) => x.id === id); if (!o) return null;
+    const n = Math.floor(o.qty * r);
+    if (!(r < 1) || n < 1 || o.qty - n < 1) return closeOpt(id, false);
+    const k = n / o.qty, part = { ...o, id: Date.now() + Math.random(), qty: n, prem: o.prem * k };
+    if (o.coll !== undefined) { part.coll = o.coll * k; o.coll -= part.coll; }
+    o.qty -= n; o.prem -= part.prem; S.opts.push(part);
+    const res = closeOpt(part.id, false); if (res) res.t = res.t.replace("提前平掉", `提前平掉 ${n.toLocaleString("en-US")} 股`); return res;
+  }
   let optSig = "";
   let optStockSig = "";
   function renderOpts() {
@@ -2596,17 +2622,17 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       return `<div class="ot-row"><span>${lb}，到 ${p2.toFixed(2)}</span><b class="num ${pnl >= 0 ? "up" : "down"}">${pnl >= 0 ? "赚" : "亏"} ${fmt(Math.abs(Math.round(pnl)))}${boom ? "（爆仓，倒欠）" : ""}</b></div>`;
     });
     $("optTable").innerHTML = rows.length ? `<div class="ot-head">${S.optDays} 天后如果它……</div>` + rows.join("") : "";
-    const list = S.opts || [], box = $("optBox"), sig = "L" + list.map((o) => o.id).join();
+    const list = S.opts || [], box = $("optBox"), sig = "L" + list.map((o) => o.id + ":" + o.qty).join() + "|" + sellOpen;
     if (sig !== optSig) {
       optSig = sig;
-      box.innerHTML = list.length ? list.map((o) => `<div class="prow opt" data-oid="${o.id}"><span class="a"><b>${STOCK_DEFS[o.i].name}</b><br><span class="small">${OPT_TYPES[o.type]} ${o.qty} 股 · 约定价 ${o.K.toFixed(2)}${o.K2 ? ` 到 ${o.K2.toFixed(2)}` : ""}</span></span><span class="b small"></span><span class="e num"></span><button class="btn" data-ocl="${o.id}">平掉</button></div>`).join("") : `<div class="small">还没有期权</div>`;
-      box.querySelectorAll("[data-ocl]").forEach((b) => { b.onclick = () => { const r = closeOpt(+b.dataset.ocl, false); if (r) toast(r.t, r.pnl >= 0 ? "gold" : "bad"); save(); render(); }; });
+      box.innerHTML = list.length ? list.map((o) => `<div class="prow pr1" data-oid="${o.id}"><span class="a"><b>${STOCK_DEFS[o.i].name} ${OPT_TYPES[o.type]}</b><br><span class="small">${o.qty.toLocaleString("en-US")} 股 · 约定价 ${o.K.toFixed(2)}${o.K2 ? ` 到 ${o.K2.toFixed(2)}` : ""} · <span class="dl"></span></span></span><span class="e num"></span><button class="btn" data-sopen="o:${o.id}">平</button></div>${sellPanel("o:" + o.id, o.qty, "股", "平")}`).join("") : `<div class="small">还没有期权</div>`;
+      wireSell(box, (key, r) => { const res = closeOptPart(+key.slice(2), r); if (res) toast(res.t, res.pnl >= 0 ? "gold" : "bad"); });
     }
     { const oc = $("optCnt"); if (oc) oc.textContent = list.length ? `你手上有 ${list.length} 份` : ""; }
     box.querySelectorAll("[data-oid]").forEach((r) => {
       const o = list.find((x) => String(x.id) === r.dataset.oid); if (!o) return;
       const v = optValue(o), pnl = isSell(o.type) ? o.prem - (o.coll - v) : v - o.prem, left = optDaysLeft(o);
-      r.querySelector(".b").textContent = left >= 1 ? `还剩 ${left.toFixed(1)} 天` : `还剩 ${mmss(left * DAY_SEC * 1000)}`;
+      r.querySelector(".dl").textContent = left >= 1 ? `还剩 ${left.toFixed(1)} 天` : `还剩 ${mmss(left * DAY_SEC * 1000)}`;
       const e = r.querySelector(".e"); e.className = "e num " + (pnl >= 0 ? "up" : "down"); e.innerHTML = `现值 ${fmt(v)}<br>${pnl >= 0 ? "+" : ""}${fmt(pnl)}`;
     });
   }
@@ -2759,6 +2785,15 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     log(t, "me", pnl >= 0 ? "up" : "down"); if (blow) mascotReact("sad", "爆仓了……"); return t;
   }
   function closeAllFuts() { for (const f of [...(S.futs || [])]) closeFut(f.id, false); }
+  // 二号 12-07：期货平一部分，保证金、数量、已结算进出的钱按比例拆出来再平；交割、强平照旧整笔
+  function closeFutPart(id, r) {
+    const f = (S.futs || []).find((x) => x.id === id); if (!f) return null; futQ(f);
+    if (!(r < 1) || f.m * (1 - r) < 100 || f.m * r < 1) return closeFut(id, false);
+    const part = { ...f, id: Date.now() + Math.random() };
+    for (const x of ["m", "m0", "q", "paid", "got", "add"]) { const v = (f[x] || 0) * r; part[x] = v; f[x] = (f[x] || 0) - v; }
+    S.futs.push(part); const t = closeFut(part.id, false);
+    return t ? t.replace("期货平掉了", `期货平掉了 ${Math.round(r * 100)}%`) : t;
+  }
   let futSig = "", futBuilt = false, futLevSig = "";
   const futPct = (x) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(2)}%`;
   function futSpark(h, up) {
@@ -2792,18 +2827,17 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     $("futLong").disabled = $("futShort").disabled = !ok;
     $("futHint").textContent = full ? `最多同时拿 ${FUT_MAX} 笔，先平掉几笔` : m < 100 ? "现金不够，至少要押一百多块"
       : `押 ${fmt(amt)}，其中手续费 ${fmt(fee)}，${C.name}现在 ${c.p.toFixed(2)}，每动 1%，你就赚或赔 ${fmt(m * L / 100)}；往你押的反方向走 ${Math.round(1000 / L) / 10}%，押金就全没了`;
-    const list = S.futs, box = $("futBox"), sig = list.map((f) => `${f.id}:${f.call ? 1 : 0}:${Math.round(f.m)}:${futDelLeft(f)}`).join() + "|" + (S.oilBao ? S.oilBao.dd : "");
+    const list = S.futs, box = $("futBox"), sig = list.map((f) => `${f.id}:${Math.round(futQ(f))}:${f.call ? 1 : 0}:${Math.round(f.m)}:${futDelLeft(f)}`).join() + "|" + (S.oilBao ? S.oilBao.dd : "") + "|" + sellOpen;
     if (sig !== futSig) {
       futSig = sig;
-      box.innerHTML = list.length ? list.map((f) => { const F = CMDS[f.k]; return `<div class="prow opt fut" data-fid="${f.id}"><span class="a"><b>${F.g} ${F.name} <span class="${f.dir > 0 ? "up" : "down"}">押${f.dir > 0 ? "涨" : "跌"}</span></b><br><span class="small"><span class="nw">保证金 ${fmt(f.m)}</span> · <span class="nw">${f.lev} 倍</span> · <span class="nw">结算价 ${f.e.toFixed(2)}</span> · <span class="nw">到 ${(f.e - f.dir * f.m / futQ(f)).toFixed(2)} 爆仓</span> · <span class="nw">${futDelTxt(f)}</span></span>${f.k === 0 && f.dir > 0 && oilBaoOn() && (f.dd || 0) <= S.oilBao.dd ? `<br><span class="small" style="color:#ff7a8e">这期原油可能负价交割，抱多单到交割最多倒贴押金 ${OILBAO_OWE} 倍</span>` : ""}${f.call ? `<br><span class="small" style="color:#ff7a8e">保证金不够，下次收盘前补 ${fmt(Math.ceil(f.m0 - f.m))}，不补就强平</span>` : ""}</span><span class="b small"></span><span class="e num"></span><span class="fut-acts">${f.call ? `<button class="btn gold" data-fadd="${f.id}">补保证金</button>` : ""}<button class="btn" data-fcl="${f.id}">平掉</button></span></div>`; }).join("") : `<div class="small">还没有期货，上面选一样东西，押它涨或跌</div>`;
+      box.innerHTML = list.length ? list.map((f) => { const F = CMDS[f.k]; return `<div class="prow pr1 fut" data-fid="${f.id}"><span class="a"><b>${F.g} ${F.name} <span class="${f.dir > 0 ? "up" : "down"}">押${f.dir > 0 ? "涨" : "跌"}</span></b><br><span class="small">${f.lev} 倍 · ${futDelTxt(f)} · 到 ${(f.e - f.dir * f.m / futQ(f)).toFixed(2)} 爆仓</span>${f.k === 0 && f.dir > 0 && oilBaoOn() && (f.dd || 0) <= S.oilBao.dd ? `<br><span class="small" style="color:#ff7a8e">这期原油可能负价交割，抱多单到交割最多倒贴押金 ${OILBAO_OWE} 倍</span>` : ""}${f.call ? `<br><span class="small" style="color:#ff7a8e">保证金不够，下次收盘前补 ${fmt(Math.ceil(f.m0 - f.m))}，不补就强平</span>` : ""}</span><span class="e num"></span><span class="fut-acts">${f.call ? `<button class="btn gold" data-fadd="${f.id}">补</button>` : ""}<button class="btn" data-sopen="f:${f.id}">平</button></span></div>${sellPanel("f:" + f.id, futQ(f), "份", "平")}`; }).join("") : `<div class="small">还没有期货，上面选一样东西，押它涨或跌</div>`;
       box.querySelectorAll("[data-fadd]").forEach((b) => { b.onclick = () => futTopUp(+b.dataset.fadd); });
-      box.querySelectorAll("[data-fcl]").forEach((b) => { b.onclick = () => { const t = closeFut(+b.dataset.fcl, false); if (t) toast(t, t.includes("赚") ? "gold" : "bad"); save(); render(); }; });
+      wireSell(box, (key, r) => { const t = closeFutPart(+key.slice(2), r); if (t) toast(t, t.includes("赚") ? "gold" : "bad"); });
     }
     $("futCnt").textContent = list.length ? `你手上有 ${list.length} 笔` : "";
     box.querySelectorAll("[data-fid]").forEach((r) => {
       const f = list.find((x) => String(x.id) === r.dataset.fid); if (!f) return;
       const p = S.cmd[f.k].p, v = Math.max(0, futVal(f, p)), pnl = v + (f.got || 0) - f.paid - (f.add || 0);
-      r.querySelector(".b").textContent = `现价 ${p.toFixed(2)}`;
       const e = r.querySelector(".e"); e.className = "e num " + (pnl >= 0 ? "up" : "down"); e.innerHTML = `值 ${fmt(v)}<br>${pnl >= 0 ? "+" : ""}${fmt(pnl)}`;
     });
   }
@@ -5785,6 +5819,20 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     }
   }
   let lastSig = "", gated = [], quoteSig = "", posSig = "";
+  /* 二号 12-07 倦猫「自己选择要卖多少……界面优化一下方便简洁一点」：持仓一行一笔，右边一颗卖或平，点了才展开 1/4、一半、全部和自己填数量，同时只开一笔 */
+  let sellOpen = "";
+  const sellPanel = (key, total, unit, verb) => sellOpen !== key ? "" : `<div class="sell-x" data-sx="${key}" data-tot="${total}"><div class="seg">${[[0.25, "1/4"], [0.5, "一半"], [1, "全部"]].map(([r, l]) => `<button type="button" data-sr="${r}">${verb}${l}</button>`).join("")}</div><div class="sell-in"><input type="text" inputmode="decimal" autocomplete="off" placeholder="${verb}多少${unit}，共 ${Math.floor(total).toLocaleString("en-US")}" aria-label="${verb}多少${unit}"><button type="button" class="btn" data-sgo>${verb}</button></div></div>`;
+  function wireSell(box, run) {
+    const redo = () => { posSig = ""; optSig = ""; futSig = ""; };
+    box.querySelectorAll("[data-sopen]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); sellOpen = sellOpen === b.dataset.sopen ? "" : b.dataset.sopen; redo(); render(); }; });
+    box.querySelectorAll("[data-sx]").forEach((x) => {
+      const key = x.dataset.sx, tot = +x.dataset.tot, inp = x.querySelector("input");
+      const go = (r) => { sellOpen = ""; redo(); run(key, r); save(); render(); };
+      x.querySelectorAll("[data-sr]").forEach((b) => { b.onclick = () => go(+b.dataset.sr); });
+      const typed = () => { const n = parseAmt(inp.value); if (!(n > 0)) { inp.classList.add("bad"); return; } go(Math.min(1, n / tot)); };
+      x.querySelector("[data-sgo]").onclick = typed; inp.onkeydown = (e) => { if (e.key === "Enter") typed(); };
+    });
+  }
   function btn(cls, html, onclick, ok) { const b = document.createElement("button"); b.className = "btn " + cls; b.innerHTML = html; b.onclick = onclick; gated.push([b, ok]); return b; }
 
   /* 二号：投钱的地方旁边都有一颗「最多 X」，写着现在最多能投多少，点一下就把这个数填进去（12-06 倦猫）。
@@ -5954,21 +6002,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     $("buyBtn").textContent = margin >= 1 ? `买入 约 ${Math.floor(margin * S.lev / s.p)} 股` : "买入";
     { const sp = S.pos[S.sel], pl = sp ? posValue(S.sel) - sp.cost : 0; $("sellBtn").textContent = sp && !canSell(S.sel) ? `${mmss((DAY_SEC - S.mkt.t) * 1000)} 后收盘才能卖` : sp ? `${sp.shares < 0 ? "平掉做空" : "全部卖出"} ${pl >= 0 ? "+" : ""}${fmt(pl)}` : "卖出这支"; }
     $("sellBtn").disabled = !S.pos[S.sel] || !canSell(S.sel); $("shortBtn").hidden = S.lic < 3;
-    const keys = Object.keys(S.pos), pb = $("posBox");
-    if (posSig !== keys.join() + "|") {
-      posSig = keys.join() + "|"; pb.innerHTML = "";
-      if (!keys.length) pb.innerHTML = `<div class="small">还没有持仓，选一支股票点买入试试</div>`;
-      else {
-        pb.innerHTML = `<div class="prow head"><span>股票</span><span>股数</span><span class="wide">成本价</span><span class="wide">爆仓价</span><span>盈亏</span></div>`;
-        keys.forEach((k) => { const r = document.createElement("div"); r.className = "prow"; r.dataset.i = k; r.onclick = () => { S.sel = +k; render(); }; r.innerHTML = `<span class="a"></span><span class="b num"></span><span class="c num wide"></span><span class="d num wide"></span><span class="e num"></span>`; pb.appendChild(r); });
-      }
+    const keys = Object.keys(S.pos), pb = $("posBox"), psig = keys.map((k) => k + ":" + (canSell(k) ? 1 : 0) + ":" + Math.round(Math.abs(S.pos[k].shares))).join() + "|" + sellOpen;
+    if (posSig !== psig) {
+      posSig = psig;
+      pb.innerHTML = keys.length ? keys.map((k) => `<div class="prow pr1" data-i="${k}"><span class="a"></span><span class="e num"></span>${canSell(k) ? `<button class="btn" data-sopen="s:${k}">卖</button>` : `<button class="btn" disabled>收盘后卖</button>`}</div>${sellPanel("s:" + k, Math.abs(S.pos[k].shares), "股", "卖")}`).join("") : `<div class="small">还没有持仓，选一支股票点买入试试</div>`;
+      pb.querySelectorAll(".prow[data-i]").forEach((r) => { r.onclick = () => { S.sel = +r.dataset.i; render(); }; });
+      wireSell(pb, (key, r) => { const i = +key.slice(2); if (!canSell(i)) { toast(SELL_WAIT, "bad"); return; } sellAll(i, false, r); });
     }
     [...pb.querySelectorAll(".prow[data-i]")].forEach((r) => {
       const k = r.dataset.i, p = S.pos[k]; if (!p) return; const v = posValue(k), pnl = v - p.cost;
-      r.querySelector(".a").innerHTML = `<b>${STOCK_DEFS[k].name}</b><br><span class="small">${p.shares < 0 ? "做空" : "买入"} ${p.lev} 倍</span>`;
-      r.querySelector(".b").textContent = Math.abs(Math.round(p.shares));
-      r.querySelector(".c").textContent = p.entry.toFixed(2);
-      r.querySelector(".d").textContent = p.lev > 1 || p.shares < 0 ? Math.max(0, liqPrice(k)).toFixed(2) : "不会爆";
+      r.querySelector(".a").innerHTML = `<b>${STOCK_DEFS[k].name}</b><br><span class="small">${p.shares < 0 ? "做空" : "买入"} ${p.lev} 倍 · ${Math.abs(Math.round(p.shares)).toLocaleString("en-US")} 股${p.lev > 1 || p.shares < 0 ? ` · 到 ${Math.max(0, liqPrice(k)).toFixed(2)} 爆仓` : ""}</span>`;
       const e = r.querySelector(".e"); e.className = "e num " + (pnl >= 0 ? "up" : "down"); e.innerHTML = `${pnl >= 0 ? "+" : ""}${fmt(pnl)}<br>${pct(pnl / p.cost)}`;
     });
   }
