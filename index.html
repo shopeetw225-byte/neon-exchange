@@ -1107,6 +1107,21 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 @media (max-width: 999px) { .tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .tabs button { flex-direction: column; gap: 0; font-size: 11px; min-height: 42px; } .tabs .ti { width: 16px; height: 16px; } body { padding-bottom: calc(108px + env(safe-area-inset-bottom)); } .toasts { bottom: calc(108px + env(safe-area-inset-bottom)); } }
 @media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) { .tabs { grid-template-columns: repeat(13, minmax(0, 1fr)); } }
+/* 二号 12-07：手机底部收成五类（炒股、赚钱、借钱、生活、我的），点进去上面一排小分页 */
+#gtabs, #subtabs { display: none; }
+@media (max-width: 999px) {
+  #tabs { display: none !important; }
+  #gtabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 5px; }
+  #gtabs button { flex-direction: column; justify-content: center; gap: 2px; min-height: 50px; padding: 4px 2px !important; font-size: 13px; letter-spacing: .08em; }
+  #gtabs .ti { width: 21px; height: 21px; }
+  #gtabs .dot { top: 4px; right: calc(50% - 18px); width: 8px; height: 8px; }
+  #subtabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; margin: 0 0 10px; }
+  #subtabs[hidden] { display: none; }
+  #subtabs button { position: relative; min-height: 40px; padding: 6px 4px; font-size: 15px; font-family: var(--font-head); font-weight: 700; letter-spacing: .1em; }
+  #subtabs .dot { position: absolute; top: 6px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #ff5a6e; box-shadow: 0 0 6px #ff5a6e; }
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+  .toasts { bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+}
 @media (max-width: 999px) {
   .flash { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
   .cg-tabs button, .scratch > *, .wd, .loan-sub button { touch-action: manipulation; }
@@ -1141,9 +1156,11 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     </div>
     <div class="flash"><span class="lb">快讯</span><span id="flashTxt">霓虹交易所开张了</span></div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="分页"></nav>
+    <nav class="tabs" id="gtabs" role="tablist" aria-label="分类"></nav>
   </div>
 
   <main class="stage" id="stage">
+  <div class="seg" id="subtabs" role="tablist" aria-label="小分页" hidden></div>
   <!-- 股市 -->
   <section class="page" data-page="stock">
     <div class="stock-grid">
@@ -5657,7 +5674,30 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     rank: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4.5M16 6h3a3 3 0 0 1-3 4.5"/><path d="M12 13v4M8 20h8"/>',
     fut: '<path d="M8 20V5M4.5 8.5 8 5l3.5 3.5"/><path d="M16 4v15M12.5 15.5 16 19l3.5-3.5"/>',
   };
+  // 二号 12-07 倦猫「有人吐槽乱七八糟看不懂」：手机底部十四个分页收成五类，每类记住上次停在哪一页
+  const TAB_GROUPS = [["trade", "炒股", ["stock", "opt", "fut", "newsp"]], ["earn", "赚钱", ["work", "biz", "appr", "casino"]], ["money", "借钱", ["loan", "lend"]], ["life", "生活", ["mall", "spend"]], ["me", "我的", ["friends", "fame"]]];
+  const G_ICON = { trade: "stock", earn: "biz", money: "loan", life: "mall", me: "friends" };
+  const tabLabel = (id) => (TABS.find((x) => x[0] === id) || [id, id])[1];
+  const groupOf = (t) => TAB_GROUPS.find((g) => g[2].includes(t)) || TAB_GROUPS[0];
+  const gLast = {};
+  let subSig = "";
+  function buildGroups() {
+    const nav = $("gtabs"); nav.innerHTML = ""; subSig = "";
+    TAB_GROUPS.forEach(([g, label, ids]) => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.g = g; b.innerHTML = `<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[G_ICON[g]] || ""}</svg><span class="tl">${label}</span><i class="dot" hidden></i>`; b.onclick = () => { if (groupOf(S.tab)[0] !== g) setTab(gLast[g] || ids[0]); }; nav.appendChild(b); });
+  }
+  function renderGroups() {
+    const [g, , ids] = groupOf(S.tab); gLast[g] = S.tab;
+    const dots = {}; [...$("tabs").children].forEach((b) => { const d = b.querySelector(".dot"); dots[b.dataset.t] = d && !d.hidden ? d.className : ""; });
+    [...$("gtabs").children].forEach((b) => { const G = TAB_GROUPS.find((x) => x[0] === b.dataset.g), on = G[2].find((t) => t !== S.tab && dots[t]), dot = b.querySelector(".dot");
+      b.setAttribute("aria-selected", String(G[0] === g)); dot.hidden = !on; dot.className = on ? dots[on] : "dot"; });
+    const sig = S.tab + "|" + ids.map((t) => dots[t]).join();
+    if (sig === subSig) return; subSig = sig;
+    const box = $("subtabs"); box.hidden = ids.length < 2;
+    box.innerHTML = ids.map((t) => `<button role="tab" data-st="${t}" aria-pressed="${t === S.tab}">${tabLabel(t)}${dots[t] && t !== S.tab ? '<i class="dot"></i>' : ""}</button>`).join("");
+    box.querySelectorAll("[data-st]").forEach((b) => { b.onclick = () => { if (b.dataset.st !== S.tab) setTab(b.dataset.st); }; });
+  }
   function buildTabs() {
+    buildGroups();
     const nav = $("tabs"); nav.innerHTML = "";
     TABS.forEach(([id, label]) => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.t = id; b.innerHTML = `<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[id] || ""}</svg><span class="tl">${label}</span><i class="dot" hidden></i>`; b.onclick = () => setTab(id); nav.appendChild(b); });
   }
@@ -5764,6 +5804,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         : id === "stock" ? Object.keys(S.pos).some((k) => posValue(k) < S.pos[k].margin * 0.3) : false;
       dot.hidden = !show; dot.className = "dot" + (id === "appr" ? "" : " red");
     });
+    renderGroups();
     document.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== S.tab; });
 
     const sig = JSON.stringify([S.lic, S.msDone, S.offer, S.restockAt, S.appr && [S.appr.it.id, Object.keys(S.appr.used).length], S.biz, S.mgr, S.bizMood, S.patentInc, S.perks, S.titles.length, apprLv(), S.apprLog.length && S.apprLog[0].got]);
@@ -6095,7 +6136,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   if (S.news) { for (const b in NEWS) if (Array.isArray(S.news[b])) { NEWS[b].push(...S.news[b].filter((n) => n && typeof n.text === "string")); } newsN = Math.max(0, ...Object.values(NEWS).flat().map((n) => n.k || 0)); newsSeen = NEWS.world.length ? NEWS.world[0].k : 0; delete S.news; newsDirty = true; }
   if (fresh) {
     warmUp();
-    showCard("霓虹交易所", `本金 5 万，没有关卡，一个帐号一直玩下去<ul><li>赚钱主要靠炒股，红涨绿跌；想稳一点有指数基金和期权</li><li>别的分页还有鉴宝、赌场、产业、银行，都能赚也都能亏；上面的重开可以重来一世</li><li>借的钱 1 小时内要还，还不上会变卖家产，卖光就破产</li><li>霓霓是你养的女儿兼桌宠，可以在商场给她改名、买衣服；${isPhone() ? "手机上她待在最上面那一行，点她去商场" : "她碍事就按右上角的叉收起来，或者按住拖走"}</li></ul><p class="small">市场、利息和产业按真实时间走，关掉网页也在走，每 4 周一季，排行榜按季比</p><p class="small">以前玩过？可以输入帐号码登录旧帐号</p>`, [["开新号", hideCard, "hot"], ["登录旧帐号", askLogin, ""]]);
+    showCard("霓虹交易所", `<ul><li>本金 5 万，靠炒股赚钱，红涨绿跌</li><li>${isPhone() ? "底下五类，炒股、赚钱、借钱、生活、我的" : "左边的分页都能赚钱，也都能亏"}</li><li>借的钱 1 小时内要还，还不上会变卖家产</li><li>霓霓是你女儿，${isPhone() ? "点她去商场给她买东西" : "碍事就按叉收起来"}</li></ul><p class="small">关掉网页市场也在走，每 4 周一季比排行</p>`, [["开新号", hideCard, "hot"], ["登录旧帐号", askLogin, ""]]);
   } else {
     const gap = (Date.now() - S.savedAt) / 1000;
     if (gap > 5) { const rep = away(gap); if (gap >= 60) showAway(gap, rep); }
