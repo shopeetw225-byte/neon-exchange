@@ -3611,28 +3611,28 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   // 12-07 倦猫「发色太少了，发色和瞳孔颜色都多一点」：发色 24 种、瞳色 19 种，旧 id 都在
   const HAIR_COLORS = [
     { id: "pink", name: "樱花粉", c: ["#ffc2df", "#ffc2df", "#ffc2df", "#e08fb8", "#ffeaf5"] },
-    { id: "hotpink", name: "玫红", c: ["#ff94c2", "#ff94c2", "#ff94c2", "#d0558e", "#ffdcec"] },
-    { id: "rosegold", name: "玫瑰金", c: ["#f6c2b2", "#f6c2b2", "#f6c2b2", "#c8826e", "#fde9e3"] },
-    { id: "red", name: "烈焰红", c: ["#ff9ea4", "#ff9ea4", "#ff9ea4", "#cc5c68", "#ffe0e2"] },
-    { id: "wine", name: "酒红", c: ["#c46c84", "#c46c84", "#c46c84", "#8a3a54", "#f2d4de"] },
+    { id: "hotpink", name: "亮粉", c: ["#ff94c2", "#ff94c2", "#ff94c2", "#d0558e", "#ffdcec"] },
+    { id: "rosegold", name: "裸粉", c: ["#f6c2b2", "#f6c2b2", "#f6c2b2", "#c8826e", "#fde9e3"] },
+    { id: "red", name: "珊瑚红", c: ["#ff9ea4", "#ff9ea4", "#ff9ea4", "#cc5c68", "#ffe0e2"] },
+    { id: "wine", name: "豆沙红", c: ["#c46c84", "#c46c84", "#c46c84", "#8a3a54", "#f2d4de"] },
     { id: "orange", name: "蜜橘", c: ["#ffc590", "#ffc590", "#ffc590", "#d88a4e", "#ffeedd"] },
     { id: "gold", name: "金色", c: ["#ffd666", "#ffd666", "#ffd666", "#c99a2a", "#fff4cc"] },
     { id: "blonde", name: "奶金", c: ["#ffe7a6", "#ffe7a6", "#ffe7a6", "#d2aa52", "#fff8e2"] },
     { id: "lemon", name: "柠檬黄", c: ["#fff29c", "#fff29c", "#fff29c", "#cfbd48", "#fffbe2"] },
     { id: "caramel", name: "焦糖", c: ["#dca66c", "#dca66c", "#dca66c", "#9e663a", "#f8e3cb"] },
-    { id: "brown", name: "栗棕", c: ["#c9a07e", "#c9a07e", "#c9a07e", "#8a6248", "#f2dcc8"] },
-    { id: "cocoa", name: "深咖", c: ["#94705c", "#94705c", "#94705c", "#5e4236", "#dac4b8"] },
-    { id: "black", name: "乌黑", c: ["#5b4c68", "#5b4c68", "#5b4c68", "#3a2e44", "#a89cb8"] },
+    { id: "brown", name: "奶茶棕", c: ["#c9a07e", "#c9a07e", "#c9a07e", "#8a6248", "#f2dcc8"] },
+    { id: "cocoa", name: "可可棕", c: ["#94705c", "#94705c", "#94705c", "#5e4236", "#dac4b8"] },
+    { id: "black", name: "乌黑", c: ["#3c3346", "#3c3346", "#3c3346", "#241d2c", "#7c7090"] },
     { id: "ash", name: "亚麻灰", c: ["#d8ccb8", "#d8ccb8", "#d8ccb8", "#9c8c72", "#f6f1e8"] },
     { id: "gray", name: "烟灰", c: ["#aeacb8", "#aeacb8", "#aeacb8", "#6e6c7a", "#e8e7ee"] },
     { id: "silver", name: "银白", c: ["#eef0f8", "#eef0f8", "#eef0f8", "#a4a8c2", "#ffffff"] },
     { id: "mint", name: "薄荷绿", c: ["#b2eed6", "#b2eed6", "#b2eed6", "#62b896", "#eafbf3"] },
-    { id: "forest", name: "墨绿", c: ["#86b49a", "#86b49a", "#86b49a", "#4c7c64", "#d8ece2"] },
-    { id: "cyan", name: "霓虹青", c: ["#ace6f4", "#ace6f4", "#ace6f4", "#56aec8", "#e8f9fd"] },
+    { id: "forest", name: "抹茶绿", c: ["#86b49a", "#86b49a", "#86b49a", "#4c7c64", "#d8ece2"] },
+    { id: "cyan", name: "冰川青", c: ["#ace6f4", "#ace6f4", "#ace6f4", "#56aec8", "#e8f9fd"] },
     { id: "sky", name: "天空蓝", c: ["#c2e0ff", "#c2e0ff", "#c2e0ff", "#6c9ed4", "#eef6ff"] },
-    { id: "blue", name: "深海蓝", c: ["#a2b6f0", "#a2b6f0", "#a2b6f0", "#5e74c0", "#e4ebfd"] },
-    { id: "navy", name: "藏青", c: ["#747ead", "#747ead", "#747ead", "#454e7c", "#cbd0e8"] },
-    { id: "purple", name: "葡萄紫", c: ["#cbb0f2", "#cbb0f2", "#cbb0f2", "#8c6cc4", "#f2eafd"] },
+    { id: "blue", name: "雾蓝", c: ["#a2b6f0", "#a2b6f0", "#a2b6f0", "#5e74c0", "#e4ebfd"] },
+    { id: "navy", name: "灰蓝", c: ["#747ead", "#747ead", "#747ead", "#454e7c", "#cbd0e8"] },
+    { id: "purple", name: "薰衣草紫", c: ["#cbb0f2", "#cbb0f2", "#cbb0f2", "#8c6cc4", "#f2eafd"] },
     { id: "lilac", name: "雾紫灰", c: ["#d8cfe6", "#d8cfe6", "#d8cfe6", "#968aae", "#f6f2fb"] },
   ];
   const SKINS = [
@@ -3648,24 +3648,24 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "lilac", name: "雾紫", c: ["#ebe2ff", "#c6b6ec"], b: "#f6a8d2" },
   ];
   const EYES = [
-    { id: "violet", name: "霓虹紫", c: ["#4a3290", "#4a3290", "#4a3290"] },
+    { id: "violet", name: "深紫", c: ["#4a3290", "#4a3290", "#4a3290"] },
     { id: "lavender", name: "薰衣草", c: ["#7458be", "#7458be", "#7458be"] },
     { id: "rose", name: "樱粉", c: ["#cc5c96", "#cc5c96", "#cc5c96"] },
-    { id: "pink", name: "桃粉", c: ["#a03c78", "#a03c78", "#a03c78"] },
+    { id: "pink", name: "梅红", c: ["#a03c78", "#a03c78", "#a03c78"] },
     { id: "red", name: "宝石红", c: ["#962638", "#962638", "#962638"] },
     { id: "wine", name: "酒红", c: ["#64182e", "#64182e", "#64182e"] },
     { id: "orange", name: "橘橙", c: ["#b4561c", "#b4561c", "#b4561c"] },
-    { id: "gold", name: "金色", c: ["#a0701c", "#a0701c", "#a0701c"] },
+    { id: "gold", name: "琥珀金", c: ["#a0701c", "#a0701c", "#a0701c"] },
     { id: "hazel", name: "榛子", c: ["#7e6428", "#7e6428", "#7e6428"] },
-    { id: "brown", name: "琥珀棕", c: ["#6c4226", "#6c4226", "#6c4226"] },
+    { id: "brown", name: "咖啡棕", c: ["#6c4226", "#6c4226", "#6c4226"] },
     { id: "olive", name: "橄榄绿", c: ["#566828", "#566828", "#566828"] },
     { id: "green", name: "翡翠绿", c: ["#24704a", "#24704a", "#24704a"] },
     { id: "mint", name: "薄荷", c: ["#20927a", "#20927a", "#20927a"] },
     { id: "teal", name: "湖水青", c: ["#167072", "#167072", "#167072"] },
-    { id: "ice", name: "冰蓝", c: ["#3a8cd0", "#3a8cd0", "#3a8cd0"] },
-    { id: "blue", name: "天空蓝", c: ["#2c54a6", "#2c54a6", "#2c54a6"] },
+    { id: "ice", name: "晴空蓝", c: ["#3a8cd0", "#3a8cd0", "#3a8cd0"] },
+    { id: "blue", name: "宝石蓝", c: ["#2c54a6", "#2c54a6", "#2c54a6"] },
     { id: "navy", name: "深海蓝", c: ["#1c2c74", "#1c2c74", "#1c2c74"] },
-    { id: "gray", name: "银灰", c: ["#4c5468", "#4c5468", "#4c5468"] },
+    { id: "gray", name: "石板灰", c: ["#4c5468", "#4c5468", "#4c5468"] },
     { id: "black", name: "墨黑", c: ["#261e32", "#261e32", "#261e32"] },
   ];
   const LOOK0 = { hair: "long", hc: "pink", skin: "fair", eye: "violet" };
@@ -4314,9 +4314,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const row = (box, list, key, sw) => {
       $(box).innerHTML = list.map((c) => `<button class="sw" type="button" data-look="${key}:${c.id}" aria-pressed="${lk[key] === c.id}" aria-label="${c.name}" title="${c.name}"><i style="background:${sw(c)}"></i></button>`).join("");
     };
-    row("swHair", HAIR_COLORS, "hc", (c) => `linear-gradient(${c.c[0]}, ${c.c[1]})`);
+    row("swHair", HAIR_COLORS, "hc", (c) => `linear-gradient(165deg, ${c.c[4]}, ${c.c[2]} 30% 62%, ${c.c[3]})`);
     row("swSkin", SKINS, "skin", (c) => `url(data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="${c.c[0]}" stroke="${LINE}" stroke-width="1.4"/><path d="M9.2 20.4Q12 21.6 14.8 20.4" stroke="${c.c[1]}" stroke-width="1.6" fill="none" stroke-linecap="round"/><g fill="${c.b || "#ffb8d0"}" opacity=".8"><ellipse cx="6.6" cy="14.4" rx="2.2" ry="1.2"/><ellipse cx="17.4" cy="14.4" rx="2.2" ry="1.2"/></g></svg>`).replace(/[()']/g, (ch) => "%" + ch.charCodeAt(0).toString(16))}) center/cover`);
-    row("swEye", EYES, "eye", (c) => `linear-gradient(${c.c[0]}, ${c.c[1]} 55%, ${c.c[2]})`);
+    row("swEye", EYES, "eye", (c) => lt(c.c[0], .12));
     const nm = (list, id) => (list.find((x) => x.id === id) || list[0]).name;
     $("lookName").textContent = `${nm(HAIR_COLORS, lk.hc)} · ${nm(SKINS, lk.skin)} · ${nm(EYES, lk.eye)}眼睛`;
   }
