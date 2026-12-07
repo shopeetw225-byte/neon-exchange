@@ -4548,6 +4548,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       $("frList").querySelectorAll("[data-rpf]").forEach((b) => { b.onclick = () => repayFriend(b.dataset.rpf); });
     }
     $("frList").querySelectorAll("[data-next]").forEach((b) => { const t = +b.dataset.next - now; b.textContent = t > 0 ? `${mmss(t)} 后再问` : "开口借钱"; });
+    $("frList").querySelectorAll("[data-rpf]").forEach((b) => { const r = S.fr[b.dataset.rpf]; if (!r) return; const n = Math.min(Math.floor(S.cash), r.owe), t = n >= r.owe || n < 1 ? `还 ${fmt(r.owe)}` : `先还 ${fmt(n)}`; if (b.textContent !== t) b.textContent = t; }); // 三号：够还清写还多少，不够写先还多少
     $("frList").querySelectorAll("[data-frdue]").forEach((s) => { s.textContent = `还有 ${mmss(Math.max(0, +s.dataset.frdue - now))} 到期`; });
   }
 
@@ -4717,7 +4718,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const oldLife = (q) => !!(q.bl && q.bl !== myLk());
   // 欠我钱的朋友重开了：这笔要不回来了
   const borrowerGone = (q) => { const p = ONL.players[q.from]; return q.status === "funded" && !!q.bl && !!p && !!p.lk && p.lk !== q.bl; };
-  function onlineOwe() { let v = 0; for (const q of Object.values(ONL.out)) if (q.status === "funded" && q.claimed && !oldLife(q)) v += oweOf(q); return v; }
+  function onlineOwe() { let v = 0; for (const [id, q] of Object.entries(ONL.out)) if (q.status === "funded" && q.claimed && !oldLife(q) && !(S.payPend && S.payPend[id])) v += oweOf(q); return v; } // 三号：还钱中的那笔钱已经扣了，不重复算
   function onlineLent() { let v = 0; for (const q of Object.values(ONL.inc)) { if ((q.fl && q.fl < (S.life || 1)) || borrowerGone(q)) continue; if (q.status === "funded") v += q.amt; else if (q.status === "repaid" && !q.paidClaimed) v += q.paid || 0; } return v; }
   // Firebase 第一次调用可能给 null（本地还没缓存），返回 null 让它拿到服务器上的真值再重试；只有真的改到了才算成功
   async function tx(id, fn) {
@@ -4782,6 +4783,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         const t = `${q.toName}在催你还 ${fmt(oweOf(q))}`; log(t, "me", "down"); toast(t, "bad"); mascotReact("panic", "被催债了！");
       }
     }
+    payCheck(); // 三号：上次还钱没等到结果就关了网页
   }
   const seenInc = {};
   const HZ_CD = 60e3, ACT_CD = 60 * 60e3;
@@ -4900,16 +4902,39 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     ONL.busy[id] = 0; save(); render();
   }
   function setStatus(id, from, to, extra) { return tx(id, (c) => { if (c.status !== from) return; c.status = to; Object.assign(c, extra || {}); return c; }); }
+  // 三号 12-07：还钱先记一笔待确认再扣钱；交易没回来就关了网页，下次连线 payCheck 对一次，钱不会两边都没有，也不会重复退
+  function payPend() { return S.payPend || (S.payPend = {}); }
   async function repayReq(id) {
     const q = ONL.out[id]; if (!q || q.status !== "funded" || !q.claimed || ONL.busy[id]) return;
+    if (payPend()[id]) { toast("上一笔还在确认，等一下", "bad"); return; }
     const owe = oweOf(q); if (S.cash < owe) { toast(`现金不够还，要 ${fmt(owe)}`, "bad"); return; }
-    ONL.busy[id] = 1; S.cash -= owe; save();
+    const pk = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    ONL.busy[id] = 1; payPend()[id] = { amt: owe, pk, n: q.toName, base: q.amt }; S.cash -= owe; save(); onlSig = ""; render();
     try {
-      const r = await setStatus(id, "funded", "repaid", { paid: owe, paidAt: Date.now() });
-      if (r.committed) { loss(owe - q.amt); log(`还清了${q.toName}的 ${fmt(owe)}`, "me"); toast(`还清了${q.toName}的钱`, "gold"); }
-      else { S.cash += owe; toast("这笔已经不用还了", "gold"); }
-    } catch (e) { S.cash += owe; toast("没还成，网络不太稳", "bad"); }
-    ONL.busy[id] = 0; save(); render();
+      const r = await setStatus(id, "funded", "repaid", { paid: owe, paidAt: Date.now(), pk });
+      delete payPend()[id];
+      if (r.committed) {
+        if (ONL.out[id]) ONL.out[id] = { ...ONL.out[id], status: "repaid", paid: owe, paidAt: Date.now(), pk }; // 不等监听，按钮马上消失
+        loss(owe - q.amt); log(`还清了${q.toName}的 ${fmt(owe)}`, "me"); toast(`还清了${q.toName}的钱`, "gold");
+      } else { S.cash += owe; toast("这笔已经不用还了", "gold"); }
+    } catch (e) { delete payPend()[id]; S.cash += owe; toast("没还成，网络不太稳", "bad"); }
+    ONL.busy[id] = 0; onlSig = ""; save(); render();
+  }
+  function payDone(id, p) { delete payPend()[id]; loss(p.amt - (p.base || p.amt)); log(`还清了${p.n || "朋友"}的 ${fmt(p.amt)}`, "me"); onlSig = ""; save(); render(); }
+  function payBack(id, p) { delete payPend()[id]; S.cash += p.amt; const t = `上次还${p.n || "朋友"}的 ${fmt(p.amt)} 没还成，钱退回来了`; log(t, "me"); toast(t, "gold"); onlSig = ""; save(); render(); }
+  function payCheck() {
+    const pp = S.payPend; if (!pp) return;
+    for (const [id, p] of Object.entries(pp)) {
+      if (ONL.busy[id]) continue; // 这次打开网页自己发的交易还在跑
+      const q = ONL.out[id];
+      if (!q || (q.status === "repaid" && q.pk === p.pk)) { payDone(id, p); continue; } // 单子不在了是对方领完钱删掉的
+      if (q.rk === p.pk) { payBack(id, p); continue; } // 上次占住了但没来得及退
+      if (q.status !== "funded") { payBack(id, p); continue; } // 作废、不用还、别处还了：这笔没扣到
+      ONL.busy[id] = 1;
+      tx(id, (c) => { if (c.status !== "funded" || c.pk === p.pk || c.rk === p.pk) return; c.rk = p.pk; return c; }).then((r) => {
+        if (r.committed && payPend()[id] === p) payBack(id, p);
+      }).catch(() => {}).finally(() => { ONL.busy[id] = 0; });
+    }
   }
   function onlAction(kind, id) {
     if (kind === "acc") return acceptReq(id);
@@ -5010,7 +5035,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         if (q.status === "declined") { const cd = (q.hzAt || 0) + HZ_CD - now;
           return `<div class="item"><div><b>${n}</b> 不肯借你 ${fmt(q.amt)}<div class="small">${q.hzN ? `已经骚扰了 ${q.hzN} 次` : "不借？那就一直骚扰 TA"}</div></div><div class="row"><button class="btn hot" data-onl="hz:${id}" ${cd > 0 ? "disabled" : ""}>${cd > 0 ? `${Math.ceil(cd / 1000)} 秒后再骚扰` : "骚扰 TA"}</button><button class="btn" data-onl="drop:${id}">算了</button></div></div>`; }
         if (q.status === "pending") return `<div class="item"><div>问 <b>${n}</b> 借 ${fmt(q.amt)}<div class="small">等 TA 回复，${q.mins} 分钟内还，利息 ${Math.round((q.rate || 0) * 100)}%</div></div><button class="btn" data-onl="drop:${id}">撤回</button></div>`;
-        if (q.status === "funded" && q.claimed && !oldLife(q)) return `<div class="item${now > q.due ? " late" : ""}"><div>欠 <b>${n}</b> <b class="num">${fmt(oweOf(q))}</b><div class="small">借了 ${fmt(q.amt)}，${due(q)}</div></div><button class="btn gold" data-onl="pay:${id}" ${S.cash < oweOf(q) ? "disabled" : ""}>还钱</button></div>`;
+        if (q.status === "funded" && q.claimed && !oldLife(q)) return `<div class="item${now > q.due ? " late" : ""}"><div>欠 <b>${n}</b> <b class="num">${fmt(oweOf(q))}</b><div class="small">借了 ${fmt(q.amt)}，${due(q)}</div></div>${S.payPend && S.payPend[id] ? `<button class="btn" disabled>还钱中</button>` : `<button class="btn gold" data-onl="pay:${id}" ${S.cash < oweOf(q) ? "disabled" : ""}>还钱</button>`}</div>`;
         return "";
       }).join("") : `<p class="small">你没欠朋友钱</p>`;
       document.querySelectorAll("[data-onl]").forEach((b) => { const [k, ...r] = b.dataset.onl.split(":"); b.onclick = () => onlAction(k, r.join(":")); });
