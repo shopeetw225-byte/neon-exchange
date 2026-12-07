@@ -3636,12 +3636,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "lilac", name: "雾紫灰", c: ["#d8cfe6", "#d8cfe6", "#d8cfe6", "#968aae", "#f6f2fb"] },
   ];
   const SKINS = [
-    { id: "fair", name: "白里透粉", c: ["#ffefe7", "#f6cdbb"] },
-    { id: "porcelain", name: "冷白", c: ["#fff6f2", "#f0dad0"] },
-    { id: "natural", name: "自然", c: ["#fde0cc", "#ecbea0"] },
-    { id: "tan", name: "小麦", c: ["#f0c49e", "#d8a07a"] },
-    { id: "bronze", name: "古铜", c: ["#d6a07a", "#b47c58"] },
-    { id: "deep", name: "深棕", c: ["#a6714f", "#86563a"] },
+    { id: "fair", name: "白里透粉", c: ["#ffefe7", "#f6cdbb"], b: "#ffb8d0" },
+    { id: "porcelain", name: "冷白", c: ["#fff6f2", "#f0dad0"], b: "#ffbcd4" },
+    { id: "natural", name: "自然", c: ["#fde0cc", "#ecbea0"], b: "#ffaeb8" },
+    { id: "tan", name: "小麦", c: ["#f0c49e", "#d8a07a"], b: "#f7a08e" },
+    { id: "bronze", name: "古铜", c: ["#d6a07a", "#b47c58"], b: "#ec8a78" },
+    { id: "deep", name: "深棕", c: ["#a6714f", "#86563a"], b: "#da7466" },
+    { id: "ice", name: "冰蓝", c: ["#dcefff", "#b3d3f0"], b: "#f6b2d8" },
+    { id: "starblue", name: "星蓝", c: ["#bcd5f6", "#93b2e2"], b: "#eaa6da" },
+    { id: "mint", name: "薄荷", c: ["#d9f6e8", "#a9dcc4"], b: "#ffb0c4" },
+    { id: "lilac", name: "雾紫", c: ["#ebe2ff", "#c6b6ec"], b: "#f6a8d2" },
   ];
   const EYES = [
     { id: "violet", name: "霓虹紫", c: ["#4a3290", "#4a3290", "#4a3290"] },
@@ -3726,16 +3730,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     chin: { L: [[45, 89], [40, 101], [39, 111]], R: [[75, 89], [77, 98], [67, 82]], front: "R" },
   };
   // 颜色跟着 look 换：画每个霓霓之前先 setLook
-  let SKIN = "#ffe6d8", SKIN_D = "#f3c2ad", HAIR = "#ff8fc8", HAIR_D = "#d9539a", HAIR_L = "#ffe0f0", BROW = "#b13a7c", HG = ["#ffb8dc", "#f064ab"], IRIS = ["#2b1a6e", "#8a45f0", "#3fe6ff"];
+  let SKIN = "#ffe6d8", SKIN_D = "#f3c2ad", BLUSH = "#ffb8d0", HAIR = "#ff8fc8", HAIR_D = "#d9539a", HAIR_L = "#ffe0f0", BROW = "#b13a7c", HG = ["#ffb8dc", "#f064ab"], IRIS = ["#2b1a6e", "#8a45f0", "#3fe6ff"];
   const INK = "#4a3552", LIP = "#c2507c", TIE = "#9fe8f2";
   // 12-07 粉彩画风：细而均匀的深色线稿、平涂粉彩、不用渐层和阴影
   const LINE = "#6b5672", LW = 1.05;
   const lt = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.round(v + (255 - v) * k).toString(16).padStart(2, "0"); return "#" + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
   const hrt = (x, y, s, c, st = "none") => `<path d="M${x} ${y}c${-.36 * s} ${-.62 * s} ${-1.43 * s} ${-.27 * s} ${-s} ${.61 * s}l${s} ${.96 * s} ${s} ${-.96 * s}c${.43 * s} ${-.88 * s} ${-.64 * s} ${-1.23 * s} ${-s} ${-.61 * s}z" fill="${c}" stroke="${st}"/>`;
   function setLook(l) {
-    const h = (HAIR_COLORS.find((x) => x.id === l.hc) || HAIR_COLORS[0]).c, s = (SKINS.find((x) => x.id === l.skin) || SKINS[0]).c;
+    const h = (HAIR_COLORS.find((x) => x.id === l.hc) || HAIR_COLORS[0]).c, sk = SKINS.find((x) => x.id === l.skin) || SKINS[0], s = sk.c;
     HG = [h[0], h[1]]; HAIR = h[2]; HAIR_D = h[3]; HAIR_L = h[4]; BROW = l.hc === "pink" ? "#c0679a" : dk(h[3], .8);
-    SKIN = s[0]; SKIN_D = s[1]; IRIS = (EYES.find((x) => x.id === l.eye) || EYES[0]).c;
+    SKIN = s[0]; SKIN_D = s[1]; BLUSH = sk.b || "#ffb8d0"; IRIS = (EYES.find((x) => x.id === l.eye) || EYES[0]).c;
   }
   const mirror = (s) => `<g transform="translate(120 0) scale(-1 1)">${s}</g>`;
   const both = (s) => s + mirror(s);
@@ -4202,7 +4206,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     else if (f === "sad") { eyes = open(46.5) + wet(46.5) + open(73.5) + wet(73.5); mouth = m("M58.3 73.6Q60 72.1 61.7 73.6"); br = brow(.6, -1.6); k = .3; }
     else if (f === "panic") { eyes = swirl(46.5) + swirl(73.5); mouth = m("M57.2 73.4L58.6 72.2L60 73.4L61.4 72.2L62.8 73.4"); br = brow(-1.6, -1.6); k = .25; }
     else if (f === "sleepy") { eyes = shut(46.5) + shut(73.5); mouth = `<ellipse cx="60" cy="72.8" rx="1" ry="1.3" fill="${LIP}" stroke="${INK}" stroke-width=".7"/><circle class="nn-bub" cx="65" cy="70.6" r="2.8" fill="#e8fbff" opacity=".8" stroke="${INK}" stroke-width=".6"/>`; br = brow(.6, .6); }
-    const blush = `<g opacity="${(.5 + .4 * k).toFixed(2)}"><ellipse cx="39.2" cy="70.4" rx="4" ry="2.2" fill="#ffb8d0"/><ellipse cx="80.8" cy="70.4" rx="4" ry="2.2" fill="#ffb8d0"/></g>`;
+    const blush = `<g opacity="${(.5 + .4 * k).toFixed(2)}"><ellipse cx="39.2" cy="70.4" rx="4" ry="2.2" fill="${BLUSH}"/><ellipse cx="80.8" cy="70.4" rx="4" ry="2.2" fill="${BLUSH}"/></g>`;
     return [blush + eyes + mouth, br];
   }
   function fxSvg(fx) {
@@ -4244,7 +4248,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     return `<svg viewBox="0 0 120 160" role="img" aria-label="霓霓穿着${o.name}"><defs><linearGradient id="go${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs>
       <g transform="translate(60 151) scale(${sc.toFixed(3)}) translate(-60 ${(-bot).toFixed(1)})">${b(`<ellipse cx="60" cy="${149 + LD}" rx="21" ry="2.6" fill="rgba(74,53,82,.12)"/>`)}
       <g ${ln}><g transform="translate(60 102) scale(${(.86 * HK).toFixed(3)}) translate(-60 -92)">${at("back")}</g>${b(at("tail") + (d.back || ""))}${hh((d.headBack || "") + (d.noHair ? "" : hp.back))}
-      ${b(legs + `<rect x="56" y="76" width="8" height="12" rx="3" fill="${SKIN}"/>` + d.body + (fr.includes("L") ? "" : L) + (fr.includes("R") ? "" : R))}
+      ${b(legs + `<rect x="56" y="76" width="8" height="12" rx="3" fill="${SKIN}"/><ellipse cx="60" cy="81.6" rx="3.6" ry="1.5" fill="${SKIN_D}"/>` + d.body + (fr.includes("L") ? "" : L) + (fr.includes("R") ? "" : R))}
       ${hh(`<path d="M32.5 53C32.5 37 44.5 29 60 29C75.5 29 87.5 37 87.5 53C87.5 67 80 79 60 80C40 79 32.5 67 32.5 53Z" fill="${SKIN}"/>`)}</g>
       ${hh(face + `<g ${ln}>${hp.sides}${d.noHair ? "" : hp.front}${hp.top}${cap ? "" : (hp.ah || "")}</g>` + brows + `<g ${ln}>${d.hat || ""}${at("head")}${at("face")}</g>`)}<g ${ln}>${b((fr.includes("L") ? L : "") + (fr.includes("R") ? R : "") + item + at("side"))}</g>${hh(fxSvg(A.fx))}</g>${deco ? stickers(ac) : ""}
     </svg>`;
@@ -4311,7 +4315,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       $(box).innerHTML = list.map((c) => `<button class="sw" type="button" data-look="${key}:${c.id}" aria-pressed="${lk[key] === c.id}" aria-label="${c.name}" title="${c.name}"><i style="background:${sw(c)}"></i></button>`).join("");
     };
     row("swHair", HAIR_COLORS, "hc", (c) => `linear-gradient(${c.c[0]}, ${c.c[1]})`);
-    row("swSkin", SKINS, "skin", (c) => `radial-gradient(circle at 40% 35%, ${c.c[0]} 55%, ${c.c[1]})`);
+    row("swSkin", SKINS, "skin", (c) => `url(data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="${c.c[0]}" stroke="${LINE}" stroke-width="1.4"/><path d="M9.2 20.4Q12 21.6 14.8 20.4" stroke="${c.c[1]}" stroke-width="1.6" fill="none" stroke-linecap="round"/><g fill="${c.b || "#ffb8d0"}" opacity=".8"><ellipse cx="6.6" cy="14.4" rx="2.2" ry="1.2"/><ellipse cx="17.4" cy="14.4" rx="2.2" ry="1.2"/></g></svg>`).replace(/[()']/g, (ch) => "%" + ch.charCodeAt(0).toString(16))}) center/cover`);
     row("swEye", EYES, "eye", (c) => `linear-gradient(${c.c[0]}, ${c.c[1]} 55%, ${c.c[2]})`);
     const nm = (list, id) => (list.find((x) => x.id === id) || list[0]).name;
     $("lookName").textContent = `${nm(HAIR_COLORS, lk.hc)} · ${nm(SKINS, lk.skin)} · ${nm(EYES, lk.eye)}眼睛`;
