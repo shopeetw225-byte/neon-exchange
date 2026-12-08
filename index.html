@@ -1635,7 +1635,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       <div class="acct" id="acctBox">
         <div class="acct-row"><span class="small">我的帐号码（换设备登录用）</span><b class="num acct-code" id="acctCode"></b><button class="btn" id="acctCopy" type="button">复制</button></div>
         <p class="small" id="acctNote">换手机、换电脑输入帐号码，就能登回这个号</p>
-        <p class="small" id="fanCredit">同人致敬，免费无收益<br>初音ミク © Crypton Future Media, INC. www.piapro.net<br>洛天依 © 上海禾念<br>ちいかわ © nagano<br>巴啦啦小魔仙 © 奥飞娱乐</p>
+        <p class="small" id="fanCredit">同人致敬，免费无收益<br>初音ミク © Crypton Future Media, INC. www.piapro.net<br>洛天依 © 上海禾念<br>王者荣耀 © 腾讯<br>ちいかわ © nagano<br>巴啦啦小魔仙 © 奥飞娱乐</p>
         <div class="acct-row"><span class="small acct-lb">换号</span><input class="txt-in" id="acctIn" placeholder="别的号的帐号码 12 位" maxlength="20" autocomplete="off" autocapitalize="characters" aria-label="别的号的帐号码"><button class="btn gold" id="acctLogin" type="button">登录</button></div>
       </div>
     </div>
@@ -3649,6 +3649,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "mermaid", name: "小美人鱼", price: 1.32e5, ds: "在海底也要看盘" },
     { id: "gothic", name: "哥特洛丽塔", price: 1.35e5, ds: "黑色蕾丝配十字，有点酷" },
     { id: "rococo", name: "洛可可宫廷裙", price: 1.45e5, ds: "一排蝴蝶结从胸口排到腰" },
+    { id: "xiaoqiao", name: "缤纷独角兽泳装", price: 1.45e5, ds: "黄色泳衣套着独角兽游泳圈" },
     { id: "xiaolan", name: "小蓝魔仙裙", price: 1.45e5, ds: "橙色泡泡裙配大蝴蝶结，巴啦啦能量" },
   ];
   const ACCS = [
@@ -4249,6 +4250,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     else if (k === "bell") { const W = (t) => 8.6 + 7.4 * Math.pow(t / .86, 1.7); s += open(0, .86, W, d.sleeve) + half(0, .86, W) + (d.cuff ? shut(.77, .86, W, d.cuff) : ""); }
     else if (k === "layer") { const U = (t) => 8.8 + 2 * t, W = (t) => 9.6 + 8.6 * Math.pow(t / .44, 1.2), [px, py] = Q(.08); s += open(0, .86, U, d.under || "#3d4058") + ribs(.2, .8, U, [.22]) + shut(.83, .92, () => 9.6, cc) + open(0, .44, W, d.sleeve) + half(0, .44, W) + shut(.36, .44, W, d.trim || "#fff") + (d.edge ? shut(.33, .36, W, d.edge) : "") + (d.pod ? `<circle cx="${f(px)}" cy="${f(py)}" r="3.7" fill="#f6f9ff" stroke="${LINE}" stroke-width="${O}"/><circle cx="${f(px)}" cy="${f(py)}" r="2.6" fill="#cfd6e6" stroke="none"/><circle cx="${f(px)}" cy="${f(py)}" r="1.6" fill="${d.pod}" stroke="${LINE}" stroke-width=".5"/><circle cx="${f(px - .5)}" cy="${f(py - .5)}" r=".5" fill="#fff" stroke="none"/>` : ""); }
     else if (k === "vsleeve") { const W = (t) => 9.4 + 7.8 * Math.pow(Math.max(0, t - .24) / .66, 1.5), L0 = a[0] > 60, [mx, my] = Q(.11); s = tube(LINE, 6.6 + O * 2, 14, 100) + s + tube(SKIN, 6.6, 0, 100) + (L0 && d.mark ? `<ellipse cx="${f(mx - .9)}" cy="${f(my)}" rx=".75" ry="1.1" fill="none" stroke="${d.mark}" stroke-width=".45"/><path d="M${f(mx + .8)} ${f(my - 1.1)}V${f(my + 1.1)}" stroke="${d.mark}" stroke-width=".5"/>` : "") + shut(.24, .9, W, d.sleeve) + shut(.84, .9, W, cc) + shut(.24, .3, W, cc) + (L0 ? shut(.5, .76, () => 3, "#2b2a36") + [.54, .59, .64, .69, .73].map((t) => { const [px, py] = Q(t); return o_dot(f(px), f(py), .42, t === .64 ? "#ffd166" : "#7fe6dc"); }).join("") : ""); }
+    else if (k === "swim") { const L0 = a[0] > 60, C = () => 8.6; s = tube(LINE, 6.6 + O * 2, 16, 100) + s + tube(SKIN, 6.6, 0, 100) + open(0, .2, (t) => 10.6 + 4 * t / .2, d.sleeve) + ribs(0, .2, (t) => 10.6 + 4 * t / .2, [-.28, 0, .28])
+      + (L0 ? shut(.78, .88, C, d.sleeve) + ribs(.78, .88, C, [-.25, .25]) + shut(.82, .84, () => 8.8, "#f2ae2a") : [[.8, -2.6, "#f0b020"], [.84, 2.4, "#ee5b82"], [.87, -1.4, "#4fb8d8"], [.82, 1, "#c83a5a"]].map(([t, k2, col]) => { const [px, py] = Q(t), [nx, ny] = N(t); return `<circle cx="${f(px + nx * k2)}" cy="${f(py + ny * k2)}" r="1.9" fill="${col}" stroke="${LINE}" stroke-width=".5"/>` + o_dot(f(px + nx * k2 - .6), f(py + ny * k2 - .6), .5, "#fff"); }).join("")); }
     else if (k === "detach") { const W = (t) => 9.4 + 6.4 * Math.pow(Math.max(0, t - .42) / .46, 1.3); s = tube(LINE, 6.6 + O * 2, 14, 100) + s + tube(SKIN, 6.6, 0, 100) + shut(.42, .88, W, d.sleeve) + shut(.81, .88, W, cc) + shut(.42, .47, W, cc); }
     else if (k === "glove") { const W = (t) => 9.2 + 1.4 * t, G = d.glove || d.sleeve; s = tube(LINE, 6.6 + O * 2, 14, 100) + s + tube(SKIN, 6.6, 0, 58) + shut(.44, .9, W, G) + half(.44, .9, W) + shut(.44, .52, (t) => W(t) + 1.4, cc) + (d.cap ? shut(0, .17, (t) => 11.6 - 5 * t, d.cap) + ribs(0, .17, (t) => 11.6 - 5 * t, [-.25, .25]) : ""); }
     else { const W = (t) => 9 + 5.4 * t / .78, C = () => 11.2; s += open(0, .78, W, d.sleeve) + half(0, .78, W) + shut(.77, .95, C, cc) + ribs(.77, .95, C, [-.27, 0, .27]); }
@@ -4292,6 +4295,28 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const p_paws = (c, pk) => [51, 69].map((x) => `<path d="M${x - 7} 146.4Q${x - 7.2} 139.4 ${x} 139.2Q${x + 7.2} 139.4 ${x + 7} 146.4Z" fill="${c}"/><rect x="${x - 7.2}" y="145.2" width="14.4" height="2.4" rx="1.2" fill="${dk(c, .86)}"/>` + [[-3.2, 142.6], [0, 141.6], [3.2, 142.6]].map(([d, y]) => o_dot(x + d, y, .95, pk)).join("")).join("");
   const p_top = (c, L) => `<ellipse cx="60" cy="104.6" rx="10.4" ry="12.6" fill="${L}" stroke="${dk(c, .76)}"/>` + p_fur(n_arc(48.6, 71.4, 85.2, 3.4, 12), 1.5, L, c);
   const DRESS = {
+    // 二号 12-08 同人致敬 王者荣耀 小乔 缤纷独角兽：抹胸心形领黄色连体泳衣，领口和肩上红荷叶，胸前红蝴蝶结和银色星星，
+    // 腿口一圈红荷叶、两边胯上荷叶翘出来；独角兽游泳圈套在腰上（纯白圈、独角兽彩虹角和鬃毛、蓝星星），光腿配粉红果冻凉鞋和珠子
+    xiaoqiao: (u) => ({
+      legs: leg(SKIN) + [51, 69].map((x) => `<path d="M${x - 6.4} 145.6Q${x - 6.8} 142.6 ${x - 3.6} 142.4H${x + 3.6}Q${x + 6.8} 142.6 ${x + 6.4} 145.6Z" fill="#d0405a"/><rect x="${x - 6.9}" y="144.6" width="13.8" height="2.6" rx="1.2" fill="#ee6a84"/><path d="M${x - 3.4} 142.8L${x} 139.8L${x + 3.4} 142.8" stroke="#d0405a" stroke-width="1.4" fill="none"/>` + `<circle cx="${x - 1.4}" cy="140.6" r="1.6" fill="#aa3559" stroke="${LINE}" stroke-width=".4"/><circle cx="${x + 1.5}" cy="140.4" r="1.4" fill="#58c6c9" stroke="${LINE}" stroke-width=".4"/>` + o_dot(x + .1, 138.9, .7, "#4fa060") + o_dot(x - 1.9, 140, .45, "#fff")).join(""),
+      body: `<path d="M31.6 105.4Q31.6 96.6 60 96.6Q88.4 96.6 88.4 105.4" stroke="${LINE}" stroke-width="12.6" fill="none"/><path d="M31.6 105.4Q31.6 96.6 60 96.6Q88.4 96.6 88.4 105.4" stroke="#e6e6f0" stroke-width="10.4" fill="none"/>`
+        + `<path d="M44.5 85Q60 80.5 75.5 85L77 96H43Z" fill="${SKIN}"/>` + o_ln("M55.6 88.6Q60 90.6 64.4 88.6", .5, .25)
+        + o_ruffle("#d7263a", 117, 124.4, 18.4, 21, 9) + both(`<path d="M41.8 117.6Q35.2 118 36.2 124.6Q39.6 121.8 43.2 122.2Z" fill="#d7263a"/>` + o_ln("M40.4 119L38.4 123", .45, .35))
+        + `<path d="M44.2 91.4Q51 88 58.4 91.6Q60 92.6 61.6 91.6Q69 88 75.8 91.4L77 104Q78.4 112 77.8 120.4Q68 122.4 60 121.2Q52 122.4 42.2 120.4Q41.6 112 43 104Z" fill="#f2ae2a"/>`
+        + `<path d="M47.6 92.4Q53 90.4 57.4 92.8L56.6 101H46.6Q46.4 96 47.6 92.4Z" fill="#ffd45a" opacity=".55"/>` + both(o_shd("M73.6 92Q76 98 76.4 102L72.4 102Q72.4 96 71.4 92.4Z", "rgba(168,101,26,.28)"))
+        + o_ln("M52.4 92V100M67.6 92V100M52.4 115V120.6M67.6 115V120.6", .5, .3) + `<path d="M52 121Q60 124 68 121" stroke="#c8781a" stroke-width=".6" fill="none" opacity=".6"/>`
+        + `<path d="M44.2 91.4Q51 88 58.4 91.6Q60 92.6 61.6 91.6Q69 88 75.8 91.4" stroke="#d7263a" stroke-width="2.2" fill="none" stroke-linecap="round"/>` + lace(n_arc(45, 75, 90.4, 1.2, 9), .55, "#e05a70")
+        + both(`<path d="M44.6 90.6Q38.6 86.4 37.6 92.4Q41 92.2 43.2 94.6Q44.6 92.6 44.6 90.6Z" fill="#d7263a"/>` + o_ln("M42.4 89.4L40 92.6", .45, .35))
+        + bow(60, 91.6, .62, "#d7263a") + o_dot(59.4, 91.2, .45, "#ff8fa0")
+        + `<path d="${starPath(60, 98.4, 3.4, 1.5)}" fill="#f2f2f2" stroke="${LINE}" stroke-width=".55" stroke-linejoin="round"/>`
+        + `<path d="M31.6 105.4Q31.6 114.4 60 114.4Q88.4 114.4 88.4 105.4" stroke="${LINE}" stroke-width="12.6" fill="none" stroke-linecap="round"/><path d="M31.6 105.4Q31.6 114.4 60 114.4Q88.4 114.4 88.4 105.4" stroke="#f6f6fc" stroke-width="10.4" fill="none" stroke-linecap="round"/>`
+        + `<path d="M33.6 108.6Q40 116.4 60 116.6Q80 116.4 86.4 108.6" stroke="#d8d8e6" stroke-width="3.6" fill="none" stroke-linecap="round"/>`
+        + `<path d="M36 108.4Q44 112.6 56 113" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".95"/>` + o_ln("M33 109Q46 117.6 60 117.8Q74 117.6 87 109", .6, .25) + `<path d="${starPath(63.4, 113.4, 2.2, 1)}" fill="#4fa8e8"/>`
+        + `<path d="M86 101Q92.6 94 91.6 87.6Q91.2 84.4 94.4 84Q98.6 84.2 98.4 87.6Q97.8 91 94.6 91.2Q95 98 89.4 104Z" fill="#f6f6fc" stroke="${LINE}" stroke-width="1"/>` + o_dot(95.6, 86.6, .7, LINE) + o_dot(97, 88.6, .5, "#ff8fb0")
+        + `<path d="M94.4 84.2L97.6 76.8L96.6 84.6Z" fill="#ffd45a" stroke="${LINE}" stroke-width=".6"/><path d="M95.4 82.6L96.8 81.8M95.9 80.6L97.1 79.9" stroke="#ff6f9a" stroke-width=".5"/>`
+        + `<path d="M91.8 84.8Q88.4 86.2 89.2 90Q87.4 93 88.8 95.8" stroke="#ff8fb0" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M92.4 87.2Q90.6 90.2 91.2 93.4" stroke="#7fd0f0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M93.4 89.8Q92.4 93 92.4 96" stroke="#ffd45a" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+      sleeve: "#d7263a", slv: "swim",
+    }),
     punk: (u) => ({
       // 脚：堆堆袜上口翻边，脚踝露一截菱格袜和黑色细绑带，厚底玛丽珍鞋面一条红铆钉带
       legs: leg("#fbf9ff") + [51, 69].map((x) => `<rect x="${x - 3.6}" y="137" width="7.2" height="4.6" fill="url(#fn${u})" stroke="none"/><path d="M${x - 6.8} 145.2Q${x - 7.2} 141 ${x - 3.6} 140.8H${x + 3.6}Q${x + 7.2} 141 ${x + 6.8} 145.2Z" fill="#2f2b3a"/><rect x="${x - 7.3}" y="144" width="14.6" height="4.6" rx="1.6" fill="#5b5568"/><path d="M${x - 3.2} 139.6L${x + 3.2} 138.6" stroke="#2f2b3a" stroke-width="1"/>` + o_spike(x, 142.3, 10.8, 2, 0, 1)).join("")
