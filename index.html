@@ -1635,7 +1635,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       <div class="acct" id="acctBox">
         <div class="acct-row"><span class="small">我的帐号码（换设备登录用）</span><b class="num acct-code" id="acctCode"></b><button class="btn" id="acctCopy" type="button">复制</button></div>
         <p class="small" id="acctNote">换手机、换电脑输入帐号码，就能登回这个号</p>
-        <p class="small" id="fanCredit">同人致敬，免费无收益<br>初音ミク © Crypton Future Media, INC. www.piapro.net<br>洛天依 © 上海禾念<br>ちいかわ © nagano</p>
+        <p class="small" id="fanCredit">同人致敬，免费无收益<br>初音ミク © Crypton Future Media, INC. www.piapro.net<br>洛天依 © 上海禾念<br>ちいかわ © nagano<br>巴啦啦小魔仙 © 奥飞娱乐</p>
         <div class="acct-row"><span class="small acct-lb">换号</span><input class="txt-in" id="acctIn" placeholder="别的号的帐号码 12 位" maxlength="20" autocomplete="off" autocapitalize="characters" aria-label="别的号的帐号码"><button class="btn gold" id="acctLogin" type="button">登录</button></div>
       </div>
     </div>
@@ -1866,7 +1866,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       v: 3, savedAt: now, tab: "stock", chartMode: "intra", acct: mkAcct(),
       cash: 50000, debt: 0, due: null, peak: 50000, msDone: 2, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
       biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25, betFix: 0,
-      stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: ["h_hoodie"], accOn: "h_hoodie", hatSplit: 1, hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
+      stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: ["h_hoodie"], accOn: "h_hoodie", hatSplit: 1, handSplit: 1, hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
       offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], wagered: 0,
       fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0, nightN: 0, sick: null,
       season: { n: 1, start: now, peak: 50000, gain: 0, loss: 0, bankrupts: 0 },
@@ -1935,7 +1935,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       if (Array.isArray(j.opts)) j.opts = j.opts.filter((o) => o && +o.i < n);
     }
     j.stocks = j.stocks.map((s, k) => (s && s.p > 0 && Array.isArray(s.intra) ? s : { p: STOCK_DEFS[k].p, prevClose: STOCK_DEFS[k].p, open: STOCK_DEFS[k].p, high: STOCK_DEFS[k].p, low: STOCK_DEFS[k].p, intra: [STOCK_DEFS[k].p], bars: [] }));
-    const base = newState(); delete base.hatSplit; // 三号：修好的旧档读进来时照样补送头饰
+    const base = newState(); delete base.hatSplit; delete base.handSplit; // 三号：修好的旧档读进来时照样补送头饰
     for (const k in base) {
       const b = base[k], v = j[k];
       if (v === undefined) j[k] = b;
@@ -3649,6 +3649,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "mermaid", name: "小美人鱼", price: 1.32e5, ds: "在海底也要看盘" },
     { id: "gothic", name: "哥特洛丽塔", price: 1.35e5, ds: "黑色蕾丝配十字，有点酷" },
     { id: "rococo", name: "洛可可宫廷裙", price: 1.45e5, ds: "一排蝴蝶结从胸口排到腰" },
+    { id: "xiaolan", name: "小蓝魔仙裙", price: 1.45e5, ds: "橙色泡泡裙配大蝴蝶结，巴啦啦能量" },
   ];
   const ACCS = [
     { id: "ribbon", slot: "head", name: "大红蝴蝶结", price: 8e3, ds: "绑在头顶，开门红" },
@@ -3790,8 +3791,22 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     gown: ["香槟小冠", "年会也要闪"], cyber: ["赛博耳机", "戴着收行情"], queen: ["女王皇冠", "站上榜首时戴"],
   };
   for (const o of OUTFITS) { const h = HAT_SPLIT[o.id]; if (!h) continue; const hp = Math.round(o.price * .2); ACCS.push({ id: "h_" + o.id, slot: "head", name: h[0], price: hp, ds: h[1], hatOf: o.id }); }
+  // 二号 12-08 倦猫「再加一栏手持，把手上拿的都拆过去」：衣服手上拿的东西拆成手持另外卖，衣服原价不动，手持按衣服原价两成
+  const HAND_SPLIT = {
+    tee: ["草莓冰棒", "夏天就要这一根"], smaid: ["草莓冰沙", "插一根小吸管"], sundress: ["柠檬汽水", "冒着小气泡"], tennis: ["网球拍", "挥一拍就涨"],
+    suit: ["行情板", "随手看一眼K线"], dealer: ["扑克牌", "翻开是红心"], detective: ["放大镜", "鉴宝看得清清楚楚"], maid: ["咖啡托盘", "端着一杯拿铁"],
+    beach: ["冰淇淋甜筒", "三个球叠起来"], lucky: ["金元宝", "抱着就发财"], yukata: ["樱花团扇", "看烟火时扇一扇"], magic: ["星光魔杖", "挥一下亮晶晶"],
+    queen: ["宝石权杖", "霓虹女王专用"], raincoat: ["小雨伞", "撑开挡雨"], track: ["运动水壶", "跑完喝一口"], blazer: ["爱心笔记本", "记下今天的单"],
+    witch: ["魔女星杖", "念咒时举起来"], pajama: ["星星抱枕", "抱着睡得香"], bunnyp: ["胡萝卜", "兔兔最爱"], catp: ["毛线球", "滚来滚去"],
+    dogp: ["小骨头", "叼着就开心"], bearp: ["蜂蜜罐", "甜甜的"], soccer: ["足球", "随时来一脚"], picnic: ["野餐篮", "装满三明治"],
+    chef: ["打蛋器", "搅一搅就开饭"], forest: ["小蘑菇", "林子里捡的"], redvest: ["涨停牌", "举起来全场红"], pumpkin: ["南瓜灯", "不给糖就捣蛋"],
+    cake: ["纸杯蛋糕", "上面一颗樱桃"], xmas: ["拐杖糖", "红白条纹"], xiake: ["长剑", "行走江湖"], pirate: ["望远镜", "远远看行情"],
+    astronaut: ["小火箭", "一飞冲天"], knight: ["小盾牌", "守住本金"], fairy: ["郁金香", "刚开的一朵"], lolita: ["蕾丝阳伞", "出门不怕晒"],
+    gothic: ["紫玫瑰", "带一点小刺"], rococo: ["蕾丝折扇", "半遮着脸笑"], xiaolan: ["魔仙棒", "巴啦啦能量"],
+  };
+  for (const o of OUTFITS) { const h = HAND_SPLIT[o.id]; if (!h) continue; ACCS.push({ id: "i_" + o.id, slot: "hand", name: h[0], price: Math.round(o.price * .2), ds: h[1], itemOf: o.id }); }
   ACCS.sort((a, b) => a.price - b.price);
-  const SLOT_NAME = { head: "头上", face: "脸上", ear: "耳朵", back: "背后", tail: "尾巴", side: "身边" };
+  const SLOT_NAME = { head: "头上", face: "脸上", ear: "耳朵", back: "背后", tail: "尾巴", side: "身边", hand: "手上" };
   // 发型：back 后面的头发、sides 两边垂下来的、bangs 刘海、x 马尾丸子之类、ahoge 呆毛
   const HAIRS = [
     { id: "long", name: "及肩发", price: 0, ds: "一开始就是这个", back: "shoulder", sides: "locks", bangs: "zig" },
@@ -3825,8 +3840,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "ponycurl", name: "卷卷高马尾", price: 5.5e4, ds: "高高扎起再烫卷", back: "short", sides: "short", bangs: "side", x: ["ponyCurl"], ahoge: 0 },
     { id: "twinlong", name: "落地双马尾", price: 7e4, ds: "长到快拖地，偶像同款", back: "bob", sides: "locks", bangs: "zig", x: ["twinLong"] },
     { id: "punk", name: "朋克短发", price: 4.2e4, ds: "刘海盖住一只眼，侧边扎个小马尾", back: "punk", sides: "punk", bangs: "punk", x: ["punkTail"], ahoge: 0 },
-    { id: "mikutails", name: "初音落地双马尾", price: 7.5e4, ds: "葱绿色，黑框粉边的方发圈扎得高高的", back: "bob", sides: "locks", bangs: "zig", x: ["mikuTails"], ahoge: 0, hc: "miku", ec: "teal" },
-    { id: "tianyibraid", name: "天依低双马尾", price: 7.5e4, ds: "头顶两个环形发髻，耳下束起两条细马尾", back: "short", sides: "short", bangs: "zig", x: ["tianyiBuns", "tianyiTails"], ahoge: 0, hc: "tianyi", ec: "green" },
+    { id: "mikutails", name: "初音落地双马尾", price: 7.5e4, ds: "黑框粉边的方发圈扎得高高的", back: "bob", sides: "miku", bangs: "miku", x: ["mikuTails"], ahoge: 0 },
+    { id: "tianyibraid", name: "天依低双马尾", price: 7.5e4, ds: "头顶两个环形发髻，耳下束起两条细马尾", back: "short", sides: "short", bangs: "zig", x: ["tianyiBuns", "tianyiTails"], ahoge: 0 },
     // 三号 12-08 倦猫「发型再加到四十款」
     { id: "sprouts", name: "小揪揪", price: 1.3e4, ds: "耳朵上各扎一小撮往外翘", back: "bob", sides: "short", bangs: "part", x: ["sprouts"] },
     { id: "flip", name: "外翘短发", price: 1.7e4, ds: "发尾往外一翘，配条发带", back: "flip", sides: "flip", bangs: "band" },
@@ -3938,7 +3953,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const accOf = (id) => ACCS.find((o) => o.id === id);
   const hairOf = (id) => HAIRS.find((h) => h.id === id) || HAIRS[0];
   // 12-08 cos 发型带推荐发色：试穿、换上、商场格子先用推荐色，之后发色照样随便换
-  const hairLook = (id) => { const h = hairOf(id); return h.hc ? { ...lookOf(), hair: id, hc: h.hc, ...(h.ec && EYES.some((e) => e.id === h.ec) ? { eye: h.ec } : {}) } : { ...lookOf(), hair: id }; };
+  const hairLook = (id) => ({ ...lookOf(), hair: id }); // 三号 12-08 倦猫「发型不要自带颜色」：换发型只换发型，发色眼睛照玩家自己选的
   // 同一个部位只戴一件：戴新的就把同部位的换下来
   const withAcc = (s, id) => { const a = accOf(id); if (!a) return accIds(s).join(","); return [...accIds(s).filter((x) => accOf(x).slot !== a.slot), id].join(","); };
   const withoutAcc = (s, id) => accIds(s).filter((x) => x !== id).join(",");
@@ -3956,9 +3971,15 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       for (const id of S.outfits) if (accOf("h_" + id) && !S.accs.includes("h_" + id)) S.accs.push("h_" + id);
       if (accOf("h_" + S.wear) && !accIds(S.accOn).some((x) => accOf(x).slot === "head")) S.accOn = withAcc(S.accOn, "h_" + S.wear);
     }
+    // 二号 12-08 手持拆卖：旧档第一次读进来，买过的衣服都送对应手持；正穿着的那件有手持、手上又空着就拿上
+    if (!S.handSplit) {
+      S.handSplit = 1;
+      for (const id of S.outfits) if (accOf("i_" + id) && !S.accs.includes("i_" + id)) S.accs.push("i_" + id);
+      if (accOf("i_" + S.wear) && !accIds(S.accOn).some((x) => accOf(x).slot === "hand")) S.accOn = withAcc(S.accOn, "i_" + S.wear);
+    }
     S.hairs = [...new Set(["long", ...(Array.isArray(S.hairs) ? S.hairs : []).filter((id) => ok(HAIRS, id))])];
     S.look = lookOf(S.look);
-    if (!["w", "h", "head", "face", "ear", "back", "tail", "side", "c"].includes(S.shopTab)) S.shopTab = "w";
+    if (!["w", "h", "head", "face", "ear", "back", "tail", "side", "hand", "c"].includes(S.shopTab)) S.shopTab = "w";
   }
   const LINES = {
     idle: ["盯盘中……", "今天买哪支呢？", "点我去商场逛逛", "别全押嘛，留点本金"],
@@ -4051,6 +4072,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   };
   // 鬓发：每边两缕，后面一缕宽、从太阳穴直直垂下，前面一缕细、贴着脸颊；尾巴都收成尖往里弯
   const HAIR_SIDE = {
+    // 三号 12-08 倦猫「初音这个头发不像」：脸两侧一大束鬓发，垂到下巴和肩膀之间就停（倦猫「初音两鬓不要那么长」），发尾分两尖
+    miku: (G) => both(`<path d="M32.4 40C29.2 49 28.2 59 28.6 68C28.8 74 28.4 79 27.4 85.4Q30.2 83 31.9 80Q33.2 83.6 34.8 86.2Q35.4 79 35.6 72C36 63 37.4 54 40.2 46Z" fill="${G}"/>` + strand("M32.6 50Q31 64 31.6 80", .28)),
     // 三号 12-08 新发型
     flip: (G) => both(`<path d="M31.5 41C28 51 28.5 59 29.5 65.5Q27 68.5 23 69.6Q28.5 72.4 33.4 69.4C34.6 61 36.6 52 39.5 44Z" fill="${G}"/><path d="M37 46C35 54 35 61 36 67.5Q37.2 65.6 38.4 63.6C39 57 40 51 41.5 47Z" fill="${G}"/>`),
     punk: (G) => `<path d="M33.6 48C32 55 31.6 63 32.8 73Q34.6 67 35.8 61C36.8 56 37.3 51.6 37.1 49Z" fill="${G}"/><path d="M86.2 46C90.6 56 91.6 70 89.4 82Q87.6 78.6 85.6 76.4C86.4 68 86 58 83.4 50Z" fill="${G}"/>` + strand("M88.4 56Q89.6 68 88.2 78", .3),
@@ -4062,6 +4085,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   // 刘海：分成一束一束，束跟束之间有小缝，束尾是尖；齐刘海是平的只留三个小缺口；圆刘海两边夹一根细细的小呆毛
   const H_WISP = (G) => both(`<path d="M40.4 45.6Q38.4 49.8 39.2 54Q40.8 50.4 42.2 46.4Z" fill="${G}"/>`);
   const HAIR_BANG = {
+    // 三号 12-08 倦猫「初音这个头发不像」：齐眉尖尖的发束，正中间两束长的分开
+    miku: (G) => `<path d="${H_DOME}` + h_z([[90.1, 57], [88, 47], [85, 55.5], [81.5, 45], [78, 54], [74, 44], [70, 53], [66, 44.5], [62.6, 56], [60, 46.5], [57.4, 56], [54, 44.5], [50, 53], [46, 44], [42, 54], [38.5, 45], [35, 55.5], [32, 47], [29.9, 57]]) + `Z" fill="${G}"/>` + strand("M62.6 54.5Q63.6 40 61 26M57.4 54.5Q56.4 40 59 26M45 51Q46.5 38 52 28M75 51Q73.5 38 68 28", .3),
     // 三号 12-08 新发型：band 齐刘海加发带、curl 小卷卷刘海、air 稀稀的空气刘海
     band: (G) => `<path d="${H_P.straight}" fill="${G}"/>` + strand("M44 50V40M53 50.8V37M67 50.8V37M76 50V40", .22) + `<path d="M31 36Q60 14 89 36" stroke="${LINE}" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M31 36Q60 14 89 36" stroke="${TIE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
     curl: (G) => `<path d="${H_DOME}L88 46Q60 40 32 46Z" fill="${G}"/>` + h_curls([[35, 47, 5.4], [43, 45.5, 5.6], [51.5, 44.8, 5.6], [60, 44.6, 5.6], [68.5, 44.8, 5.6], [77, 45.5, 5.6], [85, 47, 5.4]], G),
@@ -4100,14 +4125,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     ponyCurl: { d: (G) => h_curls([[84, 17, 7.5], [96, 22, 8.5], [102, 36, 8.5], [97, 50, 8], [103, 63, 7.5], [97, 76, 7], [102, 88, 6], [97, 99, 5]], G) + tie(76, 21, 3) },
     lowBuns: { d: (G) => both(`<circle cx="27" cy="71" r="9.5" fill="${G}"/>` + strand("M21 69Q27 61 33 68Q29 75 24 72", .4) + tie(34, 63, 2.4)) },
     // 12-08 初音：高高扎起的葱绿落地双马尾，黑色方发圈带一条葱绿光
-    mikuTails: { d: (G) => both(`<path d="M35 27C10 18 -1 46 3 78C5.6 98 1 112 4 126C6 136 3 144 7 152Q11 146 13 143Q15 149 19 152Q16.6 143 17.4 136C18.4 126 14 116 17 104C20 92 22 82 22 72C22 58 26 44 37 36Z" fill="${G}"/>` + strand("M12 48Q6 74 9 98Q7 120 10 140M20 44Q15 66 16 86Q17 104 14 122", .26) + `<g transform="rotate(-32 32 30)"><rect x="26.4" y="25" width="11.2" height="8.6" rx="1.2" fill="#2b2a36"/><rect x="27.9" y="26.5" width="8.2" height="5.6" rx=".6" fill="#ff4f8b" stroke="none"/><rect x="29.4" y="28" width="5.2" height="2.6" rx=".3" fill="#2b2a36" stroke="none"/></g>`) },
+    mikuTails: { d: (G) => both(`<path d="M38.5 17.5C21 9 2.6 24 1.4 48C0.4 69.4 4.8 88.5 6.6 107.5C8.2 124.2 6.4 140.8 4.8 152.7C3.6 161.1 2 165.8 0.8 171.3Q5 168.9 7.8 165.1Q8.8 171.3 11.8 174.9Q12.6 168 14.2 164.1Q17 168.4 21 170.1Q18.6 162.2 18.4 152.7C18 138.4 16.8 124.2 17.2 107.5C17.8 88.5 22 67 28 48C31.4 39 35 31 40.4 26.4Z" fill="${G}"/>` + strand("M30 21Q11 30 8.4 52.8Q8 76.6 11 102.7Q13 124.2 10.4 145.6Q9 157.5 6.6 167M34.6 24.6Q20 36 16.6 59.9Q14 81.3 13.6 105.1Q13.2 128.9 13.6 148Q14 157.5 13.4 164.6", .26)) }, // 三号 12-08 倦猫「初音这个头发不像」：头顶两侧往外撑开又宽又长，垂到脚边，发尾散成三尖
     // 12-08 v2 天依（倦猫「洛天依头发不长这样啊」，照官方立绘重画）：头顶左右两个环形辫盘成的发髻，圈里露一点白
     tianyiBuns: { d: (G) => both(`<circle cx="44.6" cy="12.6" r="8.4" fill="${G}"/><ellipse cx="44" cy="11.4" rx="4" ry="3.4" fill="#f6f9ff"/>` + strand("M37.6 15.6Q36 8 42 5M50.6 8Q53 12 51.4 17.4M40 18.6Q45 21 49.6 18", .4)) },
     // 耳下用蓝白发箍束起两条细细的低马尾，垂到腰下，尾巴往外勾
-    tianyiTails: { front: true, d: (G) => both(`<path d="M29.4 70.4C28.2 84 29.6 98 28.6 110C28 118 25.4 123.4 20.6 126.6Q24 128.6 27.4 126.2C31.6 122.4 33.6 116 34 108C34.6 96 34 84 35 70.4Z" fill="${G}"/>` + strand("M31.6 74Q30.6 92 31.2 108Q30.6 118 26 124", .3) + `<rect x="28" y="61.6" width="8.4" height="10.2" rx="2.6" fill="#f6f9ff"/><path d="M28 64.6H36.4M28 68.6H36.4" stroke="#5aa9f0" stroke-width="1.8"/>`) },
+    tianyiTails: { front: true, d: (G) => both(`<path d="M29.4 70.4C28.2 84 29.6 98 28.6 110C28 118 25.4 123.4 20.6 126.6Q24 128.6 27.4 126.2C31.6 122.4 33.6 116 34 108C34.6 96 34 84 35 70.4Z" fill="${G}"/>` + strand("M31.6 74Q30.6 92 31.2 108Q30.6 118 26 124", .3) + `<rect x="27.8" y="60.8" width="8.8" height="12" rx="2.4" fill="#5aa9f0"/><rect x="27.9" y="63" width="8.6" height="2.6" fill="#f6f9ff" stroke="none"/><rect x="27.9" y="67.4" width="8.6" height="2.6" fill="#f6f9ff" stroke="none"/><path d="M29.4 61.8V71.8" stroke="#bfe2ff" stroke-width=".6" opacity=".8"/>`) },
   };
   // 盖在眉毛上面的刘海：朋克短发从左边分线，一大片斜斜扫过去盖住右眼，左边短短两撮，别两根银发夹，头顶两道亮蓝光泽
   const HAIR_OVER = {
+    // 三号 12-08 倦猫「初音这个头发不像」：二号的黑框粉边方发圈移到新马尾根上，画在最上层不被刘海盖住
+    miku: () => both(`<g transform="translate(34.6 21.4) rotate(-24) scale(1.25) translate(-32 -29.3)"><rect x="26.4" y="25" width="11.2" height="8.6" rx="1.2" fill="#2b2a36"/><rect x="27.9" y="26.5" width="8.2" height="5.6" rx=".6" fill="#ff4f8b" stroke="none"/><rect x="29.4" y="28" width="5.2" height="2.6" rx=".3" fill="#2b2a36" stroke="none"/></g>`),
     punk: (G) => `<path d="M31.6 54.4C29.6 34 42 14.2 60 14C78.6 14.2 91.6 32 90.8 52Q91 62 89.2 69.6` + h_z([[89.2, 69.6], [87.4, 77.4], [84, 70.8], [81, 76.4], [77.4, 71], [73.6, 74.6], [69.6, 69.2]]) + `Q63.6 62.4 58.2 54.6Q55.8 51.2 54.4 49.6` + h_z([[54.4, 49.6], [51.6, 52.6], [50.2, 46.4], [46.4, 51], [44.2, 44.6]]) + `Q40 47.6 36.6 47.8Q33.2 49.6 31.6 54.4Z" fill="${G}"/>`
       + strand("M47 20Q58 30 66 47Q70 56 72 66M56 17Q68 28 76 46Q80 56 82 68M70 18Q82 28 86 44Q88 54 87 66M44 24Q40 34 41 44", .3)
       + `<path d="M64 21Q71 22.4 76 27.6M69.4 25.6Q74.6 27.6 78 32" stroke="${HAIR_L}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".85"/><path d="M42.6 27.4Q45.6 24.2 49.6 23.4" stroke="${HAIR_L}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".75"/>`
@@ -4220,9 +4247,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (k === "short") { const W = (t) => 9.4 + 4.6 * t / .34; s = tube(LINE, 6.6 + O * 2, 18, 100) + s + tube(SKIN, 6.6, 0, 100) + open(0, .34, W, d.sleeve) + half(0, .34, W) + (d.cuff ? shut(.27, .34, W, d.cuff) : ""); }
     else if (k === "puff") { const W = (t) => 8.6 + 5.2 * Math.sin(Math.PI * Math.min(t / .72, 1) * .82), C = () => 7.8; s += open(0, .72, W, d.sleeve) + half(0, .72, W) + shut(.7, .89, C, cc) + ribs(.7, .89, C, [-.22, .22]); }
     else if (k === "bell") { const W = (t) => 8.6 + 7.4 * Math.pow(t / .86, 1.7); s += open(0, .86, W, d.sleeve) + half(0, .86, W) + (d.cuff ? shut(.77, .86, W, d.cuff) : ""); }
-    else if (k === "layer") { const U = (t) => 8.8 + 2 * t, W = (t) => 9.6 + 8.6 * Math.pow(t / .44, 1.2); s += open(0, .86, U, d.under || "#3d4058") + shut(.83, .92, () => 9.6, cc) + open(0, .44, W, d.sleeve) + shut(.36, .44, W, d.trim || "#fff"); }
+    else if (k === "layer") { const U = (t) => 8.8 + 2 * t, W = (t) => 9.6 + 8.6 * Math.pow(t / .44, 1.2), [px, py] = Q(.08); s += open(0, .86, U, d.under || "#3d4058") + ribs(.2, .8, U, [.22]) + shut(.83, .92, () => 9.6, cc) + open(0, .44, W, d.sleeve) + half(0, .44, W) + shut(.36, .44, W, d.trim || "#fff") + (d.edge ? shut(.33, .36, W, d.edge) : "") + (d.pod ? `<circle cx="${f(px)}" cy="${f(py)}" r="3.7" fill="#f6f9ff" stroke="${LINE}" stroke-width="${O}"/><circle cx="${f(px)}" cy="${f(py)}" r="2.6" fill="#cfd6e6" stroke="none"/><circle cx="${f(px)}" cy="${f(py)}" r="1.6" fill="${d.pod}" stroke="${LINE}" stroke-width=".5"/><circle cx="${f(px - .5)}" cy="${f(py - .5)}" r=".5" fill="#fff" stroke="none"/>` : ""); }
     else if (k === "vsleeve") { const W = (t) => 9.4 + 7.8 * Math.pow(Math.max(0, t - .24) / .66, 1.5), L0 = a[0] > 60, [mx, my] = Q(.11); s = tube(LINE, 6.6 + O * 2, 14, 100) + s + tube(SKIN, 6.6, 0, 100) + (L0 && d.mark ? `<ellipse cx="${f(mx - .9)}" cy="${f(my)}" rx=".75" ry="1.1" fill="none" stroke="${d.mark}" stroke-width=".45"/><path d="M${f(mx + .8)} ${f(my - 1.1)}V${f(my + 1.1)}" stroke="${d.mark}" stroke-width=".5"/>` : "") + shut(.24, .9, W, d.sleeve) + shut(.84, .9, W, cc) + shut(.24, .3, W, cc) + (L0 ? shut(.5, .76, () => 3, "#2b2a36") + [.54, .59, .64, .69, .73].map((t) => { const [px, py] = Q(t); return o_dot(f(px), f(py), .42, t === .64 ? "#ffd166" : "#7fe6dc"); }).join("") : ""); }
     else if (k === "detach") { const W = (t) => 9.4 + 6.4 * Math.pow(Math.max(0, t - .42) / .46, 1.3); s = tube(LINE, 6.6 + O * 2, 14, 100) + s + tube(SKIN, 6.6, 0, 100) + shut(.42, .88, W, d.sleeve) + shut(.81, .88, W, cc) + shut(.42, .47, W, cc); }
+    else if (k === "glove") { const W = (t) => 9.2 + 1.4 * t, G = d.glove || d.sleeve; s = tube(LINE, 6.6 + O * 2, 14, 100) + s + tube(SKIN, 6.6, 0, 58) + shut(.44, .9, W, G) + half(.44, .9, W) + shut(.44, .52, (t) => W(t) + 1.4, cc) + (d.cap ? shut(0, .17, (t) => 11.6 - 5 * t, d.cap) + ribs(0, .17, (t) => 11.6 - 5 * t, [-.25, .25]) : ""); }
     else { const W = (t) => 9 + 5.4 * t / .78, C = () => 11.2; s += open(0, .78, W, d.sleeve) + half(0, .78, W) + shut(.77, .95, C, cc) + ribs(.77, .95, C, [-.27, 0, .27]); }
     if (d.band && k !== "short") s += shut(.3, .38, (t) => (k === "bell" ? 8.6 + 7.4 * Math.pow(t / .86, 1.7) : k === "puff" ? 8.6 + 5.2 * Math.sin(Math.PI * t / .72 * .82) : 9 + 4.6 * t / .72), d.band);
     return `<g>${s}</g>`;
@@ -4525,22 +4553,26 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         + o_shd("M60 92.2H61L62.6 109.6L60 112.6Z", "rgba(30,110,100,.22)") + n_st("M40.6 108.4Q60 111.6 79.4 108.4", "#fff", .4, .55) + n_st("M36.2 118.8Q60 124 83.8 118.8", "#fff", .35, .5),
       sleeve: "#3d3b4a", cuff: "#5fd2c6", slv: "vsleeve", mark: "#e0505e",
     }),
-    // 12-08 v3 同人致敬 洛天依同款（照官方立绘）：天依蓝短外套、白色前襟、白立领黑颈圈挂碧玉、黄领巾、蓝宽短袖白边配深色长袖套、
-    // 蓝腰带两边露黄带子、腰前右边红中国结白流苏、蓝百褶短裙中间白片；一边光腿深色及膝袜、一边深色过膝袜，袜口蓝边；鸳鸯鞋一白一蓝
+    // 12-08 v5 同人致敬 洛天依同款（照官方立绘，做到跟初音一样细）：天依蓝短外套藏青滚边、胸下藏青弧线、肩上白色圆形音箱绿芯、
+    // 白前襟直褶、白立领黑颈圈挂碧玉、黄领巾、蓝宽短袖白边配深色长袖套淡紫袖口；蓝腰带两边垂黄飘带、右腰红中国结金芯白流苏；
+    // 蓝百褶短裙前面一片白围裙；一边光腿配深色及膝袜、一边深色过膝袜，袜口蓝边（画在 legsV，不跟腿拉长）；鸳鸯靴一白一蓝
     tianyi: (u) => {
-      const tyBoot = (x, c, st) => `<path d="M${x - 4.4} 134.6H${x + 4.4}L${x + 4.9} 140Q${x + 7} 141 ${x + 6.6} 145H${x - 6.6}Q${x - 7} 141 ${x - 4.9} 140Z" fill="${c}"/><rect x="${x - 6.9}" y="144.4" width="13.8" height="3.2" rx="1.5" fill="${lt(c, .45)}"/><path d="M${x - 4.8} 139H${x + 5}" stroke="${st}" stroke-width="2"/><path d="M${x - 4.6} 135.8H${x + 4.6}" stroke="${st}" stroke-width="1.1"/>`;
+      const tyBoot = (x, c, st) => `<path d="M${x - 4.6} 134.2H${x + 4.6}L${x + 4.9} 140Q${x + 7} 141 ${x + 6.6} 145H${x - 6.6}Q${x - 7} 141 ${x - 4.9} 140Z" fill="${c}"/><rect x="${x - 6.9}" y="144.4" width="13.8" height="3.2" rx="1.5" fill="${lt(c, .45)}"/><path d="M${x - 4.8} 139H${x + 5}" stroke="${st}" stroke-width="2"/><path d="M${x - 4.7} 135.6H${x + 4.7}" stroke="${st}" stroke-width="1.2"/><path d="M${x + (x < 60 ? -4.6 : 2.2)} 134.4H${x + (x < 60 ? -2.2 : 4.6)}V139H${x + (x < 60 ? -4.8 : 2.2)}Z" fill="${st}" stroke="none"/>` + o_ln(`M${x - 6} 144.2H${x + 6}`, .45, .35);
+      const sock = (x, y0) => `<path d="${n_poly([[x - 3.9, y0], [x + 3.9, y0], [x + 3.3, 157], [x - 3.3, 157]])}" fill="#3d4058"/><path d="${n_poly([[x - 3.9, y0], [x + 3.9, y0], [x + 3.8, y0 + 2.6], [x - 3.8, y0 + 2.6]])}" fill="#5aa9f0"/>` + n_st(`M${x - 3.6} ${y0 + 3.4}H${x + 3.6}`, "#8fc8f8", .4, .7);
       return {
-        legs: leg(SKIN) + o_leg1("#3d4058", 0, 126) + o_leg1("#3d4058", 1, 113) + `<path d="M47.1 126.2H54.9V128H47.1ZM65.1 120.4H72.9V122.2H65.1Z" fill="#5aa9f0"/>` + tyBoot(51, "#f6f9ff", "#5aa9f0") + tyBoot(69, "#5aa9f0", "#f6f9ff"),
-        body: o_aline("#6cb8f4", 105.6, 122.4, 26, 44) + `<path d="M54.4 106H65.6L68.4 124.2Q60 126 51.6 124.2Z" fill="#f6f9ff"/>` + o_ln("M57.6 108L56.6 124.6M62.4 108L63.4 124.6", .55, .3)
-          + o_top("#f6f9ff", 107.6, 20.6) + o_ln("M56.2 90V105M60 91V105.6M63.8 90V105", .5, .28)
-          + both(`<path d="M52 83.4Q46 84.2 42.4 86.6L39.6 107.6H49.2Q49.6 97 53.4 86.4Z" fill="#6cb8f4"/><path d="M49.4 107.4Q49.8 97 53.2 87" stroke="#fff" stroke-width="1" fill="none"/><path d="M44.4 93Q47 97.6 49.8 98" stroke="#2f4f86" stroke-width=".9" fill="none" opacity=".55"/>`)
-          + `<path d="M54.6 81.2H65.4L65.8 85Q60 87.6 54.2 85Z" fill="#f6f9ff"/><path d="M54.6 85.4Q60 87.8 65.4 85.4" stroke="#2b2836" stroke-width="1.3" fill="none"/>`
-          + `<path d="M57.2 89.4H62.8L63.8 98.4L60 102.6L56.2 98.4Z" fill="#ffd166"/><path d="M57.6 89.6Q60 91.6 62.4 89.6" stroke="#e6ad3a" stroke-width=".7" fill="none"/>` + o_ln("M60 92V101.6", .5, .3)
-          + `<circle cx="60" cy="89.2" r="2.4" fill="#8fe0b0"/><circle cx="60" cy="89.2" r="1" fill="none" stroke="#3f9a6a" stroke-width=".55"/>`
-          + o_band(103.4, "#5aa9f0", 2.8, 41.8, 78.2) + both(`<path d="M42.2 105.2L45.6 106.2L44.4 111.6L41.4 110.4Z" fill="#ffd166"/>`)
-          + `<path d="M66.6 105.4L69.2 108L66.6 110.6L64 108Z" fill="#e8605f"/><path d="M66.6 107L67.6 108L66.6 109L65.6 108Z" fill="#ffc2c2" stroke="none"/><path d="M66.6 110.6V112" stroke="#e8605f" stroke-width="1.1"/><path d="M65.6 112L65.2 117.6M66.6 112V118.2M67.6 112L68 117.6" stroke="#fff" stroke-width=".9"/>`
-          + n_st("M42.6 103.4H77.4", "#fff", .4, .6) + n_st("M35.4 120.6Q60 124.6 84.6 120.6", "#fff", .45, .7) + both(n_st("M41.4 105.6L43.6 89", "#fff", .4, .6)) + n_st("M55.4 83.2Q60 85.2 64.6 83.2", "#5aa9f0", .4, .7) + o_shd("M76.2 107L81.6 121.6L84.6 121.2L78.6 106.4Z") + o_shd("M60 102.6L63.8 98.4L62.8 89.4H64.2L65 98.8Z", "rgba(180,120,20,.2)"),
-        sleeve: "#6cb8f4", cuff: "#f6f9ff", trim: "#f6f9ff", under: "#3d4058", slv: "layer",
+        legs: leg(SKIN),
+        legsV: n_vis(() => sock(51, 140.6) + sock(69, 127) + o_shd(n_poly([[71.4, 130], [72.8, 130], [72.2, 156.6], [71, 156.6]]), "rgba(255,255,255,.12)") + n_low(tyBoot(51, "#f6f9ff", "#5aa9f0") + tyBoot(69, "#5aa9f0", "#f6f9ff"))),
+        body: o_aline("#6cb8f4", 105.6, 122.4, 26, 44) + `<path d="M50.4 106H69.6L73.8 123.6Q60 126.8 46.2 123.6Z" fill="#f6f9ff"/>` + o_ln("M55 108L53 125M60 108V126M65 108L67 125", .5, .22) + `<path d="M46.6 122.4Q60 125.4 73.4 122.4" stroke="#d6dcf2" stroke-width=".8" fill="none"/>` + o_shd("M69.6 106L73.8 123.6L71 124.4L67.6 106Z")
+          + o_top("#f6f9ff", 107.6, 20.6) + o_ln("M56.2 92V105M60 93V105.6M63.8 92V105", .5, .24) + o_shd("M62.4 92L64.4 105.4H66L64.6 91.4Z")
+          + both(`<path d="M52 83.4Q46 84.2 42.4 86.6L39.6 107.6H49.2Q49.6 97 53.4 86.4Z" fill="#6cb8f4"/><path d="M49.4 107.4Q49.8 97 53.2 87" stroke="#2f4f86" stroke-width="1.2" fill="none"/><path d="M48.3 107Q48.6 98 51.8 88.4" stroke="#bfe2ff" stroke-width=".55" fill="none"/><path d="M44.4 93Q47 97.6 49.8 98" stroke="#2f4f86" stroke-width=".9" fill="none" opacity=".55"/><path d="M49.8 97.6Q55.6 100.4 60 99.2" stroke="#2f4f86" stroke-width="1.1" fill="none"/>` + o_shd("M42.4 86.6L39.6 107.6H43.2L45.2 88.4Z", "rgba(30,60,130,.16)") + n_st("M41 105.8L43 89.4", "#fff", .4, .6))
+          + `<path d="M54.6 81.2H65.4L65.8 85Q60 87.6 54.2 85Z" fill="#f6f9ff"/><path d="M54.6 85.4Q60 87.8 65.4 85.4" stroke="#2b2836" stroke-width="1.3" fill="none"/>` + n_st("M55.2 82.6Q60 84.2 64.8 82.6", "#9fb4d8", .35, .8)
+          + `<path d="M57.2 89.4H62.8L63.8 98.4L60 102.6L56.2 98.4Z" fill="#ffd166"/><path d="M57.6 89.6Q60 91.6 62.4 89.6" stroke="#e6ad3a" stroke-width=".7" fill="none"/>` + o_ln("M60 92V101.6M58.2 93.4L57.4 98", .5, .28) + o_shd("M60 92L63.8 98.4L60 102.6Z", "rgba(200,130,20,.22)")
+          + `<circle cx="60" cy="89.2" r="2.5" fill="#8fe0b0"/><circle cx="60" cy="89.2" r="1.3" fill="none" stroke="#3f9a6a" stroke-width=".5"/><path d="M59.4 88.6H60.6V89.8H59.4Z" fill="none" stroke="#3f9a6a" stroke-width=".4"/>` + o_dot(59.1, 88.2, .45, "#e8fff4")
+          + o_band(103.4, "#5aa9f0", 2.8, 41.8, 78.2) + n_st("M42.6 103.8Q60 107.2 77.4 103.8", "#bfe2ff", .4, .8)
+          + both(`<path d="M42 104.8L46.4 106L45.2 110.6L47.4 116.8L43.8 115.6L41.6 117.8L40.8 110.6Z" fill="#ffc94d"/>` + o_ln("M43.6 107L42.8 115.4", .45, .3) + o_shd("M45.2 110.6L47.4 116.8L45.4 116.2L44 110.4Z", "rgba(200,120,20,.22)"))
+          + `<path d="M66.6 103.4V105.2" stroke="#e8605f" stroke-width=".8"/><path d="M66.6 105.2L69.4 108L66.6 110.8L63.8 108Z" fill="#e8605f"/><path d="M66.6 106.8L67.8 108L66.6 109.2L65.4 108Z" fill="#ffd166" stroke="none"/><path d="M66.6 110.8V112" stroke="#e8605f" stroke-width="1.1"/>` + o_dot(66.6, 112.4, .7, "#e8605f") + `<path d="M65.6 112.8L65.2 118.4M66.6 112.8V119M67.6 112.8L68 118.4" stroke="#fff" stroke-width=".9"/>`
+          + n_st("M35.4 120.6Q60 124.6 84.6 120.6", "#fff", .45, .7),
+        sleeve: "#6cb8f4", cuff: "#e8e6f8", trim: "#f6f9ff", edge: "#2f4f86", under: "#3d4058", pod: "#8fe0b0", slv: "layer",
       };
     },
     // 12-08 新增三十件：睡衣、运动、街头、学院、职业、节日、甜点、民族、奇幻、宫廷
@@ -4748,6 +4780,24 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       sleeve: "#cdeee0", cuff: "#fff", slv: "bell",
       item: (x, y) => `<path d="M${x + 1} ${y}L${x - 8} ${y - 12}Q${x + 1} ${y - 19} ${x + 10} ${y - 12}Z" fill="#ffd0e4"/>` + o_ln(`M${x + 1} ${y}L${x - 4.6} ${y - 15}M${x + 1} ${y}L${x + 1} ${y - 16.4}M${x + 1} ${y}L${x + 6.6} ${y - 15}`, .5, .35) + lace(n_arc(x - 8, x + 10, y - 12, -3.4, 8), .7, "#fff"),
     }),
+    // 二号 12-08 同人致敬 巴啦啦小魔仙 小蓝变身后（动画版）：橙色无袖泡泡裙、白荷叶领、大黄蝴蝶结配红心宝石、胸前红白直条和金色卷纹、
+    // 裙子外层橙色内层白蕾丝红边、肩上白色小荷叶、橙色过肘手套红翻边、黄色长靴橙口；手上的魔仙棒拆到手持
+    xiaolan: (u) => ({
+      legs: leg(SKIN),
+      legsV: n_vis(() => [51, 69].map((x) => `<path d="${n_poly([[x - 4.2, 134], [x + 4.2, 134], [x + 3.4, 157], [x - 3.4, 157]])}" fill="#ffd84d"/><path d="M${x - 4.6} 133.4H${x + 4.6}L${x + 4.4} 136.6H${x - 4.4}Z" fill="#ff9a3c"/>` + o_ln(`M${x + 2.6} 138V154`, .45, .3) + o_dot(x, 135, .8, "#e8404c")).join("") + n_low([51, 69].map((x) => `<path d="M${x - 4.4} 139H${x + 4.4}L${x + 4.9} 140Q${x + 7} 141 ${x + 6.6} 145H${x - 6.6}Q${x - 7} 141 ${x - 4.9} 140Z" fill="#ffd84d"/><rect x="${x - 6.9}" y="144.4" width="13.8" height="3.2" rx="1.5" fill="#ff9a3c"/>`).join(""))),
+      body: o_ruffle("#fff", 104, 125.6, 17, 28, 9) + `<path d="M33.4 124.6Q60 131 86.6 124.6" stroke="#e8404c" stroke-width="1.1" fill="none"/>`
+        + `<path d="M43.6 104H76.4Q86 112 84.6 121.4Q72 126.2 60 119Q48 126.2 35.4 121.4Q34 112 43.6 104Z" fill="#ffb347"/>` + o_ln("M50 106Q45 114 43 122M70 106Q75 114 77 122M60 106V118", .55, .3) + both(o_shd("M76.4 104Q86 112 84.6 121.4L81.4 122.2Q82 112 74 104.4Z", "rgba(200,90,20,.2)"))
+        + `<path d="M53 104H67L64 118.6Q60 120.4 56 118.6Z" fill="#fff6e8"/><path d="M57.4 104.4L57 118.4M60 104.4V119.2M62.6 104.4L63 118.4" stroke="#e8404c" stroke-width=".9"/>`
+        + o_top("#ffb347", 106, 18) + `<path d="M56.6 86H63.4L62.6 104.6H57.4Z" fill="#fff6e8"/><path d="M58.4 87V104M60 87V104.4M61.6 87V104" stroke="#e8404c" stroke-width=".8"/>`
+        + both(`<path d="M53.8 92.6Q51 95.4 53 98.6Q55 101.6 52.6 103.4" stroke="#e8a92c" stroke-width="1.1" fill="none"/>` + o_dot(53.8, 92.4, .7, "#e8a92c"))
+        + o_band(104, "#ff9a3c", 2.2, 42.6, 77.4)
+        + `<path d="M51.6 82.6Q60 87.4 68.4 82.6L69.4 85.2Q60 90.6 50.6 85.2Z" fill="#fff"/>` + n_st("M51.8 85.6Q60 90 68.2 85.6", "#ffd0b0", .4, .8)
+        + bow(60, 89.4, 1.25, "#ffd84d") + `<path d="M58 87.4H62L63.2 89.4L60 93L56.8 89.4Z" fill="#ffd84d"/>` + hrt(60, 89.6, 2.1, "#e8404c") + o_dot(59.2, 88.8, .5, "#fff")
+        + `<path d="M57.4 92L55.6 101.4L57.6 100.6L58.6 92.6ZM62.6 92L64.4 101.4L62.4 100.6L61.4 92.6Z" fill="#ffd84d"/>`
+        + n_st("M43.4 103.2Q60 106.6 76.6 103.2", "#fff", .4, .6),
+      sleeve: "#ffb347", glove: "#ff9a3c", cuff: "#e8404c", cap: "#fff", hand: "#ff9a3c", slv: "glove",
+      item: (x, y) => `<path d="M${x + .4} ${y + 5}L${x + 3.6} ${y - 13}" stroke="${LINE}" stroke-width="3" stroke-linecap="round"/><path d="M${x + .4} ${y + 5}L${x + 3.6} ${y - 13}" stroke="#ffd84d" stroke-width="1.7" stroke-linecap="round"/><path d="M${x + 1.3} ${y}L${x + 2.9} ${y - 9}" stroke="#fff6c0" stroke-width=".6" stroke-linecap="round"/>` + `<path d="M${x + 1.4} ${y - 18}Q${x - 5.4} ${y - 23.4} ${x - 4.4} ${y - 15}Q${x - 2.6} ${y - 13.2} ${x + 1.6} ${y - 15.2}Z" fill="#fff" stroke="${LINE}" stroke-width=".6"/><path d="M${x + 5.8} ${y - 18}Q${x + 12.6} ${y - 23.4} ${x + 11.6} ${y - 15}Q${x + 9.8} ${y - 13.2} ${x + 5.6} ${y - 15.2}Z" fill="#fff" stroke="${LINE}" stroke-width=".6"/>` + o_ln(`M${x - 2.6} ${y - 18.4}L${x + .4} ${y - 16.6}M${x + 9.8} ${y - 18.4}L${x + 6.8} ${y - 16.6}`, .4, .35) + hrt(x + 3.6, y - 17.4, 4.6, "#e8404c") + o_dot(x + 2, y - 19.4, 1.1, "#fff") + `<path d="M${x + 3.6} ${y - 25}V${y - 27.6}M${x + 2.3} ${y - 26.3}H${x + 4.9}M${x - 3} ${y - 9}V${y - 10.8}M${x - 3.9} ${y - 9.9}H${x - 2.1}" stroke="#ffd84d" stroke-width="1"/>`,
+    }),
   };
   // 饰品小工具：a_un 几个形状合成一块只描外圈，a_band 发箍，a_flower 小花，a_coin 金币，a_dot 豆豆眼，a_sp 不描边的小闪光
   const a_un = (sh, c, w = LW) => `<g fill="${LINE}" stroke="${LINE}" stroke-width="${w * 2}">${sh}</g><g fill="${c}" stroke="none">${sh}</g>`;
@@ -4901,8 +4951,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     // 12-08 同人致敬 初音耳麦：灰色方耳罩带葱绿灯，右边一支小麦克风伸到嘴边
     mikuset: both(`<path d="M24.4 50.2H32.4Q33.6 50.2 33.6 51.4V61.6Q33.6 62.8 32.4 62.8H24.4Q22.4 62.8 22.4 60.4V52.6Q22.4 50.2 24.4 50.2Z" fill="#2b2a36"/><rect x="24" y="52.2" width="6.6" height="8.6" rx="1.6" fill="#ff4f8b" stroke="none"/><path d="M26.2 54V59M28.4 54V59" stroke="#ffd0dc" stroke-width=".9" stroke-linecap="round"/><path d="M30.6 52.2H32.6" stroke="#ff4f8b" stroke-width=".8"/>`) + `<path d="M28 61Q29 72 48 74" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M28 61Q29 72 48 74" stroke="#2b2a36" stroke-width=".9" fill="none"/><ellipse cx="49" cy="74" rx="2.2" ry="1.7" fill="#2b2a36"/>`,
     // 12-08 v2 同人致敬 天依发饰：照官方立绘，两个发髻中间一朵蓝白小花，花心一颗碧玉；耳朵上一对蓝白耳机，左边一支小麦克风
-    tianyiorn: [-90, -28, -152].map((a) => `<ellipse cx="${(60 + 4.2 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(11 + 4.2 * Math.sin(a * Math.PI / 180)).toFixed(1)}" rx="2.6" ry="4.4" transform="rotate(${a + 90} ${(60 + 4.2 * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(11 + 4.2 * Math.sin(a * Math.PI / 180)).toFixed(1)})" fill="#5aa9f0"/>`).join("") + [32, 148].map((a) => `<ellipse cx="${(60 + 3.8 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(11 + 3.8 * Math.sin(a * Math.PI / 180)).toFixed(1)}" rx="2.2" ry="3.6" transform="rotate(${a + 90} ${(60 + 3.8 * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(11 + 3.8 * Math.sin(a * Math.PI / 180)).toFixed(1)})" fill="#f6f9ff"/>`).join("") + `<circle cx="60" cy="11" r="2.3" fill="#8fe0b0"/>`
-      + both(`<path d="M25.6 50.4H31.6Q33.6 50.4 33.6 52.4V60.6Q33.6 62.6 31.6 62.6H25.6Q23.4 62.6 23.4 60.4V52.6Q23.4 50.4 25.6 50.4Z" fill="#f6f9ff"/><path d="M23.6 54.4H33.4M23.6 58.6H33.4" stroke="#5aa9f0" stroke-width="1.6"/>`) + `<path d="M31 62.4Q34 70.4 43.6 72" stroke="${LINE}" stroke-width="1.6" fill="none"/><path d="M31 62.4Q34 70.4 43.6 72" stroke="#5aa9f0" stroke-width=".7" fill="none"/><circle cx="44.4" cy="72" r="1.2" fill="#5aa9f0"/>`,
+    tianyiorn: `<g transform="rotate(-12 60 11)">` + [[-150, 4.6, 2.7, 4.8], [-90, 4.8, 2.9, 5.2], [-30, 4.6, 2.7, 4.8]].map(([a, r, rx, ry]) => { const x = (60 + r * Math.cos(a * Math.PI / 180)).toFixed(1), y = (11 + r * Math.sin(a * Math.PI / 180)).toFixed(1); return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a + 90} ${x} ${y})" fill="#5aa9f0"/><ellipse cx="${x}" cy="${y}" rx="${(rx * .42).toFixed(1)}" ry="${(ry * .62).toFixed(1)}" transform="rotate(${a + 90} ${x} ${y})" fill="#8fc8f8" stroke="none"/>`; }).join("") + [42, 138].map((a) => { const x = (60 + 3.9 * Math.cos(a * Math.PI / 180)).toFixed(1), y = (11 + 3.9 * Math.sin(a * Math.PI / 180)).toFixed(1); return `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="3.8" transform="rotate(${a + 90} ${x} ${y})" fill="#f6f9ff"/><path d="M60 11L${x} ${y}" stroke="#8fc8f8" stroke-width=".6"/>`; }).join("") + `<circle cx="60" cy="11" r="2.2" fill="#8fe0b0"/>` + o_dot(59.3, 10.3, .6, "#e8fff4") + `</g>`
+      + both(`<ellipse cx="23.6" cy="56.4" rx="1.9" ry="3.2" fill="#d8d4f2"/><path d="M28.4 49.6Q33.6 49.6 33.8 56.4Q33.6 63.2 28.4 63.2Q23.4 63.2 23.2 56.4Q23.4 49.6 28.4 49.6Z" fill="#5aa9f0"/><ellipse cx="28.6" cy="56.4" rx="3.4" ry="4.8" fill="#f6f9ff"/><path d="M25.4 54.6H31.8M25.4 58.2H31.8" stroke="#5aa9f0" stroke-width="1.1"/>` + o_dot(27.4, 52.8, .6, "#fff")) + `<path d="M30.6 62.4Q33.6 70.6 43.6 72" stroke="${LINE}" stroke-width="1.4" fill="none"/><path d="M30.6 62.4Q33.6 70.6 43.6 72" stroke="#3d4058" stroke-width=".6" fill="none"/><ellipse cx="44.4" cy="72" rx="1.4" ry="1.1" fill="#3d4058"/>`,
     // 12-08 同人致敬 chiikawa
     chiikawa: `<g class="nn-bob">` + ck_un(`<circle cx="7.6" cy="86.6" r="3.3"/><circle cx="24.4" cy="86.6" r="3.3"/>` + ck_body, "#fffdfb") + ck_eye(11.8, 95.2) + ck_eye(20.2, 95.2) + ck_blush(9, 99) + ck_blush(23, 99) + `<path d="M15 98.8Q16 99.8 17 98.8" stroke="#3b3442" stroke-width=".7" fill="none"/></g>`,
     hachiware: `<g class="nn-bob"><path d="M27 107.6Q31.4 106.4 31 103Q28.6 103.6 26.4 105.4Z" fill="#86a9c6" stroke="#3b3442" stroke-width="1.4"/><path d="M6.4 89.4L6.2 79.8L13 85.6ZM25.6 89.4L25.8 79.8L19 85.6Z" fill="#86a9c6" stroke="#3b3442" stroke-width="1.5"/>` + ck_un(ck_body, "#fffdfb") + `<path d="M4.6 93.6C4.4 87.6 9 85.2 16 85.2C23 85.2 27.6 87.6 27.4 93.6Q24 91.6 20.6 92L16 88.6L11.4 92Q8 91.6 4.6 93.6Z" fill="#86a9c6" stroke="#3b3442" stroke-width="1.2"/><path d="M10 96.2Q11.6 94.6 13.2 96.2M18.8 96.2Q20.4 94.6 22 96.2" stroke="#2b2530" stroke-width=".8" fill="none"/>` + ck_blush(8.8, 99.4) + ck_blush(23.2, 99.4) + `<path d="M14.6 98.6Q15.3 99.6 16 98.8Q16.7 99.6 17.4 98.6" stroke="#3b3442" stroke-width=".65" fill="none"/><ellipse cx="16" cy="100.6" rx="1" ry="1.1" fill="#ffb8c6" stroke="#3b3442" stroke-width=".5"/></g>`,
@@ -4971,7 +5021,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const A = ACTS[act] || ACTS.idle, P = POSE[A.pose], u = "nn" + (++nnU), d = (DRESS[o.id] || DRESS.hoodie)(u);
     const L = armSvg(P.L, d, P.lHand), R0 = armSvg(P.R, d, P.rHand), R = P.wave ? `<g class="nn-wave">${R0}</g>` : R0;
     const fr = P.front || "", [face, brows] = faceSvg(A.face, u);
-    const item = P.item && d.item ? d.item(P.R[2][0], P.R[2][1]) : "";
+    const hi = accIds(accId).map(accOf).find((a) => a && a.itemOf), hiD = hi && DRESS[hi.itemOf] ? DRESS[hi.itemOf](u + "i") : null; // 二号 12-08：手上拿的从衣服拆出来单拿
+    const item = P.item && hiD && hiD.item ? hiD.item(P.R[2][0], P.R[2][1]) : "";
     const G = HAIR, hp = hairParts(hairOf(lk.hair), G, u);
     const ac = accIds(accId), at = (slot) => ac.filter((id) => accOf(id).slot === slot).map((id) => ACC_SVG[id] || "").join("");
     const ln = `stroke="${LINE}" stroke-width="${LW}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -5020,9 +5071,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   /* 商场：像换装游戏，上面试衣台，下面按分类点小格子；没买的点了先试穿，买过的点了直接换上。
      发色肤色眼睛免费换；典当只拿回三成（发型不能当） */
   let tryOn = null; // 现在选中的那件 { k: "w"|"h"|"a", id }
-  const CATS = [["衣服", "w"], ["发型", "h"], ["头饰", "head"], ["脸上", "face"], ["耳饰", "ear"], ["翅膀", "back"], ["尾巴", "tail"], ["身边", "side"], ["颜色", "c"]];
+  const CATS = [["衣服", "w"], ["发型", "h"], ["头饰", "head"], ["脸上", "face"], ["耳饰", "ear"], ["翅膀", "back"], ["尾巴", "tail"], ["身边", "side"], ["手持", "hand"], ["颜色", "c"]];
   const CAT_TIP = { w: "点一下试穿，喜欢再买；买过的点一下就换上", h: "买过的发型随时换回来", head: "头上戴一件", face: "脸上戴一件", ear: "耳朵上戴一件", back: "背后的翅膀", tail: "屁股后面的尾巴", side: "飘在身边的小东西", c: "发色、肤色、眼睛都免费换" };
-  const CROP = { h: "0 -2 120 130", head: "12 -4 96 88", face: "22 26 76 64", ear: "25 45 21 28", tail: "40 44 80 106", side: "0 44 80 106" };
+  const CROP = { h: "0 -2 120 130", head: "12 -4 96 88", face: "22 26 76 64", ear: "25 45 21 28", tail: "40 44 80 106", side: "0 44 80 106", hand: "66 64 38 50" };
   const catKind = (c) => (c === "w" || c === "h" ? c : "a");
   const catList = (c) => (c === "w" ? OUTFITS : c === "h" ? HAIRS : ACCS.filter((a) => a.slot === c));
   const shopList = (k) => (k === "w" ? OUTFITS : k === "h" ? HAIRS : ACCS);
@@ -5066,7 +5117,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   }
   // 三号 12-08 试衣台人像平常手放下，每隔一阵子随机挥一下；只重画人像
   let fitWaveNext = 0, fitWaveUntil = 0, fitWaveOn = false, fitArgs = null, fitSeen = 0;
-  function fitDraw() { const [o, trying, acc, look] = fitArgs; $("fitSvg").innerHTML = mascotSvg(o, trying ? "peace" : fitWaveOn ? "wave" : "idle", acc, look, true); }
+  function fitDraw() { const [o, trying, acc, look] = fitArgs; $("fitSvg").innerHTML = mascotSvg(o, trying ? (tryOn && tryOn.k === "a" && (accOf(tryOn.id) || {}).slot === "hand" ? "idle" : "peace") : fitWaveOn ? "wave" : "idle", acc, look, true); }
   function renderMall() {
     { const now = Date.now(); if (now - fitSeen > 1500) { fitWaveNext = now + 4000 + Math.random() * 6000; fitWaveUntil = 0; } fitSeen = now; // 刚进商场先手放下站着
       if (now > fitWaveNext) { fitWaveUntil = now + 2400; fitWaveNext = now + 9000 + Math.random() * 9000; } const w = now < fitWaveUntil; if (w !== fitWaveOn) { fitWaveOn = w; if (fitArgs && !fitArgs[1]) fitDraw(); } }
