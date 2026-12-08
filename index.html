@@ -1632,6 +1632,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       <div class="acct" id="acctBox">
         <div class="acct-row"><span class="small">我的帐号码（换设备登录用）</span><b class="num acct-code" id="acctCode"></b><button class="btn" id="acctCopy" type="button">复制</button></div>
         <p class="small" id="acctNote">换手机、换电脑输入帐号码，就能登回这个号</p>
+        <p class="small" id="fanCredit">同人致敬，免费无收益<br>初音ミク © Crypton Future Media, INC. www.piapro.net<br>洛天依 © 上海禾念<br>ちいかわ © nagano</p>
         <div class="acct-row"><span class="small acct-lb">换号</span><input class="txt-in" id="acctIn" placeholder="别的号的帐号码 12 位" maxlength="20" autocomplete="off" autocapitalize="characters" aria-label="别的号的帐号码"><button class="btn gold" id="acctLogin" type="button">登录</button></div>
       </div>
     </div>
@@ -3612,6 +3613,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "punk", name: "暗夜朋克", price: 1.38e5, ds: "骷髅背心配铆钉皮带，酷女孩专用" },
     { id: "cyber", name: "赛博战衣", price: 1.4e5, ds: "霓虹灯下的夜班交易员" },
     { id: "queen", name: "霓虹女王礼装", price: 1.49e5, ds: "霓虹女王的披风，站上榜首时穿" },
+    // 12-08 同人致敬，免费无收益
+    { id: "miku", name: "初音未来同款", price: 1.45e5, ds: "灰色无袖配葱绿领带，上台就唱" },
+    { id: "tianyi", name: "洛天依同款", price: 1.45e5, ds: "天依蓝配水波纹，腰上挂个中国结" },
   ];
   const ACCS = [
     { id: "ribbon", slot: "head", name: "大红蝴蝶结", price: 8e3, ds: "绑在头顶，开门红" },
@@ -3674,6 +3678,69 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "lantern", slot: "side", name: "红灯笼", price: 4.8e4, ds: "过年挂一盏，红红火火" },
     { id: "bullpal", slot: "side", name: "小牛跟班", price: 6e4, ds: "牛市小牛，一直往上冲" },
     { id: "moneybag", slot: "side", name: "钱袋子", price: 8.8e4, ds: "鼓鼓的，看着就安心" },
+    // 12-08 饰品扩充：耳饰、脸上、尾巴、翅膀、身边各补到 20 款
+    { id: "cherryear", slot: "ear", name: "樱桃耳坠", price: 5e3, ds: "两颗小樱桃，一晃一晃" },
+    { id: "moonear", slot: "ear", name: "月亮耳坠", price: 7e3, ds: "弯弯的小月亮" },
+    { id: "ribbonear", slot: "ear", name: "蝴蝶结耳夹", price: 3e3, ds: "粉粉的小蝴蝶结" },
+    { id: "tasselear", slot: "ear", name: "流苏耳坠", price: 1e4, ds: "走起路来会飘" },
+    { id: "featherear", slot: "ear", name: "羽毛耳坠", price: 1.4e4, ds: "轻飘飘的蓝羽毛" },
+    { id: "cloverear", slot: "ear", name: "四叶草耳钉", price: 8e3, ds: "听说能带来好运" },
+    { id: "strawear", slot: "ear", name: "草莓耳坠", price: 4.5e3, ds: "看着就很甜" },
+    { id: "dropear", slot: "ear", name: "水滴耳坠", price: 2e4, ds: "亮晶晶的蓝宝石" },
+    { id: "bellear", slot: "ear", name: "铃铛耳坠", price: 9e3, ds: "一走路就叮叮当当" },
+    { id: "flowerear", slot: "ear", name: "小花耳钉", price: 2.5e3, ds: "耳朵上开了一朵花" },
+    { id: "shellear", slot: "ear", name: "贝壳耳坠", price: 1.1e4, ds: "从海边捡来的" },
+    { id: "diamondear", slot: "ear", name: "钻石耳钉", price: 3.2e4, ds: "闪得别人睁不开眼" },
+    { id: "coinear", slot: "ear", name: "金币耳坠", price: 1.8e4, ds: "耳朵上也要挂着钱" },
+    { id: "candyear", slot: "ear", name: "糖果耳坠", price: 3.5e3, ds: "不能吃的糖" },
+    { id: "klineear", slot: "ear", name: "阳线耳坠", price: 2.8e4, ds: "一根红红的阳线，天天涨" },
+    { id: "freckles", slot: "face", name: "小雀斑", price: 2e3, ds: "晒过太阳的小脸" },
+    { id: "bubblegum", slot: "face", name: "泡泡糖", price: 3.5e3, ds: "吹一个大泡泡" },
+    { id: "lollipop", slot: "face", name: "棒棒糖", price: 4.5e3, ds: "叼着糖看K线" },
+    { id: "bearsticker", slot: "face", name: "小熊贴纸", price: 5e3, ds: "贴在脸上的小熊" },
+    { id: "facepaint", slot: "face", name: "彩虹脸彩", price: 9e3, ds: "脸上画一道小彩虹" },
+    { id: "squareglasses", slot: "face", name: "方框眼镜", price: 1e4, ds: "盯盘的时候显得很专业" },
+    { id: "sleepmask", slot: "face", name: "睡眠眼罩", price: 1.2e4, ds: "推到头上，醒了再盯盘" },
+    { id: "starglasses", slot: "face", name: "星星眼镜", price: 3.2e4, ds: "看什么都闪闪发光" },
+    { id: "goggles", slot: "face", name: "潜水镜", price: 3.8e4, ds: "准备抄底，先潜下去" },
+    { id: "masquerade", slot: "face", name: "舞会面具", price: 5.2e4, ds: "神秘的大户" },
+    { id: "mousetail", slot: "tail", name: "小鼠尾巴", price: 3e3, ds: "细细长长，尖上一颗心" },
+    { id: "puppytail", slot: "tail", name: "小狗尾巴", price: 1.2e4, ds: "开心就摇个不停" },
+    { id: "kitetail", slot: "tail", name: "风筝尾巴", price: 1.6e4, ds: "拖着一只小风筝" },
+    { id: "liontail", slot: "tail", name: "狮子尾巴", price: 2.2e4, ds: "尾巴尖一撮毛" },
+    { id: "cloudtail", slot: "tail", name: "云朵尾巴", price: 3e4, ds: "软乎乎的一串云" },
+    { id: "dinotail", slot: "tail", name: "小恐龙尾巴", price: 4.6e4, ds: "胖胖的，背上一排小圆刺" },
+    { id: "startail", slot: "tail", name: "流星尾巴", price: 5.5e4, ds: "拖着一颗流星许愿" },
+    { id: "rainbowtail", slot: "tail", name: "彩虹尾巴", price: 6.8e4, ds: "雨过天晴" },
+    { id: "mermaid", slot: "tail", name: "人鱼尾鳍", price: 7.2e4, ds: "会游泳的尾巴" },
+    { id: "peacock", slot: "tail", name: "孔雀尾羽", price: 9.4e4, ds: "开屏了" },
+    { id: "chickwing", slot: "back", name: "小鸡翅膀", price: 1e4, ds: "小小的，飞不起来" },
+    { id: "bubblewing", slot: "back", name: "泡泡翅膀", price: 1.8e4, ds: "一碰就破，小心点" },
+    { id: "heartwing", slot: "back", name: "爱心翅膀", price: 2.2e4, ds: "背着两颗大爱心" },
+    { id: "leafwing", slot: "back", name: "叶子翅膀", price: 2.6e4, ds: "春天长出来的" },
+    { id: "petalwing", slot: "back", name: "花瓣翅膀", price: 3.6e4, ds: "樱花瓣做的" },
+    { id: "paperwing", slot: "back", name: "纸鹤翅膀", price: 4.2e4, ds: "用研报折的" },
+    { id: "cloudwing", slot: "back", name: "云朵翅膀", price: 4.6e4, ds: "软软的，靠着也舒服" },
+    { id: "starwing", slot: "back", name: "星星翅膀", price: 6e4, ds: "晚上会发光" },
+    { id: "rainbowwing", slot: "back", name: "彩虹翅膀", price: 7.8e4, ds: "七种颜色的羽毛" },
+    { id: "moonwing", slot: "back", name: "月亮翅膀", price: 9.6e4, ds: "挂着小星星的弯月亮" },
+    { id: "paperplane", slot: "side", name: "纸飞机", price: 6e3, ds: "带着好消息飞来" },
+    { id: "cloudpal", slot: "side", name: "小云朵", price: 8e3, ds: "跟着你飘来飘去" },
+    { id: "slime", slot: "side", name: "果冻史莱姆", price: 1.2e4, ds: "Q弹的，戳一下会抖" },
+    { id: "honeybee", slot: "side", name: "小蜜蜂", price: 1.4e4, ds: "嗡嗡嗡，勤劳的打工蜂" },
+    { id: "bunnypal", slot: "side", name: "小兔子", price: 1.6e4, ds: "竖着长耳朵听消息" },
+    { id: "mushroom", slot: "side", name: "蘑菇精灵", price: 2.2e4, ds: "不能吃，是朋友" },
+    { id: "octopus", slot: "side", name: "小章鱼", price: 2.6e4, ds: "好多只手一起盯盘" },
+    { id: "penguinpal", slot: "side", name: "小企鹅", price: 3.2e4, ds: "围着围巾，熊市也不怕冷" },
+    { id: "piggybank", slot: "side", name: "小猪存钱罐", price: 5.2e4, ds: "存一点是一点" },
+    { id: "luckycat", slot: "side", name: "招财猫", price: 9.6e4, ds: "一直招手，财源滚滚" },
+    // 12-08 同人致敬：初音耳麦、天依发饰、chiikawa 四只
+    { id: "mikuset", slot: "head", name: "初音耳麦", price: 3.9e4, ds: "灰色耳机配一支小麦克风" },
+    { id: "tianyiorn", slot: "head", name: "天依发饰", price: 3.9e4, ds: "天依蓝发带系着一块碧玉" },
+    { id: "chiikawa", slot: "side", name: "吉伊", price: 5.6e4, ds: "小小的，很努力" },
+    { id: "hachiware", slot: "side", name: "小八", price: 5.8e4, ds: "一直笑眯眯的" },
+    { id: "usagi", slot: "side", name: "乌萨奇", price: 6.2e4, ds: "突然就会大叫一声" },
+    { id: "momonga", slot: "side", name: "小飞鼠", price: 6.4e4, ds: "披着小披风，很会撒娇" },
   ].sort((a, b) => a.price - b.price);
   // 三号 12-08 倦猫「把衣服头上配件和衣服拆开卖」：衣服自带的头饰拆成头上饰品另外卖，衣服原价不动，头饰按衣服原价两成
   const HAT_SPLIT = {
@@ -3724,6 +3791,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "ponycurl", name: "卷卷高马尾", price: 5.5e4, ds: "高高扎起再烫卷", back: "short", sides: "short", bangs: "side", x: ["ponyCurl"], ahoge: 0 },
     { id: "twinlong", name: "落地双马尾", price: 7e4, ds: "长到快拖地，偶像同款", back: "bob", sides: "locks", bangs: "zig", x: ["twinLong"] },
     { id: "punk", name: "朋克短发", price: 4.2e4, ds: "刘海盖住一只眼，侧边扎个小马尾", back: "punk", sides: "punk", bangs: "punk", x: ["punkTail"], ahoge: 0 },
+    { id: "mikutails", name: "初音落地双马尾", price: 7.5e4, ds: "葱绿色，黑色发圈扎得高高的", back: "bob", sides: "locks", bangs: "zig", x: ["mikuTails"], ahoge: 0, hc: "miku" },
+    { id: "tianyibraid", name: "天依双侧长辫", price: 7.5e4, ds: "灰色长辫垂在两边，扎着天依蓝发带", back: "shoulder", sides: "short", bangs: "zig", x: ["tianyiBraids"], ahoge: 0, hc: "tianyi" },
   ].sort((a, b) => a.price - b.price);
   // 颜色免费换：发色 [渐变上, 渐变下, 主色, 暗色, 亮色]、肤色 [主, 暗]、眼睛 [上, 中, 下]
   // 12-07 倦猫「发色太少了，发色和瞳孔颜色都多一点」：发色 24 种、瞳色 19 种，旧 id 都在
@@ -3748,6 +3817,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "lime", name: "草绿", c: ["#8dc63f", "#8dc63f", "#8dc63f", "#60872b", "#dfefc9"] },
     { id: "emerald", name: "翠绿", c: ["#22a75b", "#22a75b", "#22a75b", "#17723e", "#c1e6d1"] },
     { id: "mint", name: "薄荷绿", c: ["#b2eed6", "#b2eed6", "#b2eed6", "#62b896", "#eafbf3"] },
+    { id: "miku", name: "初音葱绿", c: ["#5fd2c6", "#5fd2c6", "#5fd2c6", "#2f9990", "#d2f4f0"] },
     { id: "forest", name: "抹茶绿", c: ["#86b49a", "#86b49a", "#86b49a", "#4c7c64", "#d8ece2"] },
     { id: "olive", name: "橄榄绿", c: ["#7d8b2c", "#7d8b2c", "#7d8b2c", "#555f1e", "#dbdfc4"] },
     { id: "darkgreen", name: "深绿", c: ["#22603c", "#22603c", "#22603c", "#174129", "#c1d2c8"] },
@@ -3772,6 +3842,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "ash", name: "亚麻灰", c: ["#d8ccb8", "#d8ccb8", "#d8ccb8", "#9c8c72", "#f6f1e8"] },
     { id: "silver", name: "银白", c: ["#eef0f8", "#eef0f8", "#eef0f8", "#a4a8c2", "#ffffff"] },
     { id: "gray", name: "烟灰", c: ["#aeacb8", "#aeacb8", "#aeacb8", "#6e6c7a", "#e8e7ee"] },
+    { id: "tianyi", name: "天依灰", c: ["#bfc3d2", "#bfc3d2", "#bfc3d2", "#7c8298", "#eef0f6"] },
     { id: "black", name: "乌黑", c: ["#3c3346", "#3c3346", "#3c3346", "#241d2c", "#7c7090"] },
   ];
   const SKINS = [
@@ -3822,6 +3893,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const outfitOf = (id) => OUTFITS.find((o) => o.id === id) || OUTFITS[0];
   const accOf = (id) => ACCS.find((o) => o.id === id);
   const hairOf = (id) => HAIRS.find((h) => h.id === id) || HAIRS[0];
+  // 12-08 cos 发型带推荐发色：试穿、换上、商场格子先用推荐色，之后发色照样随便换
+  const hairLook = (id) => { const h = hairOf(id); return h.hc ? { ...lookOf(), hair: id, hc: h.hc } : { ...lookOf(), hair: id }; };
   // 同一个部位只戴一件：戴新的就把同部位的换下来
   const withAcc = (s, id) => { const a = accOf(id); if (!a) return accIds(s).join(","); return [...accIds(s).filter((x) => accOf(x).slot !== a.slot), id].join(","); };
   const withoutAcc = (s, id) => accIds(s).filter((x) => x !== id).join(",");
@@ -3963,6 +4036,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     twinCurl: { d: (G) => both(h_curls([[24, 36, 8.5], [16, 50, 8.5], [19, 65, 8], [13, 79, 7.5], [18, 93, 7], [12, 106, 6.2], [16, 118, 5.4], [12, 128, 4.4]], G) + tie(33, 31, 3)) },
     ponyCurl: { d: (G) => h_curls([[84, 17, 7.5], [96, 22, 8.5], [102, 36, 8.5], [97, 50, 8], [103, 63, 7.5], [97, 76, 7], [102, 88, 6], [97, 99, 5]], G) + tie(76, 21, 3) },
     lowBuns: { d: (G) => both(`<circle cx="27" cy="71" r="9.5" fill="${G}"/>` + strand("M21 69Q27 61 33 68Q29 75 24 72", .4) + tie(34, 63, 2.4)) },
+    // 12-08 初音：高高扎起的葱绿落地双马尾，黑色方发圈带一条葱绿光
+    mikuTails: { d: (G) => both(`<path d="M35 27C10 18 -1 46 3 78C5.6 98 1 112 4 126C6 136 3 144 7 152Q11 146 13 143Q15 149 19 152Q16.6 143 17.4 136C18.4 126 14 116 17 104C20 92 22 82 22 72C22 58 26 44 37 36Z" fill="${G}"/>` + strand("M12 48Q6 74 9 98Q7 120 10 140M20 44Q15 66 16 86Q17 104 14 122", .26) + `<g transform="rotate(-32 32 30)"><rect x="26.6" y="25.4" width="10.8" height="8" rx="1.6" fill="#3f3b4c"/><path d="M28.4 29.4H35.6" stroke="#7fe6dc" stroke-width="1.2" stroke-linecap="round"/></g>`) },
+    // 12-08 天依：两条灰色长辫从耳后垂到胸前，扎天依蓝发带，辫尾小碧玉珠
+    tianyiBraids: { front: true, d: (G) => both([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `<ellipse cx="${(32.6 + i * .35).toFixed(2)}" cy="${(64 + i * 6.8).toFixed(1)}" rx="${(5 - i * .2).toFixed(2)}" ry="4.4" fill="${G}"/>`).join("") + `<path d="M32.2 129.6L29.6 137L33.6 133.6L36.2 138.2L36.4 129.6Z" fill="#8fd6ff"/><rect x="31.2" y="127" width="6.6" height="3.4" rx="1.4" fill="#8fd6ff"/><circle cx="34.6" cy="140.6" r="1.7" fill="#9ee6c4"/><rect x="28.2" y="64.6" width="8.6" height="3" rx="1.3" fill="#8fd6ff"/>`) },
   };
   // 盖在眉毛上面的刘海：朋克短发从左边分线，一大片斜斜扫过去盖住右眼，左边短短两撮，别两根银发夹，头顶两道亮蓝光泽
   const HAIR_OVER = {
@@ -4045,6 +4122,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (k === "short") { const W = (t) => 9.4 + 4.6 * t / .34; s = tube(LINE, 6.6 + O * 2, 18, 100) + s + tube(SKIN, 6.6, 0, 100) + open(0, .34, W, d.sleeve) + (d.cuff ? shut(.27, .34, W, d.cuff) : ""); }
     else if (k === "puff") { const W = (t) => 8.6 + 5.2 * Math.sin(Math.PI * Math.min(t / .72, 1) * .82), C = () => 7.8; s += open(0, .72, W, d.sleeve) + shut(.7, .89, C, cc) + ribs(.7, .89, C, [-.22, .22]); }
     else if (k === "bell") { const W = (t) => 8.6 + 7.4 * Math.pow(t / .86, 1.7); s += open(0, .86, W, d.sleeve) + (d.cuff ? shut(.77, .86, W, d.cuff) : ""); }
+    else if (k === "detach") { const W = (t) => 9.4 + 6.4 * Math.pow(Math.max(0, t - .42) / .46, 1.3); s = tube(LINE, 6.6 + O * 2, 14, 100) + s + tube(SKIN, 6.6, 0, 100) + shut(.42, .88, W, d.sleeve) + shut(.81, .88, W, cc) + shut(.42, .47, W, cc); }
     else { const W = (t) => 9 + 5.4 * t / .78, C = () => 11.2; s += open(0, .78, W, d.sleeve) + shut(.77, .95, C, cc) + ribs(.77, .95, C, [-.27, 0, .27]); }
     if (d.band && k !== "short") s += shut(.3, .38, (t) => (k === "bell" ? 8.6 + 7.4 * Math.pow(t / .86, 1.7) : k === "puff" ? 8.6 + 5.2 * Math.sin(Math.PI * t / .72 * .82) : 9 + 4.6 * t / .72), d.band);
     return `<g>${s}</g>`;
@@ -4294,6 +4372,26 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       sleeve: "#7a7294", cuff: "#9fe8f2", slv: "sweat",
       hat: `<path d="M27.5 54Q27 16 60 14Q93 16 92.5 54" stroke="#857c9e" stroke-width="2.6" fill="none"/><rect x="23" y="49" width="9" height="14" rx="3" fill="#7d7398"/><rect x="88" y="49" width="9" height="14" rx="3" fill="#7d7398"/><path d="M27.5 52V60M92.5 52V60" stroke="#9fe8f2" stroke-width="1.4"/><path d="M92 62Q90 73 74 74.5" stroke="#9fe8f2" stroke-width="1.1" fill="none"/><circle cx="73.5" cy="74.5" r="1.5" fill="#ffb3d0"/>`,
     }),
+    // 12-08 同人致敬 初音未来同款：灰色无袖上衣、葱绿领带、黑色百褶裙葱绿边、黑袖套、黑色长靴
+    miku: (u) => ({
+      legs: leg(SKIN) + o_boot("#4a4658", 121.4, "#7fe6dc"),
+      body: o_aline("#4a4658", 106, 121.6, 25, 44) + `<path d="M36.6 119.4Q60 124.6 83.4 119.4" stroke="#7fe6dc" stroke-width="1.5" fill="none"/>` + o_ln("M48 108L41 122M54 108L51 124M66 108L69 124M72 108L79 122", .6, .3)
+        + o_top("#dfe1ea", 108.4, 20.4) + `<path d="M52 83.4Q60 89 68 83.4" stroke="#7fe6dc" stroke-width="1.4" fill="none"/>` + `<path d="M43.4 88.6L45 87.2M76.6 88.6L75 87.2" stroke="#7fe6dc" stroke-width="1.6"/>`
+        + `<path d="M57.6 89.4H62.4L61.2 92.4H58.8Z" fill="#7fe6dc"/><path d="M58.8 92.2H61.2L62.8 105.6L60 108.6L57.2 105.6Z" fill="#7fe6dc"/>` + o_ln("M60 93V106.6", .5, .35)
+        + o_band(104.4, "#4a4658", 2.4, 41.6, 78.4),
+      sleeve: "#4a4658", cuff: "#7fe6dc", slv: "detach",
+    }),
+    // 12-08 同人致敬 洛天依同款：白色斜襟上衣天依蓝立领、颈上碧玉、天依蓝裙子白色水波纹、腰间中国结、白袜天依蓝鞋
+    tianyi: (u) => ({
+      legs: leg(SKIN) + leg("#fff", 126) + o_mj("#8fd6ff", "#fff", "bow"),
+      body: o_aline("#8fd6ff", 105.6, 123, 26, 44, "#5fbdf0") + `<path d="M36 119.4q2.4 -2.8 4.8 0t4.8 0t4.8 0t4.8 0t4.8 0t4.8 0t4.8 0t4.8 0t4.8 0t4.8 0" stroke="#fff" stroke-width="1.2" fill="none"/><path d="M44 113q2.2 -2.4 4.4 0t4.4 0M64 115q2.2 -2.4 4.4 0t4.4 0" stroke="#e6f6ff" stroke-width="1" fill="none"/>`
+        + o_top("#f6f9ff", 107.6, 21) + `<path d="M51.6 82.4Q60 86 68.4 82.4L67.8 86.6Q60 90 52.2 86.6Z" fill="#8fd6ff"/><path d="M60 88.6Q67 92.4 75.6 90" stroke="#8fd6ff" stroke-width="1.5" fill="none"/>`
+        + [[66, 91.4], [71, 90.6]].map(([x, y]) => `<path d="M${x - 2} ${y}H${x + 2}" stroke="#5fbdf0" stroke-width="1.3" stroke-linecap="round"/>` + o_dot(x + 2.6, y, .7, "#5fbdf0")).join("")
+        + `<path d="M60 88.6V92" stroke="#9ee6c4" stroke-width=".8"/><circle cx="60" cy="94" r="2.3" fill="#9ee6c4"/><circle cx="60" cy="94" r=".8" fill="#f6f9ff" stroke="none"/>`
+        + o_band(103.2, "#5fbdf0", 2.6, 42.4, 77.6)
+        + `<path d="M48.4 105.6L51 108.2L48.4 110.8L45.8 108.2Z" fill="#ff9fab"/><path d="M48.4 107.2L49.4 108.2L48.4 109.2L47.4 108.2Z" fill="#ffd0d6" stroke="none"/><path d="M48.4 110.8V112.4" stroke="#ff9fab" stroke-width="1.2"/><path d="M47.2 112.4L46.6 119M48.4 112.4V119.6M49.6 112.4L50.2 119" stroke="#ff9fab" stroke-width=".9"/>`,
+      sleeve: "#f6f9ff", cuff: "#8fd6ff", slv: "bell",
+    }),
   };
   // 饰品小工具：a_un 几个形状合成一块只描外圈，a_band 发箍，a_flower 小花，a_coin 金币，a_dot 豆豆眼，a_sp 不描边的小闪光
   const a_un = (sh, c, w = LW) => `<g fill="${LINE}" stroke="${LINE}" stroke-width="${w * 2}">${sh}</g><g fill="${c}" stroke="none">${sh}</g>`;
@@ -4313,6 +4411,15 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const A_CAPS = new Set(["beret", "bearears", "h_bear", "h_raincoat", "h_beach", "h_detective", "h_cowgirl", "h_witch"]);
   const a_bow2 = (x, y, s, c, c2) => both(`<path d="M${x - 1 * s} ${y + s}L${x - 7.6 * s} ${y + 11 * s}L${x - 4.8 * s} ${y + 10.2 * s}L${x - 3.8 * s} ${y + 13 * s}L${x + 1.2 * s} ${y + 2.4 * s}Z" fill="${c}"/><path d="M${x} ${y}Q${x - 10 * s} ${y - 9.6 * s} ${x - 11.4 * s} ${y - 1.4 * s}Q${x - 10.6 * s} ${y + 7 * s} ${x} ${y}Z" fill="${c}"/><path d="M${x - 1.2 * s} ${y - .4 * s}Q${x - 6.6 * s} ${y - 5.6 * s} ${x - 7.6 * s} ${y - 1 * s}Q${x - 7 * s} ${y + 3.6 * s} ${x - 1.2 * s} ${y + .4 * s}Z" fill="${c2}" stroke="none"/>`) + `<ellipse cx="${x}" cy="${y}" rx="${2.4 * s}" ry="${2.8 * s}" fill="${c}"/>`;
   const a_bell = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe7a0"/><path d="M${x - r * .7} ${y - r * .1}H${x + r * .7}" stroke-width=".6" fill="none"/><circle cx="${x}" cy="${y + r * .45}" r="${(r * .22).toFixed(2)}" fill="${LINE}" stroke="none"/>`;
+  // 12-08 饰品扩充：a_hook 耳垂上的小金扣加一段挂钩
+  // a_wk 新翅膀在 a_wing 里再以根部 (54,96) 放大 k 倍，跟原有翅膀一样大
+  const a_wk = (s, k) => a_wing(`<g transform="translate(54 96) scale(${k}) translate(-54 -96)" stroke-width="${(LW / 0.95 / k).toFixed(2)}">${s}</g>`);
+  const a_hook = (y2) => `<path d="M31.4 64.2V${y2}" stroke="#d9c58a" stroke-width=".7" fill="none"/><circle cx="31.4" cy="64.2" r=".8" fill="#ffe7a0" stroke-width=".5"/>`;
+  // 12-08 chiikawa 四只：同一个圆滚滚身体，粗一点的深色描边，手绘感
+  const ck_un = (sh, c) => `<g fill="#3b3442" stroke="#3b3442" stroke-width="3">${sh}</g><g fill="${c}" stroke="none">${sh}</g>`;
+  const ck_body = `<ellipse cx="16" cy="95.4" rx="11.6" ry="10.2"/><ellipse cx="16" cy="105.6" rx="8.8" ry="6.6"/><ellipse cx="11.6" cy="111.6" rx="2.7" ry="2"/><ellipse cx="20.4" cy="111.6" rx="2.7" ry="2"/><ellipse cx="6.6" cy="104.4" rx="2.5" ry="1.8" transform="rotate(-32 6.6 104.4)"/><ellipse cx="25.4" cy="104.4" rx="2.5" ry="1.8" transform="rotate(32 25.4 104.4)"/>`;
+  const ck_blush = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.5" ry="1.5" fill="#ffb8c6" stroke="none"/><path d="M${x - 1.2} ${y - .7}L${x - 1.6} ${y + .7}M${x} ${y - .7}L${x - .4} ${y + .7}M${x + 1.2} ${y - .7}L${x + .8} ${y + .7}" stroke="#3b3442" stroke-width=".45"/>`;
+  const ck_eye = (x, y, r = 1) => `<ellipse cx="${x}" cy="${y}" rx="${r * .85}" ry="${r * 1.2}" fill="#2b2530" stroke="none"/><circle cx="${x + r * .25}" cy="${y - r * .45}" r="${r * .32}" fill="#fff" stroke="none"/>`;
   const ACC_SVG = {
     // 耳饰：挂在耳垂上（露耳的发型看得到耳朵，其他发型挂在鬓发上），十字耳坠照原画只戴一边
     crossear: `<path d="M31.4 64.6V67.4" stroke="#4a4658" stroke-width=".6" fill="none"/><circle cx="31.4" cy="64.2" r="1.1" fill="#2e2a38" stroke-width=".5"/><path d="M30.8 67.2H32V69H33.8V70.2H32V75H30.8V70.2H29V69H30.8Z" fill="#8c88a0" stroke-width=".55"/><path d="M31.4 67.8V74.2" stroke="#d4d2e0" stroke-width=".35" fill="none"/>`,
@@ -4375,6 +4482,75 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     lantern: `<g class="nn-bob"><path d="M16 79.6V84.4" stroke-width=".9"/><ellipse cx="16" cy="95" rx="10.8" ry="9.6" fill="#ffb0b8"/><path d="M9.6 87.6Q6.4 95 9.6 102.4M22.4 87.6Q25.6 95 22.4 102.4" stroke="#ffd9dc" stroke-width="1" fill="none"/><rect x="11" y="84.2" width="10" height="2.8" rx="1" fill="#ffe7a0"/><rect x="11" y="103" width="10" height="2.8" rx="1" fill="#ffe7a0"/><path d="M14.4 105.8V112.4M16 105.8V113.4M17.6 105.8V112.4" stroke="#f2c96a" stroke-width=".9"/>${a_dot(13, 94.4, 1.1)}${a_dot(19, 94.4, 1.1)}<path d="M15 97Q16 98 17 97" stroke-width=".7" fill="none"/><g stroke="none" fill="#ff8fa3" opacity=".55"><ellipse cx="11" cy="97" rx="1.6" ry=".9"/><ellipse cx="21" cy="97" rx="1.6" ry=".9"/></g></g>`,
     bullpal: `<g class="nn-bob">` + a_un(`<ellipse cx="16" cy="106" rx="6.4" ry="5"/>`, "#ffb8b0") + `<path d="M7.6 86Q2.4 80 4 75Q7 80 10.6 83ZM24.4 86Q29.6 80 28 75Q25 80 21.4 83Z" fill="#fff4d6"/><path d="M6 90L1.4 91.6L6 93.6ZM26 90L30.6 91.6L26 93.6Z" fill="#ffb8b0"/><ellipse cx="16" cy="93" rx="10.4" ry="9" fill="#ffb8b0"/><ellipse cx="16" cy="97.8" rx="6" ry="3.6" fill="#ffe0dc"/><g stroke="none" fill="#c98a8a"><circle cx="14" cy="97.8" r=".8"/><circle cx="18" cy="97.8" r=".8"/></g>${a_dot(12.2, 91.4, 1.15)}${a_dot(19.8, 91.4, 1.15)}<g stroke="none" fill="#ff9fb4" opacity=".6"><ellipse cx="9.6" cy="94.6" rx="1.6" ry=".9"/><ellipse cx="22.4" cy="94.6" rx="1.6" ry=".9"/></g><path d="M2.4 82V74.6M-.2 77.2L2.4 74.6L5 77.2" stroke="${LINE}" stroke-width="2.8" fill="none"/><path d="M2.4 82V74.6M-.2 77.2L2.4 74.6L5 77.2" stroke="#ff9fb4" stroke-width="1.2" fill="none"/></g>`,
     moneybag: `<g class="nn-bob"><path d="M12 99C3 103 3 118 16 118C29 118 29 103 20 99Z" fill="#ffe7a0"/><path d="M11.6 97.4Q16 100.4 20.4 97.4L18.6 93Q16 95 13.4 93Z" fill="#ffe7a0"/><path d="M11.4 99Q16 101.2 20.6 99" stroke="#ffb3d1" stroke-width="2" fill="none"/>${a_dot(12.6, 107, 1.1)}${a_dot(19.4, 107, 1.1)}<path d="M15 109.4Q16 110.4 17 109.4" stroke-width=".7" fill="none"/><g stroke="none" fill="#ffc4a8"><ellipse cx="10.6" cy="109.6" rx="1.6" ry=".9"/><ellipse cx="21.4" cy="109.6" rx="1.6" ry=".9"/></g><path d="M13.6 112.6L16 115L18.4 112.6M16 115V117M14.2 115.6H17.8" stroke-width=".7" fill="none"/></g>` + a_coin(27.6, 114, 3) + a_coin(4, 116.6, 2.4),
+    // 12-08 饰品扩充：耳饰
+    cherryear: both(`<path d="M31.4 64.4Q30.8 67 29.8 68.6M31.4 64.4Q32.2 67.2 33.1 69.2" stroke="#7cbf6a" stroke-width=".7" fill="none"/><path d="M31.4 64.4Q33.6 63 34.8 64.4Q33.2 65.8 31.4 64.4Z" fill="#c4ecb4" stroke-width=".5"/><g stroke-width=".6"><circle cx="29.6" cy="69.9" r="1.9" fill="#ff8fa3"/><circle cx="33.3" cy="70.5" r="1.9" fill="#ff8fa3"/></g><g fill="#fff" stroke="none"><circle cx="29" cy="69.3" r=".5"/><circle cx="32.7" cy="69.9" r=".5"/></g>`),
+    moonear: both(a_hook(66) + `<path d="M32.3 66.2A2.7 2.7 0 1 0 33.9 70A2.1 2.1 0 1 1 32.3 66.2Z" fill="#fff1a8" stroke-width=".55"/>` + a_sp(34.2, 66.6, .9, "#fff1a8")),
+    ribbonear: both(`<path d="M31 65.6L29.2 69.8L30.4 69.4L31 70.4L31.8 66Z" fill="#ff9fbf" stroke-width=".5"/><path d="M31.8 65.6L33.6 69.8L32.4 69.4L31.8 70.4L31 66Z" fill="#ff9fbf" stroke-width=".5"/><g stroke-width=".55">${bow(31.4, 65.2, .3, "#ffb3d1")}</g><circle cx="31.4" cy="65.2" r=".8" fill="#ffb3d1" stroke-width=".5"/>`),
+    tasselear: both(a_hook(65.6) + `<path d="M30.4 67.2L29.4 74H33.4L32.4 67.2Z" fill="#ff9fb4" stroke-width=".55"/><path d="M30.6 68.6L30.2 73.6M31.4 68.6V73.6M32.2 68.6L32.6 73.6" stroke="#ffd3de" stroke-width=".4" fill="none"/><rect x="30" y="66" width="2.8" height="1.6" rx=".7" fill="#ffe7a0" stroke-width=".5"/>`),
+    featherear: both(a_hook(65.4) + `<path d="M31.4 66Q34.4 69.4 31.8 75Q28.4 70.4 31.4 66Z" fill="#d6ecff" stroke-width=".55"/><path d="M31.5 66.6Q32 70.8 31.6 76.2" stroke="#8fb4d8" stroke-width=".45" fill="none"/><path d="M31.7 69.4L33.2 68.6M31.8 71.6L33.4 70.8M31.6 70L29.9 69.2M31.6 72.2L30.1 71.6" stroke="#fff" stroke-width=".4" fill="none"/><circle cx="31.4" cy="65.8" r=".7" fill="#ffe7a0" stroke-width=".45"/>`),
+    cloverear: both(`<path d="M31.4 66L32.6 68.6" stroke="#7cbf6a" stroke-width=".6" fill="none"/>` + a_un(`<circle cx="30.3" cy="64.7" r="1.2"/><circle cx="32.5" cy="64.7" r="1.2"/><circle cx="30.3" cy="66.9" r="1.2"/><circle cx="32.5" cy="66.9" r="1.2"/>`, "#b8e6a6", .5) + `<circle cx="31.4" cy="65.8" r=".45" fill="#fff" stroke="none"/>`),
+    strawear: both(a_hook(65.8) + `<path d="M29.1 67.6Q31.4 66.4 33.7 67.6Q33.8 71.2 31.4 73.2Q29 71.2 29.1 67.6Z" fill="#ff9aac" stroke-width=".55"/><path d="M29.6 67.5L30.3 66.2L31 67.1L31.4 65.9L31.8 67.1L32.5 66.2L33.2 67.5Q31.4 68.3 29.6 67.5Z" fill="#a8dc94" stroke-width=".45"/><g fill="#fff1a8" stroke="none"><circle cx="30.4" cy="69" r=".32"/><circle cx="32.4" cy="69" r=".32"/><circle cx="31.4" cy="70.4" r=".32"/><circle cx="30.6" cy="71.4" r=".3"/><circle cx="32.2" cy="71.4" r=".3"/></g>`),
+    dropear: both(a_hook(66) + `<path d="M31.4 66.2Q34 69.6 33.7 71.2Q33.4 73.4 31.4 73.4Q29.4 73.4 29.1 71.2Q28.8 69.6 31.4 66.2Z" fill="#a6d8ff" stroke-width=".55"/><path d="M30.2 71Q30.2 69.6 31 68.6" stroke="#fff" stroke-width=".6" fill="none"/><circle cx="32.4" cy="71.8" r=".4" fill="#e6f6ff" stroke="none"/>`),
+    bellear: both(a_hook(65.8) + `<g stroke-width=".6">${a_bell(31.4, 68.2, 2.3)}</g>`),
+    flowerear: both(a_flower(31.4, 65.6, 3.4, "#ffd0e4")),
+    shellear: both(a_hook(66) + `<path d="M31.4 72.8L28.4 68.8Q28.8 66.3 31.4 66.1Q34 66.3 34.4 68.8Z" fill="#ffd9cc" stroke-width=".55"/><path d="M31.4 72.2L29.6 67M31.4 72.2V66.6M31.4 72.2L33.2 67" stroke="#f4b4a0" stroke-width=".4" fill="none"/><circle cx="31.4" cy="72.6" r=".7" fill="#fffaf4" stroke-width=".4"/>`),
+    diamondear: both(a_hook(65.8) + `<path d="M29 67.6L30.2 66H32.6L33.8 67.6L31.4 71.4Z" fill="#e2f4ff" stroke-width=".55"/><path d="M29 67.6H33.8M30.2 66L31 67.6L31.4 71.4L31.8 67.6L32.6 66" stroke="#9fd0ee" stroke-width=".35" fill="none"/>` + a_sp(34.6, 65, 1, "#fff")),
+    coinear: both(a_hook(65.8) + `<g stroke-width=".55">${a_coin(31.4, 68.6, 2.5)}</g>`),
+    candyear: both(a_hook(66) + `<path d="M30 66.2H32.8L31.4 68.2ZM30 73.2H32.8L31.4 71.2Z" fill="#bfe8ff" stroke-width=".5"/><ellipse cx="31.4" cy="69.7" rx="1.7" ry="1.9" fill="#ffb3d1" stroke-width=".55"/><path d="M30.2 70.6L32.4 68.6" stroke="#fff" stroke-width=".6" fill="none"/>`),
+    klineear: both(a_hook(65.4) + `<path d="M31.4 65.6V74.4" stroke="${LINE}" stroke-width=".7" fill="none"/><rect x="30.1" y="67.2" width="2.6" height="5" rx=".5" fill="#ff8a9c" stroke-width=".55"/>`),
+    // 12-08 饰品扩充：脸上
+    freckles: `<g fill="#cf8f72" stroke="none">${[[38.6, 68.6], [41.8, 69.4], [40, 71.4], [43.6, 71.6], [81.4, 68.6], [78.2, 69.4], [80, 71.4], [76.4, 71.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".85"/>`).join("")}</g>`,
+    bubblegum: `<circle cx="60" cy="76.4" r="5.8" fill="#ffc0da" fill-opacity=".92" stroke-width=".9"/><path d="M56.6 74.8Q57.2 72.2 59.6 71.8" stroke="#fff" stroke-width=".9" fill="none"/><circle cx="62.8" cy="78.8" r=".7" fill="#fff" stroke="none"/>`,
+    lollipop: `<path d="M61.4 73.2L70.4 76.4" stroke="${LINE}" stroke-width="2.2"/><path d="M61.4 73.2L70.4 76.4" stroke="#fff" stroke-width="1"/><circle cx="73.8" cy="77.6" r="4" fill="#fff1a8" stroke-width=".9"/><path d="M73.8 77.6m-2.4 0a2.4 2.4 0 1 0 2.4 -2.4a1.4 1.4 0 1 0 1.4 1.4" stroke="#ff9fbf" stroke-width="1" fill="none"/>`,
+    bearsticker: a_un(`<circle cx="82.4" cy="70.6" r="3.3"/><circle cx="79.7" cy="67.7" r="1.35"/><circle cx="85.1" cy="67.7" r="1.35"/>`, "#f2d2b0", .6) + `<ellipse cx="82.4" cy="71.8" rx="1.4" ry=".95" fill="#fff4e6" stroke="none"/>${a_dot(81.1, 70.1, .45)}${a_dot(83.7, 70.1, .45)}<circle cx="82.4" cy="71.4" r=".42" fill="${INK}" stroke="none"/>` + hrt(37.6, 68.2, 1.3, "#ffc4dc"),
+    facepaint: `<g fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M31.4 74A6.4 6.4 0 0 1 44.2 74" stroke="#ff9fb4"/><path d="M33 74A4.8 4.8 0 0 1 42.6 74" stroke="#ffd36e"/><path d="M34.6 74A3.2 3.2 0 0 1 41 74" stroke="#8fd4f0"/></g><path d="${starPath(82, 70.4, 3.4, 1.5)}" fill="#c9b6f2" stroke="none"/><circle cx="78" cy="74" r="1" fill="#ffd36e" stroke="none"/><circle cx="85.4" cy="74.6" r=".8" fill="#ff9fb4" stroke="none"/>`,
+    squareglasses: `<g fill="#fff" fill-opacity=".16" stroke="#6d5c84" stroke-width="1.6"><rect x="36" y="56.6" width="20.6" height="12.6" rx="3"/><rect x="63.4" y="56.6" width="20.6" height="12.6" rx="3"/></g><path d="M56.6 60.6Q60 58.6 63.4 60.6M36 59.6L32.4 57M84 59.6L87.6 57" stroke="#6d5c84" stroke-width="1.6" fill="none"/><path d="M39.4 60.4L42 58.2M66.8 60.4L69.4 58.2" stroke="#fff" stroke-width=".9" opacity=".8"/>`,
+    sleepmask: `<path d="M38.6 43.6L30.4 47M81.4 43.6L89.6 47" stroke-width="1.4" fill="none"/><path d="M38 41.4Q60 36.4 82 41.4Q84.4 49.6 76 51.4Q67.6 52.4 60 48.8Q52.4 52.4 44 51.4Q35.6 49.6 38 41.4Z" fill="#d6c4ff"/><path d="M43.4 45.2Q48 48.4 52.6 45.2M67.4 45.2Q72 48.4 76.6 45.2" stroke="${INK}" stroke-width=".8" fill="none"/><path d="M44.4 46.6L43.4 48M48 47.6V49.2M51.6 46.6L52.6 48M68.4 46.6L67.4 48M72 47.6V49.2M75.6 46.6L76.6 48" stroke="${INK}" stroke-width=".6" fill="none"/>${hrt(60, 42.6, 1.4, "#ffc4dc")}`,
+    starglasses: `<g fill="none" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"><path d="${starPath(46.4, 63.6, 11.2, 6.8)}"/><path d="${starPath(73.6, 63.6, 11.2, 6.8)}"/><path d="M56.4 61Q60 58.8 63.6 61"/></g><g fill="#fff" fill-opacity=".18" stroke="#ffd36e" stroke-width="1.5" stroke-linejoin="round"><path d="${starPath(46.4, 63.6, 11.2, 6.8)}"/><path d="${starPath(73.6, 63.6, 11.2, 6.8)}"/></g><path d="M56.4 61Q60 58.8 63.6 61" stroke="#ffd36e" stroke-width="1.5" fill="none"/>` + a_sp(88, 53, 2, "#fff1a8") + a_sp(33, 74, 1.4, "#fff1a8"),
+    goggles: `<path d="M36 60.4L29.6 58.6M84 60.4L90.4 58.6" stroke="${LINE}" stroke-width="3.6" fill="none"/><path d="M36 60.4L29.6 58.6M84 60.4L90.4 58.6" stroke="#ff9fb4" stroke-width="2" fill="none"/><path d="M36 56.4Q36 53.4 39.2 53.4H80.8Q84 53.4 84 56.4V66Q84 70.8 79 70.8H66.4Q62.2 70.8 60 67.4Q57.8 70.8 53.6 70.8H41Q36 70.8 36 66Z" fill="#bfeeff" fill-opacity=".45" stroke="${LINE}" stroke-width="3.4"/><path d="M36 56.4Q36 53.4 39.2 53.4H80.8Q84 53.4 84 56.4V66Q84 70.8 79 70.8H66.4Q62.2 70.8 60 67.4Q57.8 70.8 53.6 70.8H41Q36 70.8 36 66Z" fill="none" stroke="#ff9fb4" stroke-width="1.8"/><path d="M40.4 58.4L43.6 55.8M44 59L45.6 57.6M68.2 58.4L71.4 55.8" stroke="#fff" stroke-width="1" opacity=".85" fill="none"/>`,
+    masquerade: `<path d="M84.6 54.6Q90 46 95.6 41.4Q92.6 49 87.8 55.4Z" fill="#ffc4dc"/><path d="M33 54Q40 51.6 48 55.2Q54 57 60 56.4Q66 57 72 55.2Q80 51.6 87 54Q88.2 62 82 67.8Q74 72.2 66 67.2Q62 64.6 60 66Q58 64.6 54 67.2Q46 72.2 38 67.8Q31.8 62 33 54ZM40.6 62.6a5.9 4.6 0 1 0 11.8 0a5.9 4.6 0 1 0 -11.8 0ZM67.6 62.6a5.9 4.6 0 1 0 11.8 0a5.9 4.6 0 1 0 -11.8 0Z" fill="#cbb0f6" fill-rule="evenodd"/><path d="M58.4 56.6L60 54.4L61.6 56.6L60 58.8Z" fill="#fff1a8" stroke-width=".6"/><g fill="#fff" stroke="none"><circle cx="37.4" cy="57" r=".8"/><circle cx="82.6" cy="57" r=".8"/><circle cx="40.4" cy="55.6" r=".55"/><circle cx="79.6" cy="55.6" r=".55"/></g>` + a_sp(97, 39, 1.8, "#fff1a8"),
+    // 12-08 饰品扩充：尾巴
+    mousetail: a_sc(`<path d="M65 112Q80 120 90 112Q98 105 94 100Q90 97 88.6 100.6" stroke="${LINE}" stroke-width="3" fill="none"/><path d="M65 112Q80 120 90 112Q98 105 94 100Q90 97 88.6 100.6" stroke="#ffc4d6" stroke-width="1.4" fill="none"/>` + hrt(88.4, 100.6, 2.2, "#ffb3d1", LINE), 64, 112, 1.3),
+    puppytail: a_sc(`<path d="M64 110Q84 112 91 100Q95 92 92 86" stroke="${LINE}" stroke-width="7.4" fill="none" stroke-linecap="round"/><path d="M64 110Q84 112 91 100Q95 92 92 86" stroke="#fff6ea" stroke-width="5.2" fill="none" stroke-linecap="round"/><path d="M93.6 91.6Q94 88.4 92 86" stroke="#ecc49a" stroke-width="5.2" fill="none" stroke-linecap="round"/><path d="M98.6 86.6Q100.6 90.6 99.6 94.6M102 84.6Q105 89.6 103.4 95.6" stroke-width=".8" fill="none" stroke-linecap="round"/>` + bow(84, 108.4, .34, "#cfe9ff"), 64, 112, 1.25),
+    kitetail: a_sc(`<path d="M64 112Q78 118 86 108Q94 98 103 98" stroke-width="1" fill="none"/>` + bow(73, 114.4, .3, "#ffc4dc") + bow(84.6, 109.6, .3, "#bfe8ff") + bow(93, 101.4, .3, "#fff1a8") + `<path d="M104 89.6L110.4 98L104 106.4L97.6 98Z" fill="#ffb3d1"/><path d="M104 89.6V106.4M97.6 98H110.4" stroke="#fff" stroke-width=".7" fill="none"/>`, 64, 112, 1.2),
+    liontail: a_sc(`<path d="M64 112C80 122 98 116 99 100" stroke="${LINE}" stroke-width="3.6" fill="none"/><path d="M64 112C80 122 98 116 99 100" stroke="#ffd9a0" stroke-width="2" fill="none"/>` + a_un(`<circle cx="99" cy="96" r="4"/><circle cx="96" cy="93" r="2.8"/><circle cx="102" cy="93" r="2.8"/><circle cx="99" cy="90.4" r="2.6"/>`, "#eaa86e") + `<path d="M97.4 92Q99 90.4 100.6 92" stroke="#f6c896" stroke-width=".8" fill="none"/>` + bow(95, 112.6, .34, "#ffb8c8"), 64, 112, 1.2),
+    cloudtail: a_sc(a_un([[78, 113, 5], [86, 109, 5.6], [94, 103, 6], [100, 95, 5.4], [103, 87, 4.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join(""), "#f6f9ff") + `<path d="M81 116Q90 114 94 108.4M96.6 101Q102 97 102.4 91" stroke="#d6e6fa" stroke-width="1.2" fill="none"/>` + a_sp(110, 80, 2, "#fff1a8") + hrt(90, 102, 1.4, "#ffc4dc"), 64, 112, 1.1),
+    dinotail: a_sc(`<g fill="#ffcf8a"><circle cx="78" cy="101.4" r="3"/><circle cx="90" cy="103.2" r="3"/><circle cx="101" cy="107.4" r="2.6"/></g><path d="M62 103C80 100 100 104 114 117C100 121 80 120 63 116Z" fill="#bfe6a4"/><path d="M68 114Q88 116 106 117" stroke="#e2f5d6" stroke-width="1.6" fill="none"/><g fill="#a6d88c" stroke="none"><circle cx="80" cy="108" r="1.4"/><circle cx="92" cy="110" r="1.2"/><circle cx="72" cy="110" r="1"/></g>`, 64, 112, 1.08),
+    startail: a_sc(`<g fill="none" stroke-linecap="round" stroke-width="2.4"><path d="M64 107Q82 105 96 91" stroke="#ffd6e8"/><path d="M64 112Q84 112 98 96" stroke="#fff1a8"/><path d="M64 117Q86 119 100 101" stroke="#cfe9ff"/></g><path d="${starPath(100, 93, 8.4, 4)}" fill="#fff1a8"/><path d="${starPath(100, 93.6, 4, 2)}" fill="#fff" stroke="none"/>` + a_sp(111, 83, 1.9, "#fff1a8") + a_sp(88, 86, 1.3, "#ffd6e8"), 64, 112, 1.15),
+    rainbowtail: a_sc(`<path d="M68.5 112A15 15 0 0 1 98.5 112" stroke="${LINE}" stroke-width="11.2" fill="none"/>` + [[18.2, "#ffb3c1"], [15.2, "#fff1a8"], [12, "#bfe0ff"]].map(([r, c]) => `<path d="M${(83.5 - r).toFixed(1)} 112A${r} ${r} 0 0 1 ${(83.5 + r).toFixed(1)} 112" stroke="${c}" stroke-width="3.2" fill="none"/>`).join("") + a_un(`<circle cx="98" cy="113" r="4.4"/><circle cx="103.4" cy="112" r="3.6"/><circle cx="100.6" cy="108.4" r="3.4"/><circle cx="94.8" cy="114.6" r="3"/>`, "#fff") + a_sp(78, 90, 1.8, "#fff1a8"), 64, 112, 1.2),
+    mermaid: a_sc(`<path d="M62 104C78 104 90 104 96 96L100.4 99.4C95 110 80 118 63 117Z" fill="#a6e4dc"/><path d="M98.6 97.6C95 90 96.4 82.4 102 79.6C102.4 86 103.4 90.4 100.4 95.4C105 90.6 110 90 115 92C111 97.6 105.8 100.4 99.6 100.6Z" fill="#c9b6f2"/><path d="M101.6 83.4Q100.6 89 100.4 94.6M110.6 93Q105 96 100.6 98" stroke="#ebe2ff" stroke-width=".9" fill="none"/><g fill="none" stroke="#d8f6f1" stroke-width=".8"><path d="M70 110q2 2.4 4 0q2 2.4 4 0M78 108.6q2 2.4 4 0q2 2.4 4 0M86 105.6q2 2.4 4 0"/></g>` + a_sp(110, 84, 1.6, "#fff"), 64, 112, 1.15),
+    peacock: [-90, -70, -110, -50, -130, -30, -150, -10, -170].map((a, i) => `<g transform="rotate(${a} 60 110)"><path d="M60 110Q86 94 113 110Q86 126 60 110Z" fill="${i % 2 ? "#bfe8de" : "#c4ecb4"}"/><path d="M66 110H100" stroke="#e6f8ee" stroke-width=".9" fill="none"/><ellipse cx="105" cy="110" rx="6.6" ry="5.4" fill="#9fdcf2"/><ellipse cx="106" cy="110" rx="3.4" ry="2.8" fill="#a58ade" stroke="none"/><circle cx="106.8" cy="109" r=".8" fill="#fff" stroke="none"/></g>`).join(""),
+    // 12-08 饰品扩充：翅膀
+    chickwing: a_wk(`<path d="M54 96C44 84 30 82 22 90C18 96 24 100 28 98C26 104 32 106 36 102C36 108 44 106 46 102L54 100Z" fill="#fff1a8"/><path d="M30 92Q38 90 46 96M36 98Q42 98 48 100" stroke="#f2d77a" stroke-width=".9" fill="none"/>` + hrt(34, 86, 1.6, "#ffc4dc"), 1.7),
+    bubblewing: a_wk([[40, 86, 10], [24, 70, 12.4], [9, 52, 8.6], [24, 46, 6], [6, 78, 7], [28, 100, 6], [14, 98, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#eaf9ff" fill-opacity=".85"/><path d="M${x - r * .55} ${y - r * .15}Q${x - r * .45} ${y - r * .6} ${x} ${y - r * .62}" stroke="#fff" stroke-width="1.2" fill="none"/>`).join("") + hrt(24, 70, 2.4, "#ffc4dc") + a_sp(-4, 64, 2, "#fff1a8"), 1.2),
+    heartwing: a_wk(`<g transform="rotate(-12 26 67)">${hrt(26, 56, 22, "#ffb3d1", LINE)}${hrt(26, 61, 13, "#ffd6e6")}</g>` + a_sp(4, 46, 2.4) + hrt(10, 86, 2, "#fff"), 1.35),
+    leafwing: a_wk([[0, "#bfe6a4", "#e2f5d6"], [32, "#d4f0bc", "#effbe4"], [-24, "#a8dc94", "#d6f0c8"]].map(([a, c, v]) => `<g transform="rotate(${a} 54 96)"><path d="M54 96Q22 90 6 58Q42 60 54 96Z" fill="${c}"/><path d="M53 95Q30 82 12 62M38 84L30 86M30 76L22 76M42 80L40 72" stroke="${v}" stroke-width="1" fill="none"/></g>`).reverse().join("") + hrt(20, 62, 1.8, "#ffc4dc"), 1.5),
+    petalwing: a_wk([[-26, "#ffd6e4"], [30, "#ffe6ef"], [0, "#ffc4d8"]].map(([a, c]) => `<g transform="rotate(${a} 54 96)"><path d="M54 96C34 94 12 74 10 52L17 56L19 48C38 58 52 78 54 96Z" fill="${c}"/><path d="M52 92Q36 78 20 58" stroke="#fff" stroke-width="1" fill="none"/></g>`).join("") + a_flower(40, 82, 6, "#fff") + a_sp(4, 40, 2.2, "#fff1a8"), 1.45),
+    paperwing: a_wk(`<path d="M54 96L0 38L22 84Z" fill="#fbfcff"/><path d="M54 96L0 38L32 64Z" fill="#eef4ff"/><path d="M54 98L22 84L8 104Z" fill="#e4ecfb"/><path d="M54 96L22 84M54 96L32 64" stroke="#d2ddf2" stroke-width=".8" fill="none"/><path d="M12 54H20M14 58H24" stroke="#ff9fb4" stroke-width="1" fill="none" opacity=".7"/>` + hrt(30, 78, 1.8, "#ffc4dc"), 1.25),
+    cloudwing: a_wk(a_un([[44, 90, 10], [30, 78, 11], [16, 64, 10], [6, 50, 8], [22, 94, 8], [8, 78, 7], [26, 56, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join(""), "#f6f9ff") + `<path d="M12 72Q24 84 40 92M20 62Q30 70 42 80" stroke="#d6e6fa" stroke-width="1.4" fill="none"/>` + a_sp(-2, 40, 2.4, "#fff1a8") + hrt(30, 70, 1.8, "#ffc4dc"), 1.2),
+    starwing: a_wk(`<path d="M54 96L40 80" stroke-width="2.4"/><path d="${starPath(24, 62, 27, 12.4)}" fill="#fff1a8" transform="rotate(-14 24 62)"/><path d="${starPath(24, 62, 15, 7)}" fill="#fff8d6" stroke="none" transform="rotate(-14 24 62)"/><path d="${starPath(48, 44, 5.4, 2.4)}" fill="#ffd6e8"/><path d="${starPath(4, 98, 4.6, 2)}" fill="#cfe9ff"/>` + a_sp(-6, 36, 2.2) + a_sp(40, 110, 1.6, "#fff1a8"), 1.2),
+    rainbowwing: a_wk(["#d6c4ff", "#bfe0ff", "#c4ecb4", "#fff1a8", "#ffd3a0", "#ffb3c1"].map((c, i) => `<g transform="rotate(${(i * 14 - 6)} 54 96)"><path d="M54 98Q30 88 4 78Q-1 74 4 70.6Q30 76 54 92Z" fill="${c}"/></g>`).join("") + a_sp(6, 30, 2.2, "#fff") + a_sp(-6, 70, 1.6, "#fff1a8"), 1.55),
+    moonwing: a_wk(`<path d="M54 92A38 38 0 0 0 8 34A90 90 0 0 1 54 92Z" fill="#cfc6f4"/><path d="M48 82Q20 72 14 44" stroke="#ebe6ff" stroke-width="1.4" fill="none"/><path d="M38 82V90M26 70V80M16 54V62" stroke-width=".7" fill="none"/><path d="${starPath(38, 92.4, 3, 1.4)}" fill="#fff1a8"/><path d="${starPath(26, 82.2, 2.6, 1.2)}" fill="#ffd6e8"/><path d="${starPath(16, 64.2, 2.4, 1.1)}" fill="#fff1a8"/>` + a_sp(4, 30, 2.4, "#fff1a8") + a_sp(-4, 66, 1.6, "#fff"), 1.25),
+    // 12-08 饰品扩充：身边
+    paperplane: `<g class="nn-bob"><path d="M3 108Q-1 114 5 117M8 105Q5 109 8 112" stroke-width=".8" stroke-dasharray="1.6 1.8" fill="none"/><path d="M2 98L30 85L14 103Z" fill="#fff"/><path d="M14 103L30 85L17 95Z" fill="#dfe9ff"/><path d="M14 103L17 95L12.4 97.6Z" fill="#c4d4f2"/>${hrt(11, 96, 1.6, "#ffb3d1")}</g>`,
+    cloudpal: `<g class="nn-bob">` + a_un(`<circle cx="9" cy="98" r="6.4"/><circle cx="17" cy="92" r="8.2"/><circle cx="25" cy="98.6" r="6"/><rect x="5" y="98" width="23" height="7" rx="3.5"/>`, "#fbfdff") + `${a_dot(13.6, 97, 1.1)}${a_dot(20.4, 97, 1.1)}<path d="M16 99.2Q17 100.2 18 99.2" stroke-width=".7" fill="none"/><g stroke="none" fill="#ffc4d6"><ellipse cx="11" cy="99.6" rx="1.6" ry=".9"/><ellipse cx="23" cy="99.6" rx="1.6" ry=".9"/></g><g fill="#bfe0ff" stroke-width=".6"><path d="M10 108Q8.6 110.4 10 111.2Q11.4 110.4 10 108Z"/><path d="M18 109Q16.6 111.4 18 112.2Q19.4 111.4 18 109Z"/><path d="M25 107.6Q23.6 110 25 110.8Q26.4 110 25 107.6Z"/></g></g>`,
+    slime: `<g class="nn-bob"><path d="M4 112Q1 98 14 86Q16 82 15 79Q20 82 18.6 86Q31 98 28 112Q16 116 4 112Z" fill="#b8ecd6" fill-opacity=".95"/><path d="M8 102Q9 94 14 90" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>${a_dot(12.6, 101.4, 1.2)}${a_dot(20, 101.4, 1.2)}<path d="M14.8 104.4Q16.3 105.8 17.8 104.4" stroke-width=".8" fill="none"/><g stroke="none" fill="#ffb3c8" opacity=".7"><ellipse cx="9.6" cy="104" rx="1.7" ry="1"/><ellipse cx="23" cy="104" rx="1.7" ry="1"/></g><circle cx="24" cy="94" r="1" fill="#fff" stroke="none"/></g>`,
+    honeybee: `<g class="nn-bob"><path d="M14 86Q12 80 9 79M19 86Q21 80 24 79" stroke-width=".8" fill="none"/><circle cx="9" cy="79" r="1.2" fill="#ffe27a" stroke-width=".6"/><circle cx="24" cy="79" r="1.2" fill="#ffe27a" stroke-width=".6"/><g fill="#eaf8ff" fill-opacity=".9"><ellipse cx="9" cy="91" rx="5" ry="3.4" transform="rotate(30 9 91)"/><ellipse cx="24" cy="91" rx="5" ry="3.4" transform="rotate(-30 24 91)"/></g><path d="M30.4 99.6L33.6 101L30.4 102.4Z" fill="${INK}" stroke="none"/><ellipse cx="17" cy="100" rx="13.4" ry="10" fill="#ffe27a"/><path d="M19.4 90.6Q16.8 100 19.4 109.4M25.4 92.6Q23.4 100 25.4 107.4" stroke="#6d5c84" stroke-width="2.6" fill="none"/>${a_dot(8.4, 98.6, 1.15)}${a_dot(14, 98.6, 1.15)}<path d="M10.2 101.6Q11.2 102.6 12.2 101.6" stroke-width=".7" fill="none"/><g stroke="none" fill="#ffb3a8" opacity=".7"><ellipse cx="6" cy="101.6" rx="1.5" ry=".9"/><ellipse cx="16.4" cy="101.6" rx="1.5" ry=".9"/></g></g>`,
+    bunnypal: `<g class="nn-bob">` + [[11, -10], [21, 10]].map(([x, r]) => `<g transform="rotate(${r} ${x} 86)"><path d="M${x - 3.2} 86C${x - 4.6} 76 ${x - 3} 70 ${x} 70C${x + 3} 70 ${x + 4.6} 76 ${x + 3.2} 86Z" fill="#fff"/><path d="M${x - 1.4} 84C${x - 2} 78 ${x - 1.2} 73.6 ${x} 73.6C${x + 1.2} 73.6 ${x + 2} 78 ${x + 1.4} 84Z" fill="#ffd0e0" stroke="none"/></g>`).join("") + a_un(`<ellipse cx="16" cy="106" rx="6.6" ry="5.4"/><circle cx="16" cy="94" r="9.4"/>`, "#fff") + `${a_dot(12.2, 93.4, 1.15)}${a_dot(19.8, 93.4, 1.15)}<path d="M15 96.4L16 97.4L17 96.4" stroke-width=".7" fill="none"/><g stroke="none" fill="#ffc4d6"><ellipse cx="10" cy="96.8" rx="1.7" ry="1"/><ellipse cx="22" cy="96.8" rx="1.7" ry="1"/></g><path d="M12 109.6Q16 111.6 20 109.6" stroke="#f2e6ee" stroke-width="1" fill="none"/>${bow(22, 84.6, .28, "#bfe0ff")}</g>`,
+    mushroom: `<g class="nn-bob"><path d="M9.6 96Q8.4 110 11 113.4Q16 115.6 21 113.4Q23.6 110 22.4 96Z" fill="#fff6ec"/><path d="M2 96Q2 80 16 79Q30 80 30 96Q16 100 2 96Z" fill="#ffaab4"/><g fill="#fff" stroke="none"><circle cx="9" cy="86.6" r="2.2"/><circle cx="18" cy="83.4" r="1.6"/><circle cx="24.4" cy="89.6" r="2"/><circle cx="14" cy="92" r="1.2"/></g>${a_dot(13.2, 104, 1.1)}${a_dot(18.8, 104, 1.1)}<path d="M15 106.4Q16 107.4 17 106.4" stroke-width=".7" fill="none"/><g stroke="none" fill="#ffc4d6"><ellipse cx="11.2" cy="106.6" rx="1.4" ry=".85"/><ellipse cx="20.8" cy="106.6" rx="1.4" ry=".85"/></g></g>`,
+    octopus: `<g class="nn-bob">` + [[6, -1], [12, -.5], [20, .5], [26, 1]].map(([x, d]) => `<path d="M${x} 100Q${x + d * 3} 108 ${x + d * 6 - 1.6} 111Q${x + d * 6 + 1} 114 ${x + d * 6 + 2.6} 111" stroke="${LINE}" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M${x} 100Q${x + d * 3} 108 ${x + d * 6 - 1.6} 111Q${x + d * 6 + 1} 114 ${x + d * 6 + 2.6} 111" stroke="#ffb8c8" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join("") + `<path d="M3.4 100Q2 84 16 82Q30 84 28.6 100Q16 104 3.4 100Z" fill="#ffb8c8"/><g fill="#ffd8e2" stroke="none"><circle cx="9" cy="89" r="1.4"/><circle cx="22.6" cy="88" r="1.1"/></g>${a_dot(12.4, 94.4, 1.15)}${a_dot(19.6, 94.4, 1.15)}<path d="M15 97Q16 98 17 97" stroke-width=".7" fill="none"/><g stroke="none" fill="#ff8fa8" opacity=".55"><ellipse cx="9.4" cy="97" rx="1.6" ry=".9"/><ellipse cx="22.6" cy="97" rx="1.6" ry=".9"/></g></g>`,
+    penguinpal: `<g class="nn-bob"><g fill="#ffcf8a" stroke-width=".7"><ellipse cx="12" cy="113.6" rx="3" ry="1.5"/><ellipse cx="20" cy="113.6" rx="3" ry="1.5"/></g><path d="M5 102Q0 104 1.6 108L5.6 106ZM27 102Q32 104 30.4 108L26.4 106Z" fill="#8c84b6"/><ellipse cx="16" cy="99" rx="11" ry="14" fill="#8c84b6"/><path d="M16 88.6Q24.6 90 24.6 100Q24.6 111 16 112Q7.4 111 7.4 100Q7.4 90 16 88.6Z" fill="#fff" stroke="none"/><path d="M14.4 96.4H17.6L16 98.8Z" fill="#ffcf8a" stroke-width=".6"/>${a_dot(12.4, 94.6, 1.15)}${a_dot(19.6, 94.6, 1.15)}<g stroke="none" fill="#ffc4d6"><ellipse cx="10" cy="98" rx="1.6" ry=".9"/><ellipse cx="22" cy="98" rx="1.6" ry=".9"/></g><path d="M6.4 101.6Q16 106 25.6 101.6L25 104.8Q16 109 7 104.8Z" fill="#ff9fb4"/><path d="M21 104.4L23.4 111L19.8 110.6Z" fill="#ff9fb4"/></g>`,
+    piggybank: `<g class="nn-bob"><g fill="#ffbfcf"><rect x="7.4" y="106" width="4" height="6" rx="1.6"/><rect x="20.6" y="106" width="4" height="6" rx="1.6"/></g><path d="M6 92L4.6 86L10.6 89Z" fill="#ffbfcf"/><ellipse cx="17" cy="100" rx="13.4" ry="10" fill="#ffc8d6"/><path d="M14 90.6H20" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="4.6" cy="100.6" rx="2.6" ry="3.2" fill="#ffaabe"/><g fill="${INK}" stroke="none"><ellipse cx="4" cy="99.6" rx=".45" ry=".7"/><ellipse cx="5.2" cy="101.6" rx=".45" ry=".7"/></g>${a_dot(9.6, 96, 1.1)}<ellipse cx="11.6" cy="100.4" rx="1.6" ry=".9" fill="#ff9fb4" stroke="none"/><path d="M30.2 99Q33 97 32 94.6Q30.4 94.4 31.4 97" stroke-width=".8" fill="none"/></g>` + `<g class="nn-bob">${a_coin(17, 84.4, 3)}</g>`,
+    luckycat: `<g class="nn-bob"><path d="M23 92Q30 86 28.6 78.4" stroke="${LINE}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M23 92Q30 86 28.6 78.4" stroke="#fffaf4" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="28.6" cy="78.4" r=".8" fill="#ffc4d6" stroke="none"/><path d="M4 104Q2 116 16 116Q30 116 28 104Q26 96 16 96Q6 96 4 104Z" fill="#fffaf4"/>${a_coin(16, 109.6, 4)}<path d="M7.6 86L6.4 77.6L13 82.6ZM24.4 86L25.6 77.6L19 82.6Z" fill="#fffaf4"/><path d="M8.4 84.4L7.8 80.4L11 82.8ZM23.6 84.4L24.2 80.4L21 82.8Z" fill="#ffc4d6" stroke="none"/><ellipse cx="16" cy="90" rx="10.6" ry="8.6" fill="#fffaf4"/><path d="M11 89.4Q12.4 88 13.8 89.4M18.2 89.4Q19.6 88 21 89.4" stroke="${INK}" stroke-width=".9" fill="none"/><path d="M15.2 91.6H16.8L16 92.6Z" fill="#ffb3c8" stroke-width=".5"/><g stroke="none" fill="#ffc4d6"><ellipse cx="9.6" cy="92.6" rx="1.7" ry=".95"/><ellipse cx="22.4" cy="92.6" rx="1.7" ry=".95"/></g><path d="M7.6 98.4Q16 101.6 24.4 98.4" stroke="#ff8a9c" stroke-width="2" fill="none"/>${a_bell(16, 100.6, 1.8)}<g fill="#ffb8a8" stroke="none" opacity=".7"><circle cx="6" cy="88" r="1.2"/><circle cx="25" cy="86" r=".9"/></g></g>`,
+    // 12-08 同人致敬 初音耳麦：灰色方耳罩带葱绿灯，右边一支小麦克风伸到嘴边
+    mikuset: both(`<path d="M24.6 50.4H32.2Q33.4 50.4 33.4 51.6V61.4Q33.4 62.6 32.2 62.6H24.6L22.6 60.2V52.8Z" fill="#6b6880"/><path d="M25.6 53.4V59.6" stroke="#7fe6dc" stroke-width="1.6" stroke-linecap="round"/>`) + `<path d="M92 61Q91 72 72 74" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M92 61Q91 72 72 74" stroke="#6b6880" stroke-width=".9" fill="none"/><ellipse cx="71" cy="74" rx="2.2" ry="1.7" fill="#7fe6dc"/>`,
+    // 12-08 同人致敬 天依发饰：左边头顶一个天依蓝蝴蝶结，系一块圆碧玉，下面垂两根流苏
+    tianyiorn: bow(37, 28.6, .66, "#8fd6ff") + `<path d="M37 30.4V34.6" stroke="#5fbdf0" stroke-width="1"/><circle cx="37" cy="38" r="3.6" fill="#9ee6c4"/><circle cx="37" cy="38" r="1.3" fill="#e8fbf3" stroke="none"/><path d="M35.8 41.6L34.6 50M38.2 41.6L39.4 50" stroke="#8fd6ff" stroke-width="1.3"/>` + a_sp(46, 24, 1.8, "#fff"),
+    // 12-08 同人致敬 chiikawa
+    chiikawa: `<g class="nn-bob">` + ck_un(`<circle cx="7.6" cy="86.6" r="3.3"/><circle cx="24.4" cy="86.6" r="3.3"/>` + ck_body, "#fffdfb") + ck_eye(11.8, 95.2) + ck_eye(20.2, 95.2) + ck_blush(9, 99) + ck_blush(23, 99) + `<path d="M15 98.8Q16 99.8 17 98.8" stroke="#3b3442" stroke-width=".7" fill="none"/></g>`,
+    hachiware: `<g class="nn-bob"><path d="M27 107.6Q31.4 106.4 31 103Q28.6 103.6 26.4 105.4Z" fill="#86a9c6" stroke="#3b3442" stroke-width="1.4"/><path d="M6.4 89.4L6.2 79.8L13 85.6ZM25.6 89.4L25.8 79.8L19 85.6Z" fill="#86a9c6" stroke="#3b3442" stroke-width="1.5"/>` + ck_un(ck_body, "#fffdfb") + `<path d="M4.6 93.6C4.4 87.6 9 85.2 16 85.2C23 85.2 27.6 87.6 27.4 93.6Q24 91.6 20.6 92L16 88.6L11.4 92Q8 91.6 4.6 93.6Z" fill="#86a9c6" stroke="#3b3442" stroke-width="1.2"/><path d="M10 96.2Q11.6 94.6 13.2 96.2M18.8 96.2Q20.4 94.6 22 96.2" stroke="#2b2530" stroke-width=".8" fill="none"/>` + ck_blush(8.8, 99.4) + ck_blush(23.2, 99.4) + `<path d="M14.6 98.6Q15.3 99.6 16 98.8Q16.7 99.6 17.4 98.6" stroke="#3b3442" stroke-width=".65" fill="none"/><ellipse cx="16" cy="100.6" rx="1" ry="1.1" fill="#ffb8c6" stroke="#3b3442" stroke-width=".5"/></g>`,
+    usagi: `<g class="nn-bob">` + ck_un(`<ellipse cx="11.4" cy="80.4" rx="2.8" ry="8.4" transform="rotate(-8 11.4 80.4)"/><ellipse cx="20.6" cy="80.4" rx="2.8" ry="8.4" transform="rotate(8 20.6 80.4)"/>` + ck_body, "#fff2b8") + `<ellipse cx="11.4" cy="81.4" rx="1" ry="5" transform="rotate(-8 11.4 81.4)" fill="#ffe0a0" stroke="none"/><ellipse cx="20.6" cy="81.4" rx="1" ry="5" transform="rotate(8 20.6 81.4)" fill="#ffe0a0" stroke="none"/>` + ck_eye(11.6, 94.8, 1.25) + ck_eye(20.4, 94.8, 1.25) + `<path d="M13.4 98Q16 104.4 18.6 98Z" fill="#ff9fb0" stroke="#3b3442" stroke-width=".7"/><path d="M28.4 82.6L30.6 80.4M29.6 86.4H32.4M3.6 82.6L1.4 80.4" stroke="#3b3442" stroke-width=".8"/></g>`,
+    momonga: `<g class="nn-bob"><path d="M5.6 98Q-1.6 106 0.4 116Q8 112.4 16 113.6Q24 112.4 31.6 116Q33.6 106 26.4 98Z" fill="#bfe0f6" stroke="#3b3442" stroke-width="1.4"/><path d="M24 109Q33.6 108 32.6 97Q31.6 90.6 27 92.4Q30.4 98 24.6 103.4Z" fill="#a6cbe8" stroke="#3b3442" stroke-width="1.4"/>` + ck_un(`<circle cx="6.2" cy="86.4" r="4.6"/><circle cx="25.8" cy="86.4" r="4.6"/>` + ck_body, "#fffdfb") + ck_eye(11.2, 95.4, 1.75) + ck_eye(20.8, 95.4, 1.75) + `<path d="M14.8 99.4Q15.4 100.2 16 99.6Q16.6 100.2 17.2 99.4" stroke="#3b3442" stroke-width=".65" fill="none"/><g stroke="none" fill="#ffc4d2"><ellipse cx="8.6" cy="99.2" rx="1.8" ry="1"/><ellipse cx="23.4" cy="99.2" rx="1.8" ry="1"/></g></g>`,
   };
   function armSvg(p, d, hand) { return (d.slv ? o_arm(p, d, hand) : armSvg0(p, d, hand)) + (d.wrist ? d.wrist(p, hand) : ""); }
   function armSvg0(p, d, hand) {
@@ -4486,13 +4662,13 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   let tryOn = null; // 现在选中的那件 { k: "w"|"h"|"a", id }
   const CATS = [["衣服", "w"], ["发型", "h"], ["头饰", "head"], ["脸上", "face"], ["耳饰", "ear"], ["翅膀", "back"], ["尾巴", "tail"], ["身边", "side"], ["颜色", "c"]];
   const CAT_TIP = { w: "点一下试穿，喜欢再买；买过的点一下就换上", h: "买过的发型随时换回来", head: "头上戴一件", face: "脸上戴一件", ear: "耳朵上戴一件", back: "背后的翅膀", tail: "屁股后面的尾巴", side: "飘在身边的小东西", c: "发色、肤色、眼睛都免费换" };
-  const CROP = { h: "0 -2 120 130", head: "12 -4 96 88", face: "22 26 76 64", ear: "25 36 36 48", tail: "40 44 80 106", side: "0 44 80 106" };
+  const CROP = { h: "0 -2 120 130", head: "12 -4 96 88", face: "22 26 76 64", ear: "25 45 21 28", tail: "40 44 80 106", side: "0 44 80 106" };
   const catKind = (c) => (c === "w" || c === "h" ? c : "a");
   const catList = (c) => (c === "w" ? OUTFITS : c === "h" ? HAIRS : ACCS.filter((a) => a.slot === c));
   const shopList = (k) => (k === "w" ? OUTFITS : k === "h" ? HAIRS : ACCS);
   const owns = (k, id) => (k === "w" ? S.outfits : k === "h" ? S.hairs : S.accs).includes(id) || (k === "h" && hairOf(id).price === 0);
   const isOn = (k, id) => (k === "w" ? S.wear === id : k === "h" ? lookOf().hair === id : accIds(S.accOn).includes(id));
-  function putOn(k, id) { if (k === "w") S.wear = id; else if (k === "h") S.look = { ...lookOf(), hair: id }; else S.accOn = withAcc(S.accOn, id); }
+  function putOn(k, id) { if (k === "w") S.wear = id; else if (k === "h") S.look = hairLook(id); else S.accOn = withAcc(S.accOn, id); }
   function buyThing(k, id) {
     const o = shopList(k).find((x) => x.id === id); if (!o || owns(k, id) || S.cash < o.price) return;
     S.cash -= o.price; (k === "w" ? S.outfits : k === "h" ? S.hairs : S.accs).push(id); putOn(k, id);
@@ -4536,7 +4712,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const sel = tryOn && shopList(tryOn.k).find((x) => x.id === tryOn.id);
     const trying = sel && !owns(tryOn.k, sel.id);
     const wear = trying && tryOn.k === "w" ? tryOn.id : S.wear, acc = trying && tryOn.k === "a" ? withAcc(S.accOn, tryOn.id) : S.accOn;
-    const look = trying && tryOn.k === "h" ? { ...lookOf(), hair: tryOn.id } : lookOf();
+    const look = trying && tryOn.k === "h" ? hairLook(tryOn.id) : lookOf();
     $("fitSvg").innerHTML = mascotSvg(outfitOf(wear), trying ? "peace" : "wave", acc, look, true);
     $("fitName").textContent = sel ? (trying ? "试穿" : "") + sel.name : pn();
     $("fitDs").textContent = sel ? sel.ds : "点下面的格子，马上换上看看";
@@ -4560,7 +4736,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       const k = catKind(cat);
       $("shopGrid").innerHTML = list.map((o) => {
         const own = owns(k, o.id), on = isOn(k, o.id), cur = tryOn && tryOn.k === k && tryOn.id === o.id;
-        const svg = k === "w" ? mascotSvg(o, "idle", "", lookOf()) : k === "h" ? thumb(mascotSvg(OUTFITS[0], "idle", "", { ...lookOf(), hair: o.id }), CROP.h) : thumb(mascotSvg(outfitOf(S.wear), "idle", o.id), CROP[cat]);
+        const svg = k === "w" ? mascotSvg(o, "idle", "", lookOf()) : k === "h" ? thumb(mascotSvg(OUTFITS[0], "idle", "", hairLook(o.id)), CROP.h) : thumb(mascotSvg(outfitOf(S.wear), "idle", o.id), CROP[cat]);
         const tag = on ? (k === "a" ? "戴着" : k === "h" ? "现在" : "穿着") : own ? "已有" : fmtP(o.price);
         return `<button type="button" class="dz-it${on ? " on" : ""}${cur ? " cur" : ""}${own ? "" : " lock"}${!own && S.cash < o.price ? " poor" : ""}" data-pick="${k}:${o.id}" aria-label="${o.name}" title="${o.name}">${svg}<span class="dz-tag">${tag}</span></button>`;
       }).join("");
