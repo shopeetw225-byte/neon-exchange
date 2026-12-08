@@ -6280,7 +6280,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const KID_THANKS = ["谢谢！我会好好用的！", "太好啦！谢谢！", "嘿嘿，我就知道！"];
   const KID_BAD_P = 0.6; // 有钱不给，六成倒霉（倦猫：「而且概率高于五十」）
   const addStress = (n) => { S.stress = clamp((S.stress || 0) + n, 0, 100); };
-  const addBad = (by) => { const now = Date.now(); S.bad = { until: Math.max(isBad() ? S.bad.until : 0, now + 864e5), by }; }; // 跟被投屎、被揍同一个倒霉，一天
+  const addBad = (by) => { const now = Date.now(); S.bad = { until: Math.max(isBad() ? S.bad.until : 0, now + 432e5), by }; }; // 跟被投屎、被揍同一个倒霉；二号 12-08 倦猫「拒绝女儿的随机倒霉buff设置12小时就好」
   const kidPick = () => { const w = KID_ASK.map((x) => 1 / Math.sqrt(x.a)), t = w.reduce((a, b) => a + b, 0); let r = Math.random() * t; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return KID_ASK[i]; } return KID_ASK[0]; }; // 小钱常见、大钱少见
   /* 二号 12-07 倦猫「按累计在的时间，大部分都是玩几分钟就下了」：只算网页开着、看得到的时间（S.kidLeft 存进存档），
      关掉、切到别的分页都不算，下次打开接着倒数。累计玩满 6～12 分钟来一次（三号原本按钟点 10～25 分钟，玩几分钟就走的人碰不到）。
@@ -6303,8 +6303,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const give = () => { if (S.cash < amt) return; S.cash -= amt; hideCard(); log(`给了${pn()} ${fmt(amt)}（${x.k}）`, "me"); mascotReact("happy", pick(KID_THANKS)); save(); };
     const no = () => {
       hideCard(); const b = Math.random() < KID_BAD_P; if (b) addBad(pn());
-      log(`没给${pn()}那 ${fmt(amt)}${b ? "，心里一直过意不去，倒霉了一整天" : ""}`, "me", "down");
-      if (b) toast("心里一直过意不去，倒霉一整天，鉴宝、赌场更难赢，亲友更难借到钱", "bad");
+      log(`没给${pn()}那 ${fmt(amt)}${b ? "，心里一直过意不去，倒霉了半天" : ""}`, "me", "down");
+      if (b) toast("心里一直过意不去，倒霉半天，鉴宝、赌场更难赢，亲友更难借到钱", "bad");
       mascotReact("sad", "……嗯，好吧"); save();
     };
     const cant = () => { addStress(st); hideCard(); log(`拿不出 ${fmt(amt)} 给${pn()}，压力 +${st}`, "me", "down"); mascotReact("sad", x.ok); save(); };
