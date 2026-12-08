@@ -251,7 +251,7 @@ canvas#rocket { width: 100%; max-width: 640px; height: auto; display: block; bac
 
 /* 看板娘 霓霓 */
 .mascot { position: fixed; left: 12px; bottom: 10px; z-index: 20; width: 132px; display: grid; justify-items: center; cursor: pointer; background: none; border: 0; padding: 0; }
-.mascot svg { width: 132px; height: 176px; display: block; filter: drop-shadow(0 0 10px rgba(255,46,136,.45)); }
+.mascot svg { width: 132px; height: 194px; display: block; filter: drop-shadow(0 0 10px rgba(255,46,136,.45)); }
 .mascot svg { transform-origin: 50% 100%; animation: nnBreath 3.2s ease-in-out infinite; }
 .mascot[data-act=sad] svg { animation: droop 1.4s ease-in-out infinite; }
 .mascot[data-act=panic] svg { animation: nnShake .4s linear infinite; }
@@ -280,7 +280,7 @@ canvas#rocket { width: 100%; max-width: 640px; height: auto; display: block; bac
 @keyframes droop { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(3px) } }
 .mall { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; align-items: start; }
 .fitbox { display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, rgba(255,46,136,.25), transparent 70%); border-radius: 12px; }
-.fitbox svg { width: 200px; height: 266px; display: block; filter: drop-shadow(0 0 12px rgba(255,46,136,.45)); }
+.fitbox svg { width: 200px; height: 293px; display: block; filter: drop-shadow(0 0 12px rgba(255,46,136,.45)); }
 .shops { display: grid; gap: 14px; min-width: 0; }
 .wardrobe { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
 .wd { display: grid; justify-items: center; align-content: start; gap: 3px; text-align: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; cursor: pointer; }
@@ -296,9 +296,9 @@ canvas#rocket { width: 100%; max-width: 640px; height: auto; display: block; bac
 .lend.bad { border-color: rgba(255,59,92,.5); }
 .rk { font-size: 11px; border-radius: 999px; padding: 0 7px; border: 1px solid; }
 .rkA { color: #7dffb0; } .rkB { color: #19e6ff; } .rkC { color: #ffd23f; } .rkD { color: #ff6b8a; }
-@media (max-width: 900px) { .mall { grid-template-columns: minmax(0, 1fr); } .fitbox svg { width: 160px; height: 213px; } }
+@media (max-width: 900px) { .mall { grid-template-columns: minmax(0, 1fr); } .fitbox svg { width: 160px; height: 234px; } }
 @media (max-width: 1500px) { body { padding-bottom: 200px; } }
-@media (max-width: 560px) { .mascot { width: 92px; left: 6px; } .mascot svg { width: 92px; height: 123px; } .bubble { max-width: 130px; font-size: 11px; } }
+@media (max-width: 560px) { .mascot { width: 92px; left: 6px; } .mascot svg { width: 92px; height: 135px; } .bubble { max-width: 130px; font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .mascot svg, .mascot.hop svg, .mascot[data-act] svg, .nn-blink, .nn-wave, .nn-tw, .nn-drip, .nn-zz, .nn-bob, .nn-bub { animation: none !important; } .nn-zz { opacity: 1; } }
 @media (max-width: 900px) {
   .stock-grid, .two { grid-template-columns: minmax(0, 1fr); }
@@ -519,7 +519,7 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 @media (min-width: 1000px) and (max-height: 820px) {
   .tabs { padding-bottom: 190px; gap: 4px; }
   .tabs button { padding: 7px 12px; }
-  .mascot { width: 100px; left: 58px; } .mascot svg { width: 100px; height: 133px; }
+  .mascot { width: 100px; left: 58px; } .mascot svg { width: 100px; height: 146px; }
   .sign h1 { font-size: 28px; }
 }
 @media (min-width: 1000px) and (max-height: 640px) {
@@ -557,8 +557,8 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 .pls { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .pl { display: flex; gap: 8px; align-items: center; background: linear-gradient(180deg, #2d2018, #241912); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
 .pl.me { border-color: var(--brass); box-shadow: inset 0 0 0 1px rgba(201,162,90,.3); }
-.pl-av { width: 60px; height: 80px; flex: none; }
-.pl-av svg { width: 60px; height: 80px; display: block; }
+.pl-av { width: 60px; height: 88px; flex: none; }
+.pl-av svg { width: 60px; height: 88px; display: block; }
 .pl-body { display: grid; gap: 3px; min-width: 0; justify-items: start; }
 .pl-rank { color: var(--gold); font-family: var(--font-num); }
 .pl-live { font-size: 11px; color: var(--muted); } .pl-live.on { color: #7dffb0; }
@@ -572,13 +572,13 @@ canvas#rocket { background: rgba(0,0,0,.35); border-color: rgba(255,231,168,.25)
 @media (min-width: 1000px) {
   .btn.restart { order: 3; padding: 3px 14px; font-size: 12px; margin-top: 2px; }
   .tabs { gap: 3px !important; } .tabs button { padding: 6px 12px !important; font-size: 14px !important; }
-  .mascot { width: 96px; } .mascot svg { width: 96px; height: 128px; }
+  .mascot { width: 96px; } .mascot svg { width: 96px; height: 141px; }
 }
 @media (min-width: 1000px) { .tabs { padding-bottom: 14px !important; margin-bottom: 236px; } }
 @media (min-width: 1000px) and (max-height: 920px) { .tabs button { padding: 4px 12px !important; } .tabs { padding-top: 8px !important; } }
 @media (min-width: 1000px) and (max-height: 800px) { .tabs { margin-bottom: 168px; } }
 @media (min-width: 1000px) and (max-height: 700px) { .tabs { margin-bottom: 0; } }
-@media (min-width: 1000px) and (max-height: 800px) { .mascot { width: 72px; } .mascot svg { width: 72px; height: 96px; } .mascot .bubble { display: none; } }
+@media (min-width: 1000px) and (max-height: 800px) { .mascot { width: 72px; } .mascot svg { width: 72px; height: 106px; } .mascot .bubble { display: none; } }
 @media (min-width: 1000px) and (max-height: 700px) { .mascot { display: none; } }
 .mascot { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .mascot[hidden] { display: none !important; }
@@ -792,7 +792,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
   .panel { padding: 12px 10px; }
   .panel h2 { font-size: 17px; } .panel h2 span { display: block; font-size: 11px; margin: 2px 0 0; }
   .mascot { width: 70px !important; left: auto; right: 4px; bottom: calc(70px + env(safe-area-inset-bottom)); }
-  .mascot svg { width: 70px !important; height: 93px !important; }
+  .mascot svg { width: 70px !important; height: 102px !important; }
   .mascot .bubble { position: absolute; right: 64px; bottom: 60px; max-width: 120px; font-size: 11px; white-space: normal; }
   .mascot .tag { font-size: 10px; padding: 0 5px; }
   .m-back { bottom: calc(72px + env(safe-area-inset-bottom)); left: auto; right: 8px; }
@@ -817,7 +817,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 /* 换装商场：试衣台 + 分类格子 */
 .mall.dz { grid-template-columns: 280px minmax(0, 1fr); }
 .dz-stage { position: sticky; top: 10px; display: grid; gap: 6px; text-align: center; }
-.dz-stage .fitbox svg { width: 230px; height: 306px; }
+.dz-stage .fitbox svg { width: 230px; height: 337px; }
 .dz-info { display: grid; gap: 4px; min-width: 0; }
 .dz-name { color: var(--pink); font-size: 16px; }
 .dz-stage .fit-ds { min-height: 0; margin: 0; }
@@ -852,7 +852,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 @media (max-width: 999px) {
   .mall.dz { grid-template-columns: minmax(0, 1fr); }
   .dz-stage { position: static; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 6px 8px; padding: 6px 8px; text-align: left; }
-  .dz-stage .fitbox svg { width: 84px; height: 112px; }
+  .dz-stage .fitbox svg { width: 84px; height: 123px; }
   .dz-stage .seg.dz-cats { grid-column: 1 / -1; }
   .dz-info { gap: 2px; }
   .dz-name { font-size: 15px; }
@@ -1007,8 +1007,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     position: absolute !important; top: max(3px, env(safe-area-inset-top)) !important; right: 70px !important; left: auto !important; bottom: auto !important;
     width: auto !important; display: flex; flex-direction: row; align-items: center; gap: 4px; touch-action: manipulation; z-index: 5;
   }
-  .mascot #mSvg { display: block; width: 33px; height: 42px; overflow: hidden; flex: none; }
-  .mascot svg { width: 33px !important; height: 44px !important; filter: none; }
+  .mascot #mSvg { display: block; width: 33px; height: 46px; overflow: hidden; flex: none; }
+  .mascot svg { width: 33px !important; height: 48px !important; filter: none; }
   .mascot .bubble {
     position: static; order: -1; max-width: calc(100vw - 262px); margin: 0; padding: 2px 8px; border-radius: 999px;
     font-size: 11px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none;
@@ -1101,13 +1101,13 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   .fr-say:has(> .small) { display: none; }   /* 还没开过口的那行占位字不显示 */
 
   /* --- 9. 商场、爽花、好友 --- */
-  .fitbox svg { width: 132px; height: 176px; }
+  .fitbox svg { width: 132px; height: 194px; }
   .wardrobe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .wd { padding: 6px 3px; } .wd svg { width: 66px; height: 88px; } .wd b { font-size: 12px; } .wd .ds { display: none; }
   .wd .btn { min-height: 36px; padding: 4px 8px; font-size: 12px; }
   .lux { gap: 5px; } .lx { padding: 6px 9px; gap: 8px; }
   .pls { grid-template-columns: minmax(0, 1fr); }
-  .pl-av, .pl-av svg { width: 48px; height: 64px; }
+  .pl-av, .pl-av svg { width: 48px; height: 70px; }
   .board li { padding: 5px 6px; }
 }
 @media (max-width: 999px) {
@@ -4494,7 +4494,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       legs: leg("#ffffff") + `<path d="M${o_lx(114).toFixed(1)} 114H${o_rx(114).toFixed(1)}M${(o_lx(114) + 18).toFixed(1)} 114H${(o_rx(114) + 18).toFixed(1)}" stroke="#c9b4f2" stroke-width="2.2"/>` + o_sstripe(121, "#c9b4f2", 5, 4, 2.2) + o_boot("#857ca6", 134, "#ffc89a", "lace"),
       body: o_top("#a993e0", 124.6, 21.6) + `<path d="${n_zig(38.6, 81.4, 124.4, 9, 4.2)}Q60 129.6 38.6 124.4Z" fill="#927bd2"/>` + o_ln("M51 104L47 126M60 105V128.6M69 104L73 126", .6, .25) + `<path d="M53.4 100H66.6L65.6 110H54.4Z" fill="#927bd2"/>` + `<path d="M55 102L65 104.6M65 102L55 104.6M55 105.4L65 108M65 105.4L55 108" stroke="#ffc89a" stroke-width=".6" fill="none"/>` + o_collar("#fff") + lace([[52, 89.6], [54.4, 90.6], [65.6, 90.6], [68, 89.6]], .9, "#fff") + bow(60, 90, .62, "#ffc89a") + [[68, 115, 2], [47, 113, 1.3], [53.6, 121, 1.1], [72.4, 106, 1]].map(([x, y, r]) => n_star(x, y, r)).join("") + `<path d="M46.6 99.4A2.6 2.6 0 1 0 49.4 103.4A2.1 2.1 0 1 1 46.6 99.4Z" fill="#ffe27a" stroke="none"/>`,
       sleeve: "#a993e0", cuff: "#ffc89a", slv: "bell",
-      cap: true, hat: `<g transform="rotate(-5 60 36)">` + o_shd("M14 40.6Q60 54 106 40.6L107.4 42.4Q60 57.4 12.6 42.4Z") + `<path d="M5.6 34.6Q15 29.8 27 31.6Q60 25.4 93 31.6Q105 29.8 114.4 34.6Q114.6 45.6 60 49.4Q5.4 45.6 5.6 34.6Z" fill="#8f76d6"/>` + `<path d="M9.6 36.4Q60 47.6 110.4 36.4" stroke="#b7a2ee" stroke-width="1.1" fill="none"/>` + `<g transform="translate(0 34) scale(1 .74) translate(0 -34)">` + `<path d="M92 9.6C88.2 5.2 82.4 2.6 76.6 4.4C72.4 5.8 70.2 9.4 70.6 13.6C79.6 16.6 87.4 21.2 91.6 26.6Q94.6 17 92 9.6Z" fill="#7d64c4"/><path d="M92 9.6Q94.6 17 91.6 26.6" stroke="${LINE}" stroke-width="${LW}" fill="none"/>` + o_ln("M78 8.6Q85.6 10.4 90.4 16.4", .5, .3) + `<path d="M24.6 35.6C23.6 21 33 9.6 45.4 3.4C51.6 .2 56 -5.4 62.4 -9.6C70.6 -15 81 -13.6 88 -5.6C91.6 -1.6 93.6 4 92 9.6C88.2 5.2 82.4 2.6 76.6 4.4C72.4 5.8 70.2 9.4 70.6 13.6C83 17.8 94.4 25 96.6 35.6Q60 28.4 24.6 35.6Z" fill="#a993e6"/>` + o_shd("M70.6 13.6C83 17.8 94.4 25 96.6 35.6Q90 33.4 84.6 32.6C82 25 77 19.4 69.4 16Z") + o_shd("M76.6 4.4C82.4 2.6 88.2 5.2 92 9.6C90 3.6 84.6 -.4 78 .4Z") + o_ln("M40.6 30Q41.6 18 50.4 7.6M55.6 28.4Q57 14 64.4 -2M71.2 18.4Q74.6 8 81.4 1.6", .6, .25) + `<path d="M33.4 22.4Q42 9 58 -2.8" stroke="#c9b8f6" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>` + `<path d="M25.2 31.8Q60 24.6 96.8 31.8L95.6 25.6Q60 18.8 26.6 25.8Z" fill="#ffb3cf"/>` + n_st("M27 28.9Q60 22.4 95.4 28.9", "#fff", .5, .85) + `<path d="M31.4 30.4Q29.4 37.4 26.6 41.6L30.2 41L31.8 43.6Q33.4 37.6 34.4 31Z" fill="#ff9fc0"/><path d="M36.6 30.4Q38.4 36.8 41.6 40.4L37.8 40.4L36.6 43Q34.6 37.4 33.6 31Z" fill="#ff9fc0"/>` + bow(34, 28.4, .72, "#ff9fc0") + o_dot(34, 28.4, 1.2, "#ffe27a") + `<path d="M45.8 17.4A3.4 3.4 0 1 0 49.4 22.6A2.7 2.7 0 1 1 45.8 17.4Z" fill="#ffe27a" stroke="none"/>` + n_star(59.4, 19.8, 1.1) + n_star(55.4, 11.6, .8) + n_star(71.6, 18.6, .8) + n_spk([[42.4, 24.2, .8], [66.6, 13, .7], [87.4, 27.6, .6]]) + `<path d="M92 15.8Q93.4 18.4 92.8 20.6" stroke="${LINE}" stroke-width=".7" fill="none"/><path d="${starPath(92.6, 23.4, 3, 1.3)}" fill="#ffe27a"/>` + o_dot(91.8, 22.8, .5, "#fff") + `</g>`,
+      cap: true, hat: `<g transform="rotate(-5 60 36)">` + o_shd("M14 40.6Q60 54 106 40.6L107.4 42.4Q60 57.4 12.6 42.4Z") + `<path d="M5.6 34.6Q15 29.8 27 31.6Q60 25.4 93 31.6Q105 29.8 114.4 34.6Q114.6 45.6 60 49.4Q5.4 45.6 5.6 34.6Z" fill="#8f76d6"/>` + `<path d="M9.6 36.4Q60 47.6 110.4 36.4" stroke="#b7a2ee" stroke-width="1.1" fill="none"/>` + `<g>` + `<path d="M84 3C82.4 -1.6 79.4 -4.4 75.6 -3.8C71.6 -3 70.4 2 71.4 7C76 9 81 11.4 84.6 14.4Q86.4 8.4 84 3Z" fill="#7d64c4"/><path d="M84 3Q86.4 8.4 84.6 14.4" stroke="${LINE}" stroke-width="${LW}" fill="none"/>` + `<path d="M24.6 35.6C26 21 39 8.6 50.6 -.6C57 -5.6 63.4 -12 70 -17.4C76.4 -21.4 84.4 -17.6 86.2 -10.4C87.6 -4.8 86.6 0 84 3C82.4 -1.6 79.4 -4.4 75.6 -3.8C71.6 -3 70.4 2 71.4 7C74.4 16.6 87.6 23.4 96.6 35.6Q60 28.4 24.6 35.6Z" fill="#a993e6"/>` + o_shd("M71.4 7C74.4 16.6 87.6 23.4 96.6 35.6Q90 33.4 84.6 32.6C80.4 24.4 73.6 17.4 69.8 10.6Z") + o_shd("M75.6 -3.8C79.4 -4.4 82.4 -1.6 84 3C85 -3 82.6 -9.4 77.4 -9.6Z") + o_ln("M40.6 30Q41.6 17 51 5.4M55.6 28.4Q57 12 64.6 -4.6M69.4 21Q70.4 13.6 72.6 10", .6, .25) + `<path d="M33.4 22.4Q42.4 6.6 61.4 -8.8" stroke="#c9b8f6" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>` + `<path d="M25.2 31.8Q60 24.6 96.8 31.8L95.6 25.6Q60 18.8 26.6 25.8Z" fill="#ffb3cf"/>` + n_st("M27 28.9Q60 22.4 95.4 28.9", "#fff", .5, .85) + `<path d="M31.4 30.4Q29.4 37.4 26.6 41.6L30.2 41L31.8 43.6Q33.4 37.6 34.4 31Z" fill="#ff9fc0"/><path d="M36.6 30.4Q38.4 36.8 41.6 40.4L37.8 40.4L36.6 43Q34.6 37.4 33.6 31Z" fill="#ff9fc0"/>` + bow(34, 28.4, .72, "#ff9fc0") + o_dot(34, 28.4, 1.2, "#ffe27a") + `<path d="M46.6 12.6A3.6 3.6 0 1 0 50.4 18.2A2.9 2.9 0 1 1 46.6 12.6Z" fill="#ffe27a" stroke="none"/>` + n_star(60.4, 15.4, 1.1) + n_star(56.6, 1.4, .8) + n_star(68.4, 22.4, .8) + n_spk([[43, 22.6, .8], [65.4, -7.4, .7], [87.4, 27.6, .6]]) + `<path d="M84 3Q85.4 6.4 84.8 9.4" stroke="${LINE}" stroke-width=".7" fill="none"/><path d="${starPath(84.6, 12.2, 3, 1.3)}" fill="#ffe27a"/>` + o_dot(83.8, 11.6, .5, "#fff") + `</g>`,
       item: (x, y) => `<path d="M${x + 1} ${y + 2}L${x + 5} ${y - 14}" stroke="${LINE}" stroke-width="3.4" stroke-linecap="round"/><path d="M${x + 1} ${y + 2}L${x + 5} ${y - 14}" stroke="#d9b48c" stroke-width="1.8" stroke-linecap="round"/><path d="${starPath(x + 5.6, y - 17, 4.4, 1.9)}" fill="#ffe27a"/>`,
     }),
     hanfu: (u) => ({
@@ -4979,7 +4979,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const legs = `<clipPath id="la${u}"><rect x="0" y="0" width="120" height="${LS + .6}"/></clipPath><clipPath id="lb${u}"><rect x="0" y="${LS - .12}" width="120" height="2.44"/></clipPath><clipPath id="lc${u}"><rect x="0" y="${LS + LD}" width="120" height="90"/></clipPath>`
       + `<g transform="translate(0 ${LS}) scale(1 ${((LD + 2.2) / 2.2).toFixed(3)}) translate(0 ${-LS})"><g clip-path="url(#lb${u})" opacity=".999">${d.legs}</g></g><g clip-path="url(#la${u})" opacity=".999">${d.legs}</g><g clip-path="url(#lc${u})" opacity=".999"><g transform="translate(0 ${LD})">${d.legs}</g></g>`;
     const hh = (x) => x ? `<g transform="translate(60 80) scale(${HK}) translate(-60 -80)">${x}</g>` : "";
-    return `<svg viewBox="0 0 120 160" role="img" aria-label="霓霓穿着${o.name}"><defs><linearGradient id="go${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs>
+    return `<svg viewBox="0 -16 120 176" role="img" aria-label="霓霓穿着${o.name}"><defs><linearGradient id="go${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs>
       <g transform="translate(60 151) scale(${sc.toFixed(3)}) translate(-60 ${(-bot).toFixed(1)})">${b(`<ellipse cx="60" cy="${149 + LD}" rx="21" ry="2.6" fill="rgba(74,53,82,.12)"/>`)}
       <g ${ln}><g transform="translate(60 102) scale(${(.86 * HK).toFixed(3)}) translate(-60 -92)">${at("back")}</g>${b(at("tail") + (d.back || ""))}${hh((hd.headBack || "") + (hd.noHair ? "" : hp.back))}
       ${b(legs + (d.legsV || "") + `<rect x="56" y="76" width="8" height="12" rx="3" fill="${SKIN}"/><ellipse cx="60" cy="81.6" rx="3.6" ry="1.5" fill="${SKIN_D}"/>` + d.body + o_shd("M50.4 83.4Q60 92.6 69.6 83.4L68.4 82.2Q60 88.8 51.6 82.2Z") + (fr.includes("L") ? "" : L) + (fr.includes("R") ? "" : R))}
@@ -5045,7 +5045,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const a = accIds(S.accOn).map((id) => accOf(id).name);
     return `${outfitOf(S.wear).name} · ${hairOf(lookOf().hair).name}${a.length ? " · " + a.join("、") : ""}`;
   }
-  const thumb = (svg, vb) => (vb ? svg.replace('viewBox="0 0 120 160"', `viewBox="${vb}"`) : svg);
+  const thumb = (svg, vb) => (vb ? svg.replace('viewBox="0 -16 120 176"', `viewBox="${vb}"`) : svg);
   // 12-08 纯色色块用 SVG 画，跟人物同一种画法，手机夜间模式压暗网页底色时才不会只有色块变色
   const swI = (bg) => bg[0] === "#" ? `<i><svg viewBox="0 0 24 24" width="100%" height="100%" style="display:block" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${bg}"/></svg></i>` : `<i style="background:${bg}"></i>`;
   function renderLooks() {
@@ -5096,7 +5096,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       const k = catKind(cat);
       $("shopGrid").innerHTML = list.map((o) => {
         const own = owns(k, o.id), on = isOn(k, o.id), cur = tryOn && tryOn.k === k && tryOn.id === o.id;
-        const svg = k === "w" ? mascotSvg(o, "idle", "", lookOf()) : k === "h" ? thumb(mascotSvg(OUTFITS[0], "idle", "", hairLook(o.id)), CROP.h) : thumb(mascotSvg(outfitOf(S.wear), "idle", o.id), CROP[cat]);
+        const svg = k === "w" ? thumb(mascotSvg(o, "idle", "", lookOf()), "0 0 120 160") : k === "h" ? thumb(mascotSvg(OUTFITS[0], "idle", "", hairLook(o.id)), CROP.h) : thumb(mascotSvg(outfitOf(S.wear), "idle", o.id), o.hatOf === "witch" ? "4 -16 112 104" : CROP[cat]);
         const tag = on ? (k === "a" ? "戴着" : k === "h" ? "现在" : "穿着") : own ? "已有" : fmtP(o.price);
         return `<button type="button" class="dz-it${on ? " on" : ""}${cur ? " cur" : ""}${own ? "" : " lock"}${!own && S.cash < o.price ? " poor" : ""}" data-pick="${k}:${o.id}" aria-label="${o.name}" title="${o.name}">${svg}<span class="dz-tag">${tag}</span></button>`;
       }).join("");
