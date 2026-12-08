@@ -847,7 +847,7 @@ body.stressed::after { content: ""; position: fixed; inset: 0; pointer-events: n
 .lk-row > .small { text-align: right; }
 .sws { display: flex; flex-wrap: wrap; gap: 0; }
 .sw { width: 36px; height: 36px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; border-radius: 50%; touch-action: manipulation; }
-.sw i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.sw i { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(255,255,255,.3); box-shadow: 0 1px 3px rgba(0,0,0,.45); }
 .sw[aria-pressed="true"] i { border-color: #fff; box-shadow: 0 0 0 2px var(--pink), 0 0 10px var(--pink); }
 @media (max-width: 999px) {
   .mall.dz { grid-template-columns: minmax(0, 1fr); }
@@ -3712,32 +3712,52 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   ].sort((a, b) => a.price - b.price);
   // 颜色免费换：发色 [渐变上, 渐变下, 主色, 暗色, 亮色]、肤色 [主, 暗]、眼睛 [上, 中, 下]
   // 12-07 倦猫「发色太少了，发色和瞳孔颜色都多一点」：发色 24 种、瞳色 19 种，旧 id 都在
+  // 12-08 倦猫「你看24色蜡笔的颜色，起码24色都要有吧」：补齐蜡笔的鲜艳色，按色相排；原来的浅色柠檬黄改叫浅黄
   const HAIR_COLORS = [
     { id: "pink", name: "樱花粉", c: ["#ffc2df", "#ffc2df", "#ffc2df", "#e08fb8", "#ffeaf5"] },
     { id: "hotpink", name: "亮粉", c: ["#ff94c2", "#ff94c2", "#ff94c2", "#d0558e", "#ffdcec"] },
+    { id: "rose", name: "玫瑰红", c: ["#e8457f", "#e8457f", "#e8457f", "#9e2f56", "#f9cbdb"] },
     { id: "rosegold", name: "裸粉", c: ["#f6c2b2", "#f6c2b2", "#f6c2b2", "#c8826e", "#fde9e3"] },
     { id: "red", name: "珊瑚红", c: ["#ff9ea4", "#ff9ea4", "#ff9ea4", "#cc5c68", "#ffe0e2"] },
+    { id: "crimson", name: "大红", c: ["#e23a3f", "#e23a3f", "#e23a3f", "#9a272b", "#f7c8c9"] },
+    { id: "vermilion", name: "朱红", c: ["#f05a2c", "#f05a2c", "#f05a2c", "#a33d1e", "#fbd1c4"] },
+    { id: "maroon", name: "深红", c: ["#a3233a", "#a3233a", "#a3233a", "#6f1827", "#e5c1c8"] },
     { id: "wine", name: "豆沙红", c: ["#c46c84", "#c46c84", "#c46c84", "#8a3a54", "#f2d4de"] },
     { id: "orange", name: "蜜橘", c: ["#ffc590", "#ffc590", "#ffc590", "#d88a4e", "#ffeedd"] },
+    { id: "tangerine", name: "橘黄", c: ["#f7902a", "#f7902a", "#f7902a", "#a8621d", "#fde0c3"] },
     { id: "gold", name: "金色", c: ["#ffd666", "#ffd666", "#ffd666", "#c99a2a", "#fff4cc"] },
+    { id: "sun", name: "中黄", c: ["#f8c51c", "#f8c51c", "#f8c51c", "#a98613", "#fdefbf"] },
+    { id: "citrus", name: "柠檬黄", c: ["#fbe425", "#fbe425", "#fbe425", "#ab9b19", "#fef7c2"] },
+    { id: "lemon", name: "浅黄", c: ["#fff29c", "#fff29c", "#fff29c", "#cfbd48", "#fffbe2"] },
     { id: "blonde", name: "奶金", c: ["#ffe7a6", "#ffe7a6", "#ffe7a6", "#d2aa52", "#fff8e2"] },
-    { id: "lemon", name: "柠檬黄", c: ["#fff29c", "#fff29c", "#fff29c", "#cfbd48", "#fffbe2"] },
-    { id: "caramel", name: "焦糖", c: ["#dca66c", "#dca66c", "#dca66c", "#9e663a", "#f8e3cb"] },
-    { id: "brown", name: "奶茶棕", c: ["#c9a07e", "#c9a07e", "#c9a07e", "#8a6248", "#f2dcc8"] },
-    { id: "cocoa", name: "可可棕", c: ["#94705c", "#94705c", "#94705c", "#5e4236", "#dac4b8"] },
-    { id: "black", name: "乌黑", c: ["#3c3346", "#3c3346", "#3c3346", "#241d2c", "#7c7090"] },
-    { id: "ash", name: "亚麻灰", c: ["#d8ccb8", "#d8ccb8", "#d8ccb8", "#9c8c72", "#f6f1e8"] },
-    { id: "gray", name: "烟灰", c: ["#aeacb8", "#aeacb8", "#aeacb8", "#6e6c7a", "#e8e7ee"] },
-    { id: "silver", name: "银白", c: ["#eef0f8", "#eef0f8", "#eef0f8", "#a4a8c2", "#ffffff"] },
+    { id: "lime", name: "草绿", c: ["#8dc63f", "#8dc63f", "#8dc63f", "#60872b", "#dfefc9"] },
+    { id: "emerald", name: "翠绿", c: ["#22a75b", "#22a75b", "#22a75b", "#17723e", "#c1e6d1"] },
     { id: "mint", name: "薄荷绿", c: ["#b2eed6", "#b2eed6", "#b2eed6", "#62b896", "#eafbf3"] },
     { id: "forest", name: "抹茶绿", c: ["#86b49a", "#86b49a", "#86b49a", "#4c7c64", "#d8ece2"] },
+    { id: "olive", name: "橄榄绿", c: ["#7d8b2c", "#7d8b2c", "#7d8b2c", "#555f1e", "#dbdfc4"] },
+    { id: "darkgreen", name: "深绿", c: ["#22603c", "#22603c", "#22603c", "#174129", "#c1d2c8"] },
     { id: "cyan", name: "冰川青", c: ["#ace6f4", "#ace6f4", "#ace6f4", "#56aec8", "#e8f9fd"] },
+    { id: "lake", name: "湖蓝", c: ["#1aa6c9", "#1aa6c9", "#1aa6c9", "#127189", "#bfe6f0"] },
     { id: "sky", name: "天空蓝", c: ["#c2e0ff", "#c2e0ff", "#c2e0ff", "#6c9ed4", "#eef6ff"] },
+    { id: "azure", name: "晴蓝", c: ["#3d97e3", "#3d97e3", "#3d97e3", "#29679a", "#c9e2f7"] },
     { id: "blue", name: "雾蓝", c: ["#a2b6f0", "#a2b6f0", "#a2b6f0", "#5e74c0", "#e4ebfd"] },
+    { id: "ultramarine", name: "群青", c: ["#3046b8", "#3046b8", "#3046b8", "#21307d", "#c5cbeb"] },
     { id: "navy", name: "灰蓝", c: ["#747ead", "#747ead", "#747ead", "#454e7c", "#cbd0e8"] },
     { id: "midnight", name: "深藏蓝", c: ["#34407e", "#34407e", "#34407e", "#1f2754", "#7f9cf0"] },
     { id: "purple", name: "薰衣草紫", c: ["#cbb0f2", "#cbb0f2", "#cbb0f2", "#8c6cc4", "#f2eafd"] },
+    { id: "violet", name: "紫罗兰", c: ["#8e44cc", "#8e44cc", "#8e44cc", "#612e8b", "#dfcbf1"] },
+    { id: "grape", name: "葡萄紫", c: ["#5e2d8c", "#5e2d8c", "#5e2d8c", "#401f5f", "#d2c4df"] },
     { id: "lilac", name: "雾紫灰", c: ["#d8cfe6", "#d8cfe6", "#d8cfe6", "#968aae", "#f6f2fb"] },
+    { id: "ochre", name: "土黄", c: ["#c99a32", "#c99a32", "#c99a32", "#896922", "#f0e3c6"] },
+    { id: "caramel", name: "焦糖", c: ["#dca66c", "#dca66c", "#dca66c", "#9e663a", "#f8e3cb"] },
+    { id: "brown", name: "奶茶棕", c: ["#c9a07e", "#c9a07e", "#c9a07e", "#8a6248", "#f2dcc8"] },
+    { id: "sienna", name: "赭石", c: ["#a75b2e", "#a75b2e", "#a75b2e", "#723e1f", "#e6d1c4"] },
+    { id: "cocoa", name: "可可棕", c: ["#94705c", "#94705c", "#94705c", "#5e4236", "#dac4b8"] },
+    { id: "umber", name: "熟褐", c: ["#5e3a22", "#5e3a22", "#5e3a22", "#402717", "#d2c8c1"] },
+    { id: "ash", name: "亚麻灰", c: ["#d8ccb8", "#d8ccb8", "#d8ccb8", "#9c8c72", "#f6f1e8"] },
+    { id: "silver", name: "银白", c: ["#eef0f8", "#eef0f8", "#eef0f8", "#a4a8c2", "#ffffff"] },
+    { id: "gray", name: "烟灰", c: ["#aeacb8", "#aeacb8", "#aeacb8", "#6e6c7a", "#e8e7ee"] },
+    { id: "black", name: "乌黑", c: ["#3c3346", "#3c3346", "#3c3346", "#241d2c", "#7c7090"] },
   ];
   const SKINS = [
     { id: "fair", name: "白里透粉", c: ["#ffefe7", "#f6cdbb"], b: "#ffb8d0" },
@@ -4473,10 +4493,12 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     return `${outfitOf(S.wear).name} · ${hairOf(lookOf().hair).name}${a.length ? " · " + a.join("、") : ""}`;
   }
   const thumb = (svg, vb) => (vb ? svg.replace('viewBox="0 0 120 160"', `viewBox="${vb}"`) : svg);
+  // 12-08 纯色色块用 SVG 画，跟人物同一种画法，手机夜间模式压暗网页底色时才不会只有色块变色
+  const swI = (bg) => bg[0] === "#" ? `<i><svg viewBox="0 0 24 24" width="100%" height="100%" style="display:block" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${bg}"/></svg></i>` : `<i style="background:${bg}"></i>`;
   function renderLooks() {
     const lk = lookOf();
     const row = (box, list, key, sw) => {
-      $(box).innerHTML = list.map((c) => `<button class="sw" type="button" data-look="${key}:${c.id}" aria-pressed="${lk[key] === c.id}" aria-label="${c.name}" title="${c.name}"><i style="background:${sw(c)}"></i></button>`).join("");
+      $(box).innerHTML = list.map((c) => `<button class="sw" type="button" data-look="${key}:${c.id}" aria-pressed="${lk[key] === c.id}" aria-label="${c.name}" title="${c.name}">${swI(sw(c))}</button>`).join("");
     };
     row("swHair", HAIR_COLORS, "hc", (c) => c.c[2]);
     row("swSkin", SKINS, "skin", (c) => `url(data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="${c.c[0]}" stroke="${LINE}" stroke-width="1.4"/><path d="M9.2 20.4Q12 21.6 14.8 20.4" stroke="${c.c[1]}" stroke-width="1.6" fill="none" stroke-linecap="round"/><g fill="${c.b || "#ffb8d0"}" opacity=".8"><ellipse cx="6.6" cy="14.4" rx="2.2" ry="1.2"/><ellipse cx="17.4" cy="14.4" rx="2.2" ry="1.2"/></g></svg>`).replace(/[()']/g, (ch) => "%" + ch.charCodeAt(0).toString(16))}) center/cover`);
