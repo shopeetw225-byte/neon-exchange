@@ -4382,7 +4382,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const row = (box, list, key, sw) => {
       $(box).innerHTML = list.map((c) => `<button class="sw" type="button" data-look="${key}:${c.id}" aria-pressed="${lk[key] === c.id}" aria-label="${c.name}" title="${c.name}"><i style="background:${sw(c)}"></i></button>`).join("");
     };
-    row("swHair", HAIR_COLORS, "hc", (c) => `linear-gradient(165deg, ${c.c[4]}, ${c.c[2]} 30% 62%, ${c.c[3]})`);
+    row("swHair", HAIR_COLORS, "hc", (c) => c.c[2]);
     row("swSkin", SKINS, "skin", (c) => `url(data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="${c.c[0]}" stroke="${LINE}" stroke-width="1.4"/><path d="M9.2 20.4Q12 21.6 14.8 20.4" stroke="${c.c[1]}" stroke-width="1.6" fill="none" stroke-linecap="round"/><g fill="${c.b || "#ffb8d0"}" opacity=".8"><ellipse cx="6.6" cy="14.4" rx="2.2" ry="1.2"/><ellipse cx="17.4" cy="14.4" rx="2.2" ry="1.2"/></g></svg>`).replace(/[()']/g, (ch) => "%" + ch.charCodeAt(0).toString(16))}) center/cover`);
     row("swEye", EYES, "eye", (c) => lt(c.c[0], .12));
     const nm = (list, id) => (list.find((x) => x.id === id) || list[0]).name;
