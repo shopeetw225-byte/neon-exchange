@@ -1862,7 +1862,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       v: 3, savedAt: now, tab: "stock", chartMode: "intra", acct: mkAcct(),
       cash: 50000, debt: 0, due: null, peak: 50000, msDone: 2, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
       biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25, betFix: 0,
-      stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: [], accOn: "", hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
+      stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: ["h_hoodie"], accOn: "h_hoodie", hatSplit: 1, hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
       offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], wagered: 0,
       fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0, nightN: 0, sick: null,
       season: { n: 1, start: now, peak: 50000, gain: 0, loss: 0, bankrupts: 0 },
@@ -1931,7 +1931,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       if (Array.isArray(j.opts)) j.opts = j.opts.filter((o) => o && +o.i < n);
     }
     j.stocks = j.stocks.map((s, k) => (s && s.p > 0 && Array.isArray(s.intra) ? s : { p: STOCK_DEFS[k].p, prevClose: STOCK_DEFS[k].p, open: STOCK_DEFS[k].p, high: STOCK_DEFS[k].p, low: STOCK_DEFS[k].p, intra: [STOCK_DEFS[k].p], bars: [] }));
-    const base = newState();
+    const base = newState(); delete base.hatSplit; // 三号：修好的旧档读进来时照样补送头饰
     for (const k in base) {
       const b = base[k], v = j[k];
       if (v === undefined) j[k] = b;
@@ -3591,7 +3591,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "overall", name: "背带短裤", price: 7e4, ds: "条纹短袖配牛仔背带，跑交易所很方便" },
     { id: "maid", name: "咖啡厅女仆装", price: 7.3e4, ds: "长裙配围裙，端咖啡也端得稳" },
     { id: "sundress", name: "柠檬无袖裙", price: 7.6e4, ds: "白底小柠檬，看着就清爽" },
-    { id: "beach", name: "海边度假装", price: 8e4, ds: "草帽配洋装，赚够了就去海边" },
+    { id: "beach", name: "海边度假装", price: 8e4, ds: "度假洋装，赚够了就去海边" },
     { id: "tutu", name: "芭蕾纱裙", price: 8.3e4, ds: "踮着脚尖等涨停" },
     { id: "detective", name: "鉴宝侦探风衣", price: 8.6e4, ds: "拿着放大镜，看走眼都显得专业" },
     { id: "blazer", name: "学院制服", price: 9e4, ds: "放学就去看盘" },
@@ -3675,6 +3675,21 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "bullpal", slot: "side", name: "小牛跟班", price: 6e4, ds: "牛市小牛，一直往上冲" },
     { id: "moneybag", slot: "side", name: "钱袋子", price: 8.8e4, ds: "鼓鼓的，看着就安心" },
   ].sort((a, b) => a.price - b.price);
+  // 三号 12-08 倦猫「把衣服头上配件和衣服拆开卖」：衣服自带的头饰拆成头上饰品另外卖，衣服原价不动，头饰按衣服原价两成
+  const HAT_SPLIT = {
+    hoodie: ["星星发夹", "开张就戴着的，不能当"], tee: ["小黄花发夹", "夏天别一朵"], bear: ["小熊帽兜", "连刘海一起罩住，暖暖的"],
+    smaid: ["夏日女仆头饰", "白蕾丝配小蝴蝶结"], raincoat: ["小黄雨帽", "下雨天也不怕淋"], sailor: ["小蓝蝴蝶结", "水手服配的那一个"],
+    track: ["运动发带", "跑起来头发不乱"], overall: ["圆点发夹", "两边各一颗"], maid: ["女仆蕾丝头饰", "端咖啡也戴得稳"],
+    sundress: ["柠檬发夹", "一颗小柠檬"], beach: ["度假草帽", "赚够了就戴去海边"], tutu: ["芭蕾小冠", "踮着脚尖也不会掉"],
+    detective: ["侦探帽", "鉴宝时戴，看着专业"], blazer: ["学院发卡", "上课也别得整整齐齐"], cowgirl: ["牛仔帽", "专抓跑路的老板"],
+    yukata: ["浴衣花饰", "看烟火时别在头上"], coat: ["毛绒耳罩", "冬天耳朵不冷"], suit: ["金色发卡", "操盘手也要精致"],
+    tennis: ["网球遮阳帽", "太阳再大也看得清盘"], qipao: ["红珠发簪", "开门红"], witch: ["魔女帽", "念个咒，绿的变红"],
+    dealer: ["荷官遮阳帽", "发牌时不刺眼"], magic: ["魔法蝴蝶结", "配一颗小星星"], hanfu: ["桃花发簪", "宽袖一挥花就晃"],
+    idol: ["打歌耳麦", "边唱边看盘"], lucky: ["招财发饰", "两边各挂一个"], biker: ["机车护目镜", "夹克配一副"],
+    gown: ["香槟小冠", "年会也要闪"], cyber: ["赛博耳机", "戴着收行情"], queen: ["女王皇冠", "站上榜首时戴"],
+  };
+  for (const o of OUTFITS) { const h = HAT_SPLIT[o.id]; if (!h) continue; const hp = Math.round(o.price * .2); ACCS.push({ id: "h_" + o.id, slot: "head", name: h[0], price: hp, ds: h[1], hatOf: o.id }); }
+  ACCS.sort((a, b) => a.price - b.price);
   const SLOT_NAME = { head: "头上", face: "脸上", ear: "耳朵", back: "背后", tail: "尾巴", side: "身边" };
   // 发型：back 后面的头发、sides 两边垂下来的、bangs 刘海、x 马尾丸子之类、ahoge 呆毛
   const HAIRS = [
@@ -3818,6 +3833,12 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (!ok(OUTFITS, S.wear)) S.wear = "hoodie";
     S.accs = [...new Set((Array.isArray(S.accs) ? S.accs : []).filter((id) => ok(ACCS, id)))];
     S.accOn = accIds(S.accOn).filter((id) => S.accs.includes(id)).reduce((s, id) => withAcc(s, id), "");
+    // 三号 12-08 帽子拆卖：旧档第一次读进来，买过的衣服都送对应头饰；正穿着的那件有头饰、头上又空着就戴上，看起来不变
+    if (!S.hatSplit) {
+      S.hatSplit = 1;
+      for (const id of S.outfits) if (accOf("h_" + id) && !S.accs.includes("h_" + id)) S.accs.push("h_" + id);
+      if (accOf("h_" + S.wear) && !accIds(S.accOn).some((x) => accOf(x).slot === "head")) S.accOn = withAcc(S.accOn, "h_" + S.wear);
+    }
     S.hairs = [...new Set(["long", ...(Array.isArray(S.hairs) ? S.hairs : []).filter((id) => ok(HAIRS, id))])];
     S.look = lookOf(S.look);
     if (!["w", "h", "head", "face", "ear", "back", "tail", "side", "c"].includes(S.shopTab)) S.shopTab = "w";
@@ -4289,7 +4310,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   // 往外转 20° 缩到 0.95，翅尖到耳朵高度（翅膀坐标 y≈41），每边宽约肩宽 1.5 倍
   const a_wing = (s) => both(`<g transform="translate(58 84) rotate(-20) scale(0.95) translate(-54 -96)" stroke-width="${(LW / 0.95).toFixed(2)}">${s}</g>`);
   // 戴上会罩住头顶的帽子，合并段看到就把呆毛藏起来
-  const A_CAPS = new Set(["beret", "bearears"]);
+  const A_CAPS = new Set(["beret", "bearears", "h_bear", "h_raincoat", "h_beach", "h_detective", "h_cowgirl", "h_witch"]);
   const a_bow2 = (x, y, s, c, c2) => both(`<path d="M${x - 1 * s} ${y + s}L${x - 7.6 * s} ${y + 11 * s}L${x - 4.8 * s} ${y + 10.2 * s}L${x - 3.8 * s} ${y + 13 * s}L${x + 1.2 * s} ${y + 2.4 * s}Z" fill="${c}"/><path d="M${x} ${y}Q${x - 10 * s} ${y - 9.6 * s} ${x - 11.4 * s} ${y - 1.4 * s}Q${x - 10.6 * s} ${y + 7 * s} ${x} ${y}Z" fill="${c}"/><path d="M${x - 1.2 * s} ${y - .4 * s}Q${x - 6.6 * s} ${y - 5.6 * s} ${x - 7.6 * s} ${y - 1 * s}Q${x - 7 * s} ${y + 3.6 * s} ${x - 1.2 * s} ${y + .4 * s}Z" fill="${c2}" stroke="none"/>`) + `<ellipse cx="${x}" cy="${y}" rx="${2.4 * s}" ry="${2.8 * s}" fill="${c}"/>`;
   const a_bell = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe7a0"/><path d="M${x - r * .7} ${y - r * .1}H${x + r * .7}" stroke-width=".6" fill="none"/><circle cx="${x}" cy="${y + r * .45}" r="${(r * .22).toFixed(2)}" fill="${LINE}" stroke="none"/>`;
   const ACC_SVG = {
@@ -4423,7 +4444,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const ln = `stroke="${LINE}" stroke-width="${LW}" stroke-linejoin="round" stroke-linecap="round"`;
     const HK = .84, BX = .92, BY = .92, LS = 118, LD = 16, top = 80 - 80 * HK, bot = 80 + (72 + LD) * BY, sc = Math.min(1.05, 148 / (bot - top));
     // 戴着会盖住头顶的帽子（衣服带 cap: true，或头上饰品在 A_CAPS 里）就把呆毛藏起来
-    const cap = !!d.cap || (typeof A_CAPS !== "undefined" && ac.some((id) => A_CAPS.has(id)));
+    const ha = ac.map(accOf).find((a) => a && a.hatOf), hd = ha && DRESS[ha.hatOf] ? DRESS[ha.hatOf](u + "h") : {}; // 三号 12-08：头饰从衣服拆出来单戴
+    const cap = typeof A_CAPS !== "undefined" && ac.some((id) => A_CAPS.has(id));
     const b = (x) => x ? `<g transform="translate(60 80) scale(${BX} ${BY}) translate(-60 -80)">${x}</g>` : "";
     // 腿从大腿中段拉长：上段原样，中间一小片竖着拉长，下段（袜子鞋子）整段往下移，衣服和装饰都不变形
     const legs = `<clipPath id="la${u}"><rect x="0" y="0" width="120" height="${LS + .6}"/></clipPath><clipPath id="lb${u}"><rect x="0" y="${LS}" width="120" height="2.2"/></clipPath><clipPath id="lc${u}"><rect x="0" y="${LS + LD}" width="120" height="90"/></clipPath>`
@@ -4431,10 +4453,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const hh = (x) => x ? `<g transform="translate(60 80) scale(${HK}) translate(-60 -80)">${x}</g>` : "";
     return `<svg viewBox="0 0 120 160" role="img" aria-label="霓霓穿着${o.name}"><defs><linearGradient id="go${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs>
       <g transform="translate(60 151) scale(${sc.toFixed(3)}) translate(-60 ${(-bot).toFixed(1)})">${b(`<ellipse cx="60" cy="${149 + LD}" rx="21" ry="2.6" fill="rgba(74,53,82,.12)"/>`)}
-      <g ${ln}><g transform="translate(60 102) scale(${(.86 * HK).toFixed(3)}) translate(-60 -92)">${at("back")}</g>${b(at("tail") + (d.back || ""))}${hh((d.headBack || "") + (d.noHair ? "" : hp.back))}
+      <g ${ln}><g transform="translate(60 102) scale(${(.86 * HK).toFixed(3)}) translate(-60 -92)">${at("back")}</g>${b(at("tail") + (d.back || ""))}${hh((hd.headBack || "") + (hd.noHair ? "" : hp.back))}
       ${b(legs + `<rect x="56" y="76" width="8" height="12" rx="3" fill="${SKIN}"/><ellipse cx="60" cy="81.6" rx="3.6" ry="1.5" fill="${SKIN_D}"/>` + d.body + (fr.includes("L") ? "" : L) + (fr.includes("R") ? "" : R))}
       ${hh(`<path d="M32.5 53C32.5 37 44.5 29 60 29C75.5 29 87.5 37 87.5 53C87.5 67 80 79 60 80C40 79 32.5 67 32.5 53Z" fill="${SKIN}"/>`)}</g>
-      ${hh(face + `<g ${ln}>${hp.sides}${d.noHair ? "" : hp.front}${hp.top}${cap ? "" : (hp.ah || "")}</g>` + brows + `<g ${ln}>${hp.over || ""}${at("ear")}${d.hat || ""}${at("head")}${at("face")}</g>`)}<g ${ln}>${b((fr.includes("L") ? L : "") + (fr.includes("R") ? R : "") + item + at("side"))}</g>${hh(fxSvg(A.fx))}</g>${deco ? stickers(ac) : ""}
+      ${hh(face + `<g ${ln}>${hp.sides}${hd.noHair ? "" : hp.front}${hp.top}${cap ? "" : (hp.ah || "")}</g>` + brows + `<g ${ln}>${hp.over || ""}${at("ear")}${hd.hat || ""}${at("head")}${at("face")}</g>`)}<g ${ln}>${b((fr.includes("L") ? L : "") + (fr.includes("R") ? R : "") + item + at("side"))}</g>${hh(fxSvg(A.fx))}</g>${deco ? stickers(ac) : ""}
     </svg>`;
   }
   let nnAct = "idle", nnUntil = 0, netHist = [], lineAt = 0, mSig = "", idleAct = "idle", nnSeen = Date.now(), nnLine = "";
@@ -4484,7 +4506,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     else { S.accs = S.accs.filter((x) => x !== id); S.accOn = withoutAcc(S.accOn, id); }
     if (!quiet) { toast(`把${pn()}的 ${o.name} 当了 ${fmt(got)}`, "bad"); mascotReact("sad", "呜……我的" + o.name); }
   }
-  const pawnables = () => [...OUTFITS.filter((o) => o.price && S.outfits.includes(o.id)).map((o) => ({ k: "w", ...o })), ...ACCS.filter((o) => S.accs.includes(o.id)).map((o) => ({ k: "a", ...o }))].sort((a, b) => b.price - a.price);
+  const pawnables = () => [...OUTFITS.filter((o) => o.price && S.outfits.includes(o.id)).map((o) => ({ k: "w", ...o })), ...ACCS.filter((o) => o.price && S.accs.includes(o.id)).map((o) => ({ k: "a", ...o }))].sort((a, b) => b.price - a.price);
   const buyOutfit = (id) => buyThing("w", id), pawnOutfit = (id, quiet) => pawnThing("w", id, quiet);
   function goMall() { tryOn = null; mallSig = ""; setTab("mall"); }
   let mallSig = "", dzJump = false; // 换分类后把格子开头捲到试衣台下面
@@ -5868,7 +5890,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 
   /* 破产、捐款转生、赛季 */
   // 12-06 倦猫「只有资产高了的转生才可以留下」「换季可以留着」：重开、破产、坏结局都清掉女儿的衣服、饰品、买的发型；捐款转生和换季留着。发色肤色瞳色免费，不动
-  function clearOutfits() { S.outfits = ["hoodie"]; S.wear = "hoodie"; S.accs = []; S.accOn = ""; S.hairs = ["long"]; S.look = { ...lookOf(), hair: "long" }; }
+  function clearOutfits() { S.outfits = ["hoodie"]; S.wear = "hoodie"; S.accs = ["h_hoodie"]; S.accOn = "h_hoodie"; S.hairs = ["long"]; S.look = { ...lookOf(), hair: "long" }; }
   function resetRun() {
     S.lk = "";
     S.futs = [];
