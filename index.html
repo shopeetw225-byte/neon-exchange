@@ -3838,6 +3838,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     gothic: ["紫玫瑰", "带一点小刺"], rococo: ["蕾丝折扇", "半遮着脸笑"], xiaolan: ["魔仙棒", "巴啦啦能量"],
   };
   for (const o of OUTFITS) { const h = HAND_SPLIT[o.id]; if (!h) continue; ACCS.push({ id: "i_" + o.id, slot: "hand", name: h[0], price: Math.round(o.price * .2), ds: h[1], itemOf: o.id }); }
+  ACCS.push({ id: "i_guitar", slot: "hand", name: "电吉他", price: 26000, ds: "斜挎着弹一曲", guitar: true }); // 二号 12-08 倦猫「手持物加个电吉他」
   ACCS.sort((a, b) => a.price - b.price);
   const SLOT_NAME = { head: "头上", face: "脸上", ear: "耳朵", neck: "脖子", back: "背后", tail: "尾巴", side: "身边", hand: "手上" };
   // 发型：back 后面的头发、sides 两边垂下来的、bangs 刘海、x 马尾丸子之类、ahoge 呆毛
@@ -4045,6 +4046,37 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     wave: { L: [[45, 89], [40, 101], [39, 111]], R: [[75, 89], [88, 84], [94, 66]], front: "R", rHand: "open", wave: true },
     rub: { L: [[45, 89], [36, 84], [42, 67]], R: [[75, 89], [80, 101], [81, 111]], front: "L" },
     chin: { L: [[45, 89], [40, 101], [39, 111]], R: [[75, 89], [77, 98], [67, 82]], front: "R" },
+  };
+  // 二号 12-08 倦猫「手持物加个电吉他」：电吉他斜挎在身前，背带挂肩上，九种动作都背着；手垂着的那边改成一手扫弦一手按琴颈
+  const GT_C = [50, 110.6], GT_R = 56, GT_K = 1.2;
+  let GT_SVG = "";
+  const GUITAR_SVG = () => GT_SVG || (GT_SVG = (() => {
+    const [cx, cy] = GT_C, B = "#ff8fbf", BD = "#f06aa6", W = "#f3d2a0";
+    const body = `<path d="M0 -6.6Q-3.4 -8.6 -5.4 -12.4Q-8.6 -16.4 -11.2 -12.2Q-13 -7.6 -10.2 -2.4Q-14.2 3 -11.4 8.2Q-6.4 13.4 0 11.4Q6.4 13.4 11.2 8.2Q13.8 3.2 10.4 -1Q12.4 -4.6 10.2 -7.8Q7.6 -10.6 4.6 -8.2Q2.6 -6.8 0 -6.6Z" fill="${B}"/>`;
+    const guard = `<path d="M-2.6 -6.2Q-6.8 -6 -7.8 -1.2Q-8.4 4.2 -4.6 7.8Q-.4 9.4 3.4 7.4Q1.6 2 3 -2.2Q3.6 -5.6 -2.6 -6.2Z" fill="#fffaf4" stroke-width=".7"/>`;
+    const neck = `<rect x="-2.3" y="-27.4" width="4.6" height="22" rx="1" fill="${W}"/>` + [-23.6, -20, -16.6, -13.4, -10.4].map((y) => `<path d="M-2.3 ${y}H2.3" stroke="#c8a070" stroke-width=".5"/>`).join("") + [-20, -13.4].map((y) => `<circle cx="0" cy="${y + 1.6}" r=".55" fill="#fffaf4" stroke="none"/>`).join("");
+    const head = `<path d="M-2.6 -27Q-3.6 -31 -2.6 -34.6Q0 -36.4 3.6 -35.2Q4.4 -31 2.6 -27Z" fill="${B}"/>` + [-29.4, -32.2].map((y) => `<circle cx="-3.9" cy="${y}" r="1.15" fill="#ffe27a" stroke-width=".6"/><circle cx="4.4" cy="${y - .4}" r="1.15" fill="#ffe27a" stroke-width=".6"/>`).join("");
+    const pick = [-1.2, 3.2].map((y) => `<rect x="-3.4" y="${y}" width="6.8" height="2" rx=".8" fill="#6b5672" stroke="none"/>` + [-2, 0, 2].map((x) => `<circle cx="${x}" cy="${y + 1}" r=".38" fill="#fff" stroke="none"/>`).join("")).join("");
+    const bridge = `<rect x="-3" y="7" width="6" height="1.6" rx=".6" fill="#e8e0f0" stroke-width=".5"/>`;
+    const strings = [-1.1, 0, 1.1].map((x) => `<path d="M${x} -27V7.8" stroke="#fff" stroke-width=".32" opacity=".95"/>`).join("");
+    const knobs = [[6.4, 4.4], [8, 7.4], [4.2, 8.6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#ffe27a" stroke-width=".55"/>`).join("");
+    const bolt = `<path d="M7.8 -6.4L5.4 -2.2H7.4L5.8 1.6L9.6 -3.2H7.6L9.2 -6.4Z" fill="#fff1a8" stroke-width=".55"/>`;
+    const shd = o_shd(`M-11.2 4.4Q-6.4 12.4 0 11.4Q6.4 13.4 11.2 8.2Q6.4 11 0 9.4Q-6.2 10.6 -11.2 4.4Z`, "rgba(96,56,110,.14)");
+    const g = `<g transform="translate(${cx} ${cy}) rotate(${GT_R}) scale(${GT_K})">${body}${shd}${guard}${bolt}${neck}${head}${pick}${bridge}${knobs}${strings}</g>`;
+    // 背带：从琴身上角挂到左边肩膀（画面左），在琴身后面
+    const r = GT_R * Math.PI / 180, at = (x, y) => [(cx + GT_K * (x * Math.cos(r) - y * Math.sin(r))).toFixed(1), (cy + GT_K * (x * Math.sin(r) + y * Math.cos(r))).toFixed(1)];
+    const [hx, hy] = at(-11, -12.6), [tx, ty] = at(0, 11.6);
+    const strap = `<path d="M${hx} ${hy}Q49 92 51.6 84.6" stroke="${LINE}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M${hx} ${hy}Q49 92 51.6 84.6" stroke="#9fe0f0" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      + `<path d="M${tx} ${ty}Q${+tx - 3} ${+ty + 2} ${+tx - 5} ${+ty - 1}" stroke="${LINE}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M${tx} ${ty}Q${+tx - 3} ${+ty + 2} ${+tx - 5} ${+ty - 1}" stroke="#9fe0f0" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      + [.35, .7].map((t) => { const x = (1 - t) * (1 - t) * +hx + 2 * (1 - t) * t * 49 + t * t * 51.6, y = (1 - t) * (1 - t) * +hy + 2 * (1 - t) * t * 92 + t * t * 84.6; return `<path d="${starPath(+x.toFixed(1), +y.toFixed(1), 1.3, .6)}" fill="#fff1a8" stroke="none"/>`; }).join("");
+    return strap + g;
+  })());
+  // 手垂着（站姿那条手臂）就改成拿吉他：画面左手扫弦，画面右手按琴颈；举手、捂脸、托腮的手照旧
+  const GT_ARM = { L: [[45, 89], [38, 102], [48.6, 110.2]], R: [[75, 89], [83.4, 99.4], [73, 96.4]] };
+  const gtPose = (P, accId) => {
+    if (!String(accId || "").split(",").includes("i_guitar")) return P;
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    return { ...P, L: same(P.L, POSE.stand.L) ? GT_ARM.L : P.L, R: same(P.R, POSE.stand.R) ? GT_ARM.R : P.R, item: false };
   };
   // 颜色跟着 look 换：画每个霓霓之前先 setLook
   let SKIN = "#ffe6d8", SKIN_D = "#f3c2ad", BLUSH = "#ffb8d0", HAIR = "#ff8fc8", HAIR_D = "#d9539a", HAIR_L = "#ffe0f0", BROW = "#b13a7c", HG = ["#ffb8dc", "#f064ab"], IRIS = ["#2b1a6e", "#8a45f0", "#3fe6ff"];
@@ -5175,7 +5207,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   function mascotSvg(o, act, accId, look, deco) {
     if (typeof act === "number") act = act > 0 ? "happy" : act < 0 ? "sad" : "idle";
     const lk = lookOf(look); setLook(lk);
-    const A = ACTS[act] || ACTS.idle, P = POSE[A.pose], u = "nn" + (++nnU), d = (DRESS[o.id] || DRESS.hoodie)(u);
+    const A = ACTS[act] || ACTS.idle, P = gtPose(POSE[A.pose], accId), u = "nn" + (++nnU), d = (DRESS[o.id] || DRESS.hoodie)(u);
     const L = armSvg(P.L, d, P.lHand), R0 = armSvg(P.R, d, P.rHand), R = P.wave ? `<g class="nn-wave">${R0}</g>` : R0;
     const fr = P.front || "", [face, brows] = faceSvg(A.face, u);
     const hi = accIds(accId).map(accOf).find((a) => a && a.itemOf), hiD = hi && DRESS[hi.itemOf] ? DRESS[hi.itemOf](u + "i") : null; // 二号 12-08：手上拿的从衣服拆出来单拿
@@ -5195,7 +5227,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     return `<svg viewBox="0 -16 120 176" role="img" aria-label="霓霓穿着${o.name}"><defs><linearGradient id="go${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffe27a"/></linearGradient></defs>
       <g transform="translate(60 151) scale(${sc.toFixed(3)}) translate(-60 ${(-bot).toFixed(1)})">${b(`<ellipse cx="60" cy="${149 + LD}" rx="21" ry="2.6" fill="rgba(74,53,82,.12)"/>`)}
       <g ${ln}><g transform="translate(60 102) scale(${(.86 * HK).toFixed(3)}) translate(-60 -92)">${at("back")}</g>${b(at("tail") + (d.back || ""))}${hh((hd.headBack || "") + (hd.noHair ? "" : hp.back))}${b(d.cape || "")}
-      ${b(legs + (d.legsV || "") + `<rect x="56" y="76" width="8" height="12" rx="3" fill="${SKIN}"/><ellipse cx="60" cy="81.6" rx="3.6" ry="1.5" fill="${SKIN_D}"/>` + d.body + o_shd("M50.4 83.4Q60 92.6 69.6 83.4L68.4 82.2Q60 88.8 51.6 82.2Z") + at("neck") + (fr.includes("L") ? "" : L) + (fr.includes("R") ? "" : R))}
+      ${b(legs + (d.legsV || "") + `<rect x="56" y="76" width="8" height="12" rx="3" fill="${SKIN}"/><ellipse cx="60" cy="81.6" rx="3.6" ry="1.5" fill="${SKIN_D}"/>` + d.body + o_shd("M50.4 83.4Q60 92.6 69.6 83.4L68.4 82.2Q60 88.8 51.6 82.2Z") + at("neck") + (ac.includes("i_guitar") ? GUITAR_SVG() : "") + (fr.includes("L") ? "" : L) + (fr.includes("R") ? "" : R))}
       ${hh(`<path d="M32.5 53C32.5 37 44.5 29 60 29C75.5 29 87.5 37 87.5 53C87.5 67 80 79 60 80C40 79 32.5 67 32.5 53Z" fill="${SKIN}"/>`)}</g>
       ${hh((hp.fsh || "") + face + `<g ${ln}>${hp.sides}${hd.noHair ? "" : hp.front}${hp.top}${cap ? "" : (hp.ah || "")}</g>` + brows + `<g ${ln}>${hp.over || ""}${at("ear")}${hd.hat || ""}${at("head")}${at("face")}</g>`)}<g ${ln}>${b((fr.includes("L") ? L : "") + (fr.includes("R") ? R : "") + item + at("side"))}</g>${hh(fxSvg(A.fx))}</g>${deco ? stickers(ac) : ""}
     </svg>`;
@@ -5309,7 +5341,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       const k = catKind(cat);
       $("shopGrid").innerHTML = list.map((o) => {
         const own = owns(k, o.id), on = isOn(k, o.id), cur = tryOn && tryOn.k === k && tryOn.id === o.id;
-        const svg = k === "w" ? thumb(mascotSvg(o, "idle", "", lookOf()), "0 0 120 160") : k === "h" ? thumb(mascotSvg(OUTFITS[0], "idle", "", hairLook(o.id)), CROP.h) : thumb(mascotSvg(outfitOf(S.wear), "idle", o.id), o.hatOf === "witch" ? "4 -16 112 104" : CROP[cat]);
+        const svg = k === "w" ? thumb(mascotSvg(o, "idle", "", lookOf()), "0 0 120 160") : k === "h" ? thumb(mascotSvg(OUTFITS[0], "idle", "", hairLook(o.id)), CROP.h) : thumb(mascotSvg(outfitOf(S.wear), "idle", o.id), o.hatOf === "witch" ? "4 -16 112 104" : o.guitar ? "28 70 56 56" : CROP[cat]);
         const tag = on ? (k === "a" ? "戴着" : k === "h" ? "现在" : "穿着") : own ? "已有" : fmtP(o.price);
         return `<button type="button" class="dz-it${on ? " on" : ""}${cur ? " cur" : ""}${own ? "" : " lock"}${!own && S.cash < o.price ? " poor" : ""}" data-pick="${k}:${o.id}" aria-label="${o.name}" title="${o.name}">${svg}<span class="dz-tag">${tag}</span></button>`;
       }).join("");
