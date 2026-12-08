@@ -956,6 +956,17 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 .fr-tog .fr-dot[hidden] { display: none; }
 .fr-tog .fr-arr { margin-left: auto; font-style: normal; font-size: 16px; color: var(--gold); text-shadow: none; }
 /* 三号 好友列表收起 END */
+/* 三号 恢复备份 BEGIN */
+.bak-list { display: grid; gap: 8px; margin-top: 8px; }
+.bak-it { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(0,0,0,.18); }
+.bak-it .bak-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bak-it .btn { flex: none; }
+.bak-it.bad { opacity: .6; }
+.bak-tag { font-size: 12px; color: var(--gold); }
+.bak-nick { color: #f3e3c7; }
+.bak-bad { flex: none; font-size: 12px; color: #ff7a8e; }
+#bakRow { margin-top: 6px; }
+/* 三号 恢复备份 END */
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1615,6 +1626,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         <button class="btn" id="wipe">清空存档</button>
       </div>
       <p class="small" id="saveNote"></p>
+      <div class="row" id="bakRow" hidden><button class="btn gold" id="bakBtn" type="button">恢复备份</button><span class="small" id="bakN"></span></div>
       <div class="acct" id="acctBox">
         <div class="acct-row"><span class="small">我的帐号码（换设备登录用）</span><b class="num acct-code" id="acctCode"></b><button class="btn" id="acctCopy" type="button">复制</button></div>
         <p class="small" id="acctNote">换手机、换电脑输入帐号码，就能登回这个号</p>
@@ -1847,13 +1859,13 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   // 帐号码在本机就生成，不联网也看得到；联网以后才能拿去别的设备登录
   function mkAcct() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c = ""; const a = new Uint32Array(12); try { crypto.getRandomValues(a); } catch (e) { for (let k = 0; k < 12; k++) a[k] = Math.floor(Math.random() * 1e9); } for (let k = 0; k < 12; k++) c += A[a[k] % 32]; return c; }
   let loadBak = false;
-  function backupRaw(raw) { try { if (raw && raw !== "null") { localStorage.setItem(SAVE_KEY + "-bak-" + Date.now(), raw); loadBak = true; } } catch (e) {} }
-  function load() {
-    let raw = null;
+  function backupRaw(raw) { try { if (raw && raw !== "null") { localStorage.setItem(SAVE_KEY + "-bak-" + Date.now(), raw); loadBak = true; bakPrune(); } } catch (e) {} } // 三号：最多留 5 份
+  function load(rawIn) { // 三号：传 rawIn 是试读备份，同一套检查，不备份也不动 storageOk
+    let raw = null; const trial = rawIn !== undefined;
     try {
-      raw = localStorage.getItem(SAVE_KEY);
+      raw = trial ? rawIn : localStorage.getItem(SAVE_KEY);
       const j = JSON.parse(raw || "null");
-      if (!j || j.v !== 3 || !Array.isArray(j.stocks) || j.stocks.length > STOCK_DEFS.length) { backupRaw(raw); return null; }
+      if (!j || j.v !== 3 || !Array.isArray(j.stocks) || j.stocks.length > STOCK_DEFS.length) { if (!trial) backupRaw(raw); return null; }
       if (!/^[A-Z2-9]{12}$/.test(j.acct || "")) j.acct = mkAcct();
       if (j.stressWarned && !j.stressWarnAt) j.stressWarnAt = Date.now(); // 旧档出过警告但没记时间，从现在起算 5 分钟
       for (let k = j.stocks.length; k < STOCK_DEFS.length; k++) { const p = STOCK_DEFS[k].p; j.stocks.push({ p, prevClose: p, open: p, high: p, low: p, intra: [p], bars: [] }); }
@@ -1868,6 +1880,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       j.offer = (j.offer || []).filter((id) => ITEMS.some((x) => x.id === id));
       return j;
     } catch (e) {
+      if (trial) return null;
       backupRaw(raw);
       storageOk = false; return null;
     }
@@ -1882,6 +1895,75 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     } catch (e) { storageOk = false; }
   }
 
+  /* 三号 12-08 恢复备份：读档失败留下的备份可以挑一份恢复；恢复前现在的进度也存一份，可以换回来 */
+  const BAK_PRE = SAVE_KEY + "-bak-", BAK_MAX = 5;
+  function bakKeys() {
+    const ks = [];
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(BAK_PRE) && /^\d+$/.test(k.slice(BAK_PRE.length))) ks.push(k); } } catch (e) {}
+    return ks.sort((a, b) => +b.slice(BAK_PRE.length) - +a.slice(BAK_PRE.length)); // 新的在前
+  }
+  function bakPrune() { try { bakKeys().slice(BAK_MAX).forEach((k) => localStorage.removeItem(k)); } catch (e) {} }
+  function bakFix(raw) { // 能读就原样，读不进来就修，修完用同一套检查再试；不行回 null
+    const ok = (r) => { try { return load(r) ? r : null; } catch (e) { return null; } };
+    if (!raw || raw === "null") return null;
+    if (ok(raw)) return raw;
+    let j; try { j = JSON.parse(raw); } catch (e) { return null; }
+    if (!j || typeof j !== "object" || Array.isArray(j) || (typeof j.cash !== "number" && !Array.isArray(j.stocks))) return null;
+    const n = STOCK_DEFS.length; j.v = 3;
+    if (!Array.isArray(j.stocks)) j.stocks = [];
+    if (j.stocks.length > n) {
+      j.stocks = j.stocks.slice(0, n);
+      if (j.pos && typeof j.pos === "object") for (const i in j.pos) if (!(+i < n)) delete j.pos[i];
+      if (Array.isArray(j.opts)) j.opts = j.opts.filter((o) => o && +o.i < n);
+    }
+    j.stocks = j.stocks.map((s, k) => (s && s.p > 0 && Array.isArray(s.intra) ? s : { p: STOCK_DEFS[k].p, prevClose: STOCK_DEFS[k].p, open: STOCK_DEFS[k].p, high: STOCK_DEFS[k].p, low: STOCK_DEFS[k].p, intra: [STOCK_DEFS[k].p], bars: [] }));
+    const base = newState();
+    for (const k in base) {
+      const b = base[k], v = j[k];
+      if (v === undefined) j[k] = b;
+      else if (typeof b === "number" && !(typeof v === "number" && isFinite(v))) j[k] = b;
+      else if (b && typeof b === "object" && (!v || typeof v !== "object" || Array.isArray(b) !== Array.isArray(v))) j[k] = b;
+    }
+    if (j.appr && !(j.appr.itId && j.appr.tierK)) j.appr = null;
+    return ok(JSON.stringify(j));
+  }
+  function bakInfo(k) {
+    const raw = (() => { try { return localStorage.getItem(k); } catch (e) { return null; } })();
+    let j = null; try { j = JSON.parse(raw); } catch (e) {}
+    const d = new Date(+k.slice(BAK_PRE.length)), p2 = (x) => String(x).padStart(2, "0");
+    const when = `${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}点${p2(d.getMinutes())}分`;
+    const o = j && typeof j === "object" ? j : {};
+    const biz = o.biz && typeof o.biz === "object" ? Object.values(o.biz).reduce((a, v) => a + (+v > 0 ? +v : 0), 0) : 0;
+    return { k, when, nick: typeof o.nick === "string" && o.nick ? o.nick : "", cash: typeof o.cash === "number" && isFinite(o.cash) ? o.cash : null, biz, life: +o.life > 0 ? +o.life : 1, tag: o.bakTag === "restore", good: !!bakFix(raw) };
+  }
+  function bakOpen() {
+    const list = bakKeys().map(bakInfo);
+    if (!list.length) { toast("没有备份", "bad"); render(); return; }
+    const row = (b) => `<div class="bak-it${b.good ? "" : " bad"}"><div class="bak-main"><b>${b.when}</b>${b.tag ? ` <span class="bak-tag">恢复前的进度</span>` : ""}${b.nick ? ` <span class="bak-nick">${esc(b.nick)}</span>` : ""}`
+      + (b.good ? `<div class="small">${b.cash !== null ? `现金 ${fmt(b.cash)}　` : ""}产业 ${b.biz} 个　第 ${b.life} 世</div>` : "") + `</div>`
+      + (b.good ? `<button class="btn gold" type="button" data-bak="${b.k}">恢复</button>` : `<span class="bak-bad">这份坏了</span>`) + `</div>`;
+    showCard("恢复备份", `<p class="small">挑一份恢复，现在的进度会先另存一份，想换回来再点一次就行</p><div class="bak-list">${list.map(row).join("")}</div>`, [["算了", hideCard, ""]]);
+    $("card").querySelectorAll("[data-bak]").forEach((b) => { b.onclick = () => bakAsk(b.dataset.bak); });
+  }
+  function bakAsk(k) {
+    const b = bakInfo(k); if (!b.good) { toast("这份坏了，恢复不了", "bad"); return; }
+    showCard("恢复这份备份？", `<p><b>${b.when}</b>${b.nick ? ` ${esc(b.nick)}` : ""}</p><p class="small">${b.cash !== null ? `现金 ${fmt(b.cash)}　` : ""}产业 ${b.biz} 个　第 ${b.life} 世</p><p class="small">现在的进度会另存成一份备份，可以换回来</p>`,
+      [["恢复", () => bakRestore(k), "hot"], ["返回", bakOpen, ""]]);
+  }
+  function bakRestore(k) {
+    let fx = null; try { fx = bakFix(localStorage.getItem(k)); } catch (e) {}
+    if (!fx) { toast("这份坏了，恢复不了", "bad"); return; }
+    try {
+      save(); const cur = localStorage.getItem(SAVE_KEY);
+      if (cur) { const c = JSON.parse(cur); c.bakTag = "restore"; let t = Date.now(); while (localStorage.getItem(BAK_PRE + t) !== null) t++; localStorage.setItem(BAK_PRE + t, JSON.stringify(c)); } // 先留现在的，可以反悔
+      const j = JSON.parse(fx); delete j.bakTag; j.acct = S.acct; j.syncAt = Date.now(); // 帐号不变；比云端新，不会被云端旧档盖回去
+      localStorage.setItem(SAVE_KEY, JSON.stringify(j));
+      sessionStorage.setItem("neon-exchange-msg", "备份恢复好了");
+    } catch (e) { toast("恢复失败，浏览器存不了档", "bad"); return; }
+    bakPrune();
+    try { cloudKicked = true; } catch (e) {}
+    Storage.prototype.setItem = function () {}; location.reload(); // 跟 adoptCloud 一样锁住存档再重载，自动存档盖不回去
+  }
   let S = load(); const fresh = !S; if (!S) S = newState();
   /* 三号 现金明细：S.cash 换成存取器，记下这一世每一类进了多少、出了多少（S.cashBook 跟存档走）；点顶部现金看 */
   const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", collect: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", futSettle: "期货", futTopUp: "期货", futDeliver: "期货", deliverFut: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
@@ -1928,7 +2010,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !cashPop.hidden) cashPopShow(false); });
   window.addEventListener("resize", () => { if (!cashPop.hidden) cashPopPlace(); });
   window.addEventListener("scroll", () => { if (!cashPop.hidden) cashPopPlace(); }, { passive: true });
-  if (loadBak) setTimeout(() => toast("之前的存档读不出来，已经另外备份了一份，现在从头开始", "bad"), 1500);
+  if (loadBak) setTimeout(() => toast("存档读不出来，先从头开始，到名声页点恢复备份就能拿回来", "bad"), 1500);
   const shocks = {}; let spinning = false;
 
   /* 计算 */
@@ -6166,6 +6248,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         $("prestigeNote").innerHTML = owe > 0 ? `<span style="color:#ff7a8e">你还欠着 ${fmt(owe)}，先把钱还清才能捐款转生</span>` : net >= REBIRTH_NEED ? "现金、股票、产业、执照全捐掉，转生成下一世重新起家，名声、加成和女儿的衣服都留着" : `净资产到 500万、而且没有欠款才能转生，到时候大约能拿 ${famGain(REBIRTH_NEED)} 名声，越有钱拿得越多，转生不用重新买女儿的衣服`; }
       $("bankNote").textContent = `总共破产 ${S.bankrupts} 次，捐款转生 ${S.prestiges} 次`;
       $("saveNote").textContent = storageOk ? "进度自动存在这个浏览器里，每 5 秒存一次" : "这个浏览器存不了档，关掉网页进度会丢";
+      { const n = bakKeys().length; $("bakRow").hidden = !n; const t = n ? `有 ${n} 份备份` : ""; if ($("bakN").textContent !== t) $("bakN").textContent = t; } // 三号：有备份才出现
     }
     if (S.tab === "friends") renderOnline(now);
     if (S.tab === "fame") renderAcct();
@@ -6414,6 +6497,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     $("wipe").textContent = "清空存档"; for (const b in NEWS) NEWS[b].length = 0; newsDirty = true; $("apprReveal").hidden = true; save(); render();
     rebirthCard("全部清空了，一切从零开始");
   }
+  $("bakBtn").onclick = bakOpen;
   $("wipe").onclick = () => {
     if (Date.now() - wipeArmed > 3000) { wipeArmed = Date.now(); $("wipe").textContent = "再点一次确认清空"; setTimeout(() => { $("wipe").textContent = "清空存档"; }, 3000); return; }
     wipeAll();
