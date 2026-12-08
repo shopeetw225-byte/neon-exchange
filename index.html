@@ -6171,11 +6171,17 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (S.tab === "fame") renderAcct();
   }
 
+  function moodTag(ic, mood) {
+    if (ic >= 0.005) return `<span class="up">${mood >= 0.6 ? "牛市，大家都在买" : ic >= 0.02 ? "大涨" : "偏暖"}</span>`;
+    if (ic <= -0.005) return `<span class="down">${mood <= -0.6 ? "熊市，大家都在卖" : ic <= -0.02 ? "大跌" : "偏冷"}</span>`;
+    return "震荡";
+  }
   function renderStock(now) {
     const ids = avail(); if (!ids.includes(S.sel)) S.sel = ids[0];
     const idx = indexVal(), ic = idx / S.mkt.idxPrev - 1, mood = S.mkt.mood;
     $("idxV").textContent = idx.toFixed(0); $("idxC").textContent = pct(ic); $("idxC").className = "num " + (ic >= 0 ? "up" : "down");
-    $("mood").innerHTML = mood >= 0.6 ? '<span class="up">牛市，大家都在买</span>' : mood >= 0.2 ? '<span class="up">偏暖</span>' : mood <= -0.6 ? '<span class="down">熊市，大家都在卖</span>' : mood <= -0.2 ? '<span class="down">偏冷</span>' : "震荡，没有方向";
+    // 12-08 玩家反映指数跌 2% 还写偏暖：标签按今天指数涨跌分档，±0.5% 以内算震荡；情绪很强且方向一致才写牛市熊市
+    $("mood").innerHTML = moodTag(ic, mood);
     const q = $("quotes");
     if (quoteSig !== ids.join()) {
       quoteSig = ids.join(); q.innerHTML = "";
