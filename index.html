@@ -3651,6 +3651,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "rococo", name: "洛可可宫廷裙", price: 1.45e5, ds: "一排蝴蝶结从胸口排到腰" },
     { id: "xiaoqiao", name: "缤纷独角兽泳装", price: 1.45e5, ds: "黄色泳衣套着独角兽游泳圈" },
     { id: "xiaolan", name: "小蓝魔仙裙", price: 1.45e5, ds: "橙色泡泡裙配大蝴蝶结，巴啦啦能量" },
+    { id: "qingluan", name: "青鸾仙裙", price: 1.45e5, ds: "青绿纱袖一层叠一层，腰上金铃叮当响" },
   ];
   const ACCS = [
     { id: "ribbon", slot: "head", name: "大红蝴蝶结", price: 8e3, ds: "绑在头顶，开门红" },
@@ -3676,6 +3677,15 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "sprout", slot: "head", name: "头顶小草", price: 5e3, ds: "长出来了，说明要发芽了" },
     { id: "flowerclip", slot: "head", name: "大花发夹", price: 1.2e4, ds: "别在耳朵上面，香香的" },
     { id: "beret", slot: "head", name: "红色贝雷帽", price: 2.2e4, ds: "歪戴一点，像个画家" },
+    { id: "b_french", slot: "head", name: "法式小贝雷", price: 1.6e4, ds: "深色经典款，戴上像在巴黎看盘" },
+    { id: "b_plaid", slot: "head", name: "格纹贝雷帽", price: 1.9e4, ds: "奶茶色小格子，复古又乖巧" },
+    { id: "b_knit", slot: "head", name: "针织贝雷帽", price: 2.1e4, ds: "毛线织的，顶上一颗小毛球" },
+    { id: "b_berry", slot: "head", name: "草莓贝雷帽", price: 2.4e4, ds: "红红的，顶上还长了叶子" },
+    { id: "b_bow", slot: "head", name: "蝴蝶结贝雷帽", price: 2.6e4, ds: "侧边系了个大蝴蝶结" },
+    { id: "b_fluffy", slot: "head", name: "毛绒贝雷帽", price: 2.9e4, ds: "软乎乎的，像顶着一朵云" },
+    { id: "b_army", slot: "head", name: "军风贝雷帽", price: 3.3e4, ds: "压低一边，别着金色徽章" },
+    { id: "b_painter", slot: "head", name: "画家大贝雷", price: 3.8e4, ds: "大大一顶，沾了几点颜料" },
+    { id: "b_star", slot: "head", name: "星星徽章贝雷", price: 4.8e4, ds: "正中间一颗金星，牛市专用" },
     { id: "bearears", slot: "head", name: "小熊耳朵", price: 2.8e4, ds: "熊市也要可可爱爱" },
     { id: "headphones", slot: "head", name: "霓虹耳机", price: 3.6e4, ds: "听着歌盯盘" },
     { id: "tiara", slot: "head", name: "小皇冠", price: 8.5e4, ds: "金光闪闪，股神专用" },
@@ -3772,6 +3782,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     // 12-08 同人致敬：初音耳麦、天依发饰、chiikawa 四只
     { id: "mikuset", slot: "head", name: "初音耳麦", price: 3.9e4, ds: "黑色耳机亮粉灯，配一支小麦克风" },
     { id: "tianyiorn", slot: "head", name: "天依发饰", price: 3.9e4, ds: "头顶一朵小蓝花，耳边一对耳机" },
+    { id: "qingluanorn", slot: "head", name: "青鸾凤冠", price: 3.9e4, ds: "青鸾立在金冠上，两边垂着青珠流苏" },
     { id: "chiikawa", slot: "side", name: "吉伊", price: 5.6e4, ds: "小小的，很努力" },
     { id: "hachiware", slot: "side", name: "小八", price: 5.8e4, ds: "一直笑眯眯的" },
     { id: "usagi", slot: "side", name: "乌萨奇", price: 6.2e4, ds: "突然就会大叫一声" },
@@ -4295,6 +4306,37 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const p_paws = (c, pk) => [51, 69].map((x) => `<path d="M${x - 7} 146.4Q${x - 7.2} 139.4 ${x} 139.2Q${x + 7.2} 139.4 ${x + 7} 146.4Z" fill="${c}"/><rect x="${x - 7.2}" y="145.2" width="14.4" height="2.4" rx="1.2" fill="${dk(c, .86)}"/>` + [[-3.2, 142.6], [0, 141.6], [3.2, 142.6]].map(([d, y]) => o_dot(x + d, y, .95, pk)).join("")).join("");
   const p_top = (c, L) => `<ellipse cx="60" cy="104.6" rx="10.4" ry="12.6" fill="${L}" stroke="${dk(c, .76)}"/>` + p_fur(n_arc(48.6, 71.4, 85.2, 3.4, 12), 1.5, L, c);
   const DRESS = {
+    // 二号 12-08 青鸾仙裙 v2（照倦猫给的图，细节加多）：深青交领上衣金边，领口露白纱，金项圈挂青玉坠；肩上三层金塔饰；
+    // 胸前金饰压着青色蝴蝶结；金腰封串青珠，垂三座两层金塔铃，中间一块青玉牌接流苏；前面白纱裙片金边，绣金团纹、金菱纹，两条纱带垂下；
+    // 深青长裙撒金四瓣小花，两边亮青滚边，下摆一圈深青金边；背后深青披帛、蓝色百褶纱、两层半透明青纱荷叶边
+    qingluan: (u) => ({
+      back: `<path d="M45.6 85Q27 112 21.4 157.4Q60 163 98.6 157.4Q93 112 74.4 85Z" fill="#17868c"/>` + both(`<path d="M46.4 88Q31 114 25 154" stroke="#ffd56a" stroke-width="1" fill="none"/>` + o_shd("M45.6 86Q29 112 22.6 155L27 156Q32.6 114 47.4 88Z", "rgba(0,50,60,.25)"))
+        + both(`<path d="M45 88Q26 104 18.6 134L20.4 150L23.6 145.6L26.8 150.6L30 145.8L33.2 150Q34 118 47 92Z" fill="#1d6f9a"/><path d="M42 94Q29 110 22.6 146M44 98Q34 114 29 148M38.6 100Q30 112 26.6 128" stroke="#5fb4dc" stroke-width=".6" fill="none" opacity=".8"/>`)
+        + both(`<path d="M45.4 86Q30 94 25 116Q27.6 113.6 30 117.4Q32.4 114.4 35 117.2Q37.2 114.8 39.6 117Q40.6 102 46.6 91Z" fill="#a8ece4" opacity=".78"/><path d="M43 90Q33 98 28.6 114M45 93Q38 102 35.4 115" stroke="#f0fffc" stroke-width=".6" fill="none" opacity=".9"/>`
+        + `<path d="M41.6 103Q28 116 24.2 143Q27.2 140.2 29.6 143.8Q31.8 140.4 34.4 143.4Q36.6 140.8 38.8 142.8Q38.8 122 43.6 107Z" fill="#9fe6de" opacity=".72"/><path d="M40 108Q31 120 28 140M42 110Q36 124 34.2 141" stroke="#f0fffc" stroke-width=".6" fill="none" opacity=".9"/>` + o_dot(31, 128, .5, "#ffd56a") + o_dot(36.4, 133, .45, "#ffd56a")),
+      legs: o_mj("#17868c", "#ffd56a", "bow"),
+      legsV: n_vis(() => n_skirtL("#1f9aa0", 104, 18.4, 156.6, 25.6, 2.8)
+        + n_pat(`ql${u}`, 8, 8, `<g fill="#ffd56a"><circle cx="3.2" cy="2" r=".6"/><circle cx="3.2" cy="4.4" r=".6"/><circle cx="2" cy="3.2" r=".6"/><circle cx="4.4" cy="3.2" r=".6"/></g><circle cx="3.2" cy="3.2" r=".42" fill="#fff3c4"/><circle cx="7.2" cy="7.2" r=".4" fill="#ffe9a8"/>`) + `<path d="${n_poly([[41.6, 104], [78.4, 104], [85.6, 156.6], ...n_arc(85.6, 34.4, 156.6, 2.8).slice(1)])}" fill="url(#ql${u})" stroke="none" opacity=".8"/>`
+        + `<path d="${n_poly([...n_arc(35.6, 84.4, 148.4, 2.4), ...n_arc(85.6, 34.4, 156.6, 2.8)])}" fill="#147a80"/>` + `<path d="${n_poly(n_arc(35.6, 84.4, 148.4, 2.4, 14), false)}" stroke="#ffd56a" stroke-width="1" fill="none"/>` + n_arc(37, 83, 152.4, 2.6, 12).map(([x, y]) => o_dot(n_f(x), n_f(y), .5, "#ffd56a")).join("")
+        + both(`<path d="${n_poly([[41.6, 104], [44.6, 104], [37.6, 157.6], [34.4, 156.6]])}" fill="#35d0d0"/>` + o_ln(n_poly([[43.4, 105], [36.4, 157]], false), .5, .5).replace(`stroke="${LINE}"`, 'stroke="#ffd56a"'))
+        + both(`<path d="${n_poly([[53.6, 106], [55.6, 106], [49.6, 146], [46.8, 145]])}" fill="#e8fffb" opacity=".6"/>`)
+        + `<path d="${n_poly([[54.4, 104], [65.6, 104], [71.6, 150], [60, 160.4], [48.4, 150]])}" fill="#eafcf8" opacity=".9"/>` + `<path d="${n_poly([[54.9, 105], [65.1, 105], [70.6, 149.6], [60, 159], [49.4, 149.6], [54.9, 105]], false)}" stroke="#e3b84a" stroke-width=".7" fill="none"/>`
+        + n_lines([[[56.4, 106], [51.4, 150]], [[63.6, 106], [68.6, 150]], [[60, 107], [60, 159]]], .45, .2)
+        + `<circle cx="60" cy="139.4" r="3.4" fill="none" stroke="#e3b84a" stroke-width=".8"/><circle cx="60" cy="139.4" r="1.6" fill="#35d0d0"/>` + [45, 135, 225, 315].map((a) => { const r = a * Math.PI / 180; return `<path d="M${n_f(60 + 3.4 * Math.cos(r))} ${n_f(139.4 + 3.4 * Math.sin(r))}q${n_f(1.6 * Math.cos(r + .8))} ${n_f(1.6 * Math.sin(r + .8))} ${n_f(2.4 * Math.cos(r))} ${n_f(2.4 * Math.sin(r))}" stroke="#e3b84a" stroke-width=".7" fill="none"/>`; }).join("")
+        + `<path d="${n_poly([[51.6, 147], [54.6, 151.6], [57.4, 149], [60, 154.4], [62.6, 149], [65.4, 151.6], [68.4, 147]], false)}" stroke="#e3b84a" stroke-width=".8" fill="none"/>`
+        + n_lines([[[48, 108], [42, 146]], [[72, 108], [78, 146]]], .6, .25)),
+      body: `<path d="M44.4 85Q60 80.4 75.6 85L77.4 106Q60 109.4 42.6 106Z" fill="#1f9aa0"/>` + both(o_shd("M45.6 87.4L43.6 105.6L47.2 106.4L48.6 88.4Z", "rgba(0,50,60,.22)"))
+        + `<path d="M52.6 83.8L60 96.6L67.4 83.8L65 83.4L60 92.6L55 83.4Z" fill="#eafcf8"/><path d="M52.6 83.8L60 96.6L67.4 83.8" stroke="#ffd56a" stroke-width="1.4" fill="none"/>` + both(`<path d="M51.2 84.4L59 97.8" stroke="#35d0d0" stroke-width=".6" fill="none"/>`)
+        + `<path d="M53.2 81.6Q60 85.8 66.8 81.6L67.4 84.2Q60 89 52.6 84.2Z" fill="#ffd56a"/>` + [55.4, 57.6, 60, 62.4, 64.6].map((x) => o_dot(x, 85.2 + 1.2 * (1 - Math.abs(x - 60) / 5), .55, "#35d0d0")).join("")
+        + `<path d="M60 87.4V89.2" stroke="#e3b84a" stroke-width=".6"/><path d="M60 89L61.2 90.6L60 92.4L58.8 90.6Z" fill="#35d0d0"/>` + o_dot(59.7, 90.2, .35, "#e8fffb")
+        + both(`<path d="M44.6 81.2H47.8L49 83.8H43.4Z" fill="#ffd56a"/><path d="M42.8 84.4H49.6L51 87.8H41.4Z" fill="#f2c24a"/><path d="M41 88.4H51.4L52.4 91.2Q46.2 92.6 40 91.2Z" fill="#ffd56a"/>` + o_dot(46.2, 79.8, .7, "#35d0d0") + o_dot(46.2, 86.2, .5, "#35d0d0") + [42.4, 46.2, 50].map((x) => o_dot(x, 92.6, .45, "#35d0d0")).join(""))
+        + bow(60, 99.4, .72, "#35d0d0") + `<path d="M54.6 97.2Q57 95.4 60 96.8Q63 95.4 65.4 97.2L64.4 100.2L65.6 102.4Q62.6 103.2 60 101.8Q57.4 103.2 54.4 102.4L55.6 100.2Z" fill="#ffd56a"/>` + o_dot(60, 99.6, 1, "#17868c") + o_dot(57.2, 99.2, .5, "#35d0d0") + o_dot(62.8, 99.2, .5, "#35d0d0") + o_ln("M56 100.6Q60 102 64 100.6", .4, .4)
+        + o_band(103.2, "#ffd56a", 3.4, 42.4, 77.6) + `<path d="M42.8 104.8Q60 108.2 77.2 104.8" stroke="#c9952a" stroke-width=".6" fill="none"/>` + [45, 49, 53, 67, 71, 75].map((x) => o_dot(x, 104.6 + 1.6 * (1 - Math.abs(x - 60) / 17), .55, "#35d0d0")).join("")
+        + lace(n_arc(45, 75, 108.6, 1.6, 14).filter((p, i) => i !== 7), .45, "#35d0d0")
+        + [[48.8, 107.2], [60, 108.8], [71.2, 107.2]].map(([x, y]) => `<path d="M${x} ${y}V${y + 2}" stroke="#c9952a" stroke-width=".7"/><path d="M${x - 1.2} ${y + 2}H${x + 1.2}L${x + 2.2} ${y + 3.8}H${x - 2.2}Z" fill="#ffd56a"/><path d="M${x - 1.4} ${y + 3.8}H${x + 1.4}L${x + 2.8} ${y + 7.2}Q${x} ${y + 8.2} ${x - 2.8} ${y + 7.2}Z" fill="#f2c24a"/><path d="M${x - 1} ${y + 4.6}V${y + 6.8}" stroke="#fff3c4" stroke-width=".5"/>` + o_dot(x, y + 8.8, .7, "#35d0d0")).join("")
+        + `<path d="M60 118.8V120.6" stroke="#35d0d0" stroke-width=".9"/><rect x="57.6" y="120.4" width="4.8" height="6.4" rx="1.4" fill="#8fe8d8"/><rect x="58.6" y="121.4" width="2.8" height="4.4" rx=".8" fill="none" stroke="#e3b84a" stroke-width=".5"/><path d="M59 126.8L58.4 133M60 127V133.6M61 126.8L61.6 133" stroke="#35d0d0" stroke-width=".6"/>`,
+      sleeve: "#45c4c0", cuff: "#bff0ea", band: "#ffd56a", wide: true,
+    }),
     // 二号 12-08 同人致敬 王者荣耀 小乔 缤纷独角兽：抹胸心形领黄色连体泳衣，领口和肩上红荷叶，胸前红蝴蝶结和银色星星，
     // 腿口一圈红荷叶、两边胯上荷叶翘出来；独角兽游泳圈套在腰上（纯白圈、独角兽彩虹角和鬃毛、蓝星星），光腿配粉红果冻凉鞋和珠子
     xiaoqiao: (u) => ({
@@ -4839,7 +4881,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   // 往外转 20° 缩到 0.95，翅尖到耳朵高度（翅膀坐标 y≈41），每边宽约肩宽 1.5 倍
   const a_wing = (s) => both(`<g transform="translate(58 84) rotate(-20) scale(0.95) translate(-54 -96)" stroke-width="${(LW / 0.95).toFixed(2)}">${s}</g>`);
   // 戴上会罩住头顶的帽子，合并段看到就把呆毛藏起来
-  const A_CAPS = new Set(["beret", "bearears", "h_bear", "h_raincoat", "h_beach", "h_detective", "h_cowgirl", "h_witch", "h_bunnyp", "h_catp", "h_dogp", "h_bearp"]);
+  const A_CAPS = new Set(["beret", "b_french", "b_plaid", "b_knit", "b_berry", "b_bow", "b_fluffy", "b_army", "b_painter", "b_star", "bearears", "h_bear", "h_raincoat", "h_beach", "h_detective", "h_cowgirl", "h_witch", "h_bunnyp", "h_catp", "h_dogp", "h_bearp", "qingluanorn"]);
   const a_bow2 = (x, y, s, c, c2) => both(`<path d="M${x - 1 * s} ${y + s}L${x - 7.6 * s} ${y + 11 * s}L${x - 4.8 * s} ${y + 10.2 * s}L${x - 3.8 * s} ${y + 13 * s}L${x + 1.2 * s} ${y + 2.4 * s}Z" fill="${c}"/><path d="M${x} ${y}Q${x - 10 * s} ${y - 9.6 * s} ${x - 11.4 * s} ${y - 1.4 * s}Q${x - 10.6 * s} ${y + 7 * s} ${x} ${y}Z" fill="${c}"/><path d="M${x - 1.2 * s} ${y - .4 * s}Q${x - 6.6 * s} ${y - 5.6 * s} ${x - 7.6 * s} ${y - 1 * s}Q${x - 7 * s} ${y + 3.6 * s} ${x - 1.2 * s} ${y + .4 * s}Z" fill="${c2}" stroke="none"/>`) + `<ellipse cx="${x}" cy="${y}" rx="${2.4 * s}" ry="${2.8 * s}" fill="${c}"/>`;
   const a_bell = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffe7a0"/><path d="M${x - r * .7} ${y - r * .1}H${x + r * .7}" stroke-width=".6" fill="none"/><circle cx="${x}" cy="${y + r * .45}" r="${(r * .22).toFixed(2)}" fill="${LINE}" stroke="none"/>`;
   // 12-08 饰品扩充：a_hook 耳垂上的小金扣加一段挂钩
@@ -4851,7 +4893,41 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const ck_body = `<ellipse cx="16" cy="95.4" rx="11.6" ry="10.2"/><ellipse cx="16" cy="105.6" rx="8.8" ry="6.6"/><ellipse cx="11.6" cy="111.6" rx="2.7" ry="2"/><ellipse cx="20.4" cy="111.6" rx="2.7" ry="2"/><ellipse cx="6.6" cy="104.4" rx="2.5" ry="1.8" transform="rotate(-32 6.6 104.4)"/><ellipse cx="25.4" cy="104.4" rx="2.5" ry="1.8" transform="rotate(32 25.4 104.4)"/>`;
   const ck_blush = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.5" ry="1.5" fill="#ffb8c6" stroke="none"/><path d="M${x - 1.2} ${y - .7}L${x - 1.6} ${y + .7}M${x} ${y - .7}L${x - .4} ${y + .7}M${x + 1.2} ${y - .7}L${x + .8} ${y + .7}" stroke="#3b3442" stroke-width=".45"/>`;
   const ck_eye = (x, y, r = 1) => `<ellipse cx="${x}" cy="${y}" rx="${r * .85}" ry="${r * 1.2}" fill="#2b2530" stroke="none"/><circle cx="${x + r * .25}" cy="${y - r * .45}" r="${r * .32}" fill="#fff" stroke="none"/>`;
+  // 一号 12-08 贝雷帽：帽身 b_body、帽带 b_band 跟原来的红色贝雷帽同一个轮廓，所以罩头的范围一样
+  const b_body = "M19 29C13 13 36 1 62 2C90 3 107 15 100 27.6C93 33.4 27 35 19 29Z", b_band = "M20.2 26.8Q60 37.6 99.6 25.8L100 30Q60 42 20.2 31Z";
+  // v2 倦猫「贝雷帽比头大好多」：整顶以帽带下缘为中心缩小，宽度贴着头发、高度压低一点
+  const B_FIT = [.82, .86, 60, 33], b_fit = (s) => `<g transform="translate(${B_FIT[2]} ${B_FIT[3]}) scale(${B_FIT[0]} ${B_FIT[1]}) translate(${-B_FIT[2]} ${-B_FIT[3]})" stroke-width="${(LW / Math.sqrt(B_FIT[0] * B_FIT[1])).toFixed(2)}">${s}</g>`;
+  const b_stem = (c) => `<path d="M62 3V-1.6" stroke="${LINE}" stroke-width="3.4"/><path d="M62 3V-1.6" stroke="${c}" stroke-width="1.6"/>`;
+  const b_hl = `<path d="M31 17Q39 8.6 53 6" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`;
+  // 帽身里面的弦，用来画格纹和针织纹，只落在帽身里面
+  const b_vy = (x) => { const t = (x - 61) / 35, h = 12.6 * Math.sqrt(Math.max(0, 1 - t * t)); return [18 - h, 18 + h]; };
+  const b_hx = (y) => { const t = (y - 18) / 12.6, w = 35 * Math.sqrt(Math.max(0, 1 - t * t)); return [61 - w, 61 + w]; };
+  const a_beret = (c, bc, o = {}) => {
+    const sc = o.s ? ` translate(60 30) scale(${o.s[0]} ${o.s[1]}) translate(-60 -30)` : "", sw = o.s ? ` stroke-width="${(LW / Math.sqrt(o.s[0] * o.s[1])).toFixed(2)}"` : "";
+    return b_fit(`<g transform="rotate(${o.r ?? -5} 60 20)${sc}"${sw}>${o.top ?? b_stem(c)}${o.body ?? `<path d="${b_body}" fill="${c}"/>`}${o.in || ""}${o.hl === false ? "" : b_hl}<path d="${b_band}" fill="${bc}"/>${o.deco || ""}</g>${o.out || ""}`);
+  };
+  const b_plaid = [28, 37, 46, 55, 64, 73, 82, 91].map((x) => { const [a, b] = b_vy(x); return `<path d="M${x} ${a.toFixed(1)}V${b.toFixed(1)}" stroke="#d99a8a" stroke-width="2.4" stroke-opacity=".5" fill="none"/>`; }).join("")
+    + [9, 15, 21, 27].map((y) => { const [a, b] = b_hx(y); return `<path d="M${a.toFixed(1)} ${y}H${b.toFixed(1)}" stroke="#d99a8a" stroke-width="2.4" stroke-opacity=".5" fill="none"/>`; }).join("")
+    + [32.5, 50.5, 68.5, 86.5].map((x) => { const [a, b] = b_vy(x); return `<path d="M${x} ${a.toFixed(1)}V${b.toFixed(1)}" stroke="#fff" stroke-width=".6" stroke-opacity=".8" fill="none"/>`; }).join("")
+    + [12, 24].map((y) => { const [a, b] = b_hx(y); return `<path d="M${a.toFixed(1)} ${y}H${b.toFixed(1)}" stroke="#fff" stroke-width=".6" stroke-opacity=".8" fill="none"/>`; }).join("");
+  const b_knit = [28, 37, 46, 54, 62, 70, 78, 87, 95].map((x) => `<path d="M${(61 + (x - 61) * .22).toFixed(1)} 5Q${(61 + (x - 61) * 1.02).toFixed(1)} 11 ${x} ${x < 34 || x > 92 ? 25 : 30}" stroke="#8fcfb4" stroke-width=".9" fill="none"/>`).join("");
+  const b_pom = (x, y, r, c) => a_un([0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${(x + r * .55 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(y + r * .55 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="${(r * .55).toFixed(2)}"/>`).join("") + `<circle cx="${x}" cy="${y}" r="${(r * .7).toFixed(2)}"/>`, c, .8);
+  const b_fluff = [-170, -150, -130, -110, -90, -70, -50, -30, -10].map((a) => `<circle cx="${(60 + 39 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(21 + 17 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="5.4"/>`).join("") + `<path d="${b_body}"/>`;
   const ACC_SVG = {
+    // 二号 12-08 青鸾凤冠 v2：金冠两层，金卷草纹嵌青玉；冠顶青鸾展翅、尾羽上翘带金眼斑；两边青羽和金簪，各垂三串青珠流苏；
+    // 冠沿一排青珠短流苏，额前金链挂青玉坠
+    qingluanorn: `<path d="M60 13Q64.6 6 70.4 4.4Q68 7.4 68.6 10.4Q66 9.8 63.2 13.4Z" fill="#2fb8b0"/><path d="M60.6 13.4Q66.6 9.8 72.6 10.6Q69.6 12 68.8 14.6Z" fill="#45c4c0"/>` + o_dot(68.4, 7.2, .6, "#ffd56a") + o_dot(70, 11.4, .55, "#ffd56a")
+      + both(`<path d="M42.6 20.4Q37.6 14 33.6 13.4Q35.4 17 34.4 19.4Q38 18.6 41.6 22.4Z" fill="#2fb8b0"/><path d="M35.6 15.4Q38.6 17.4 41 20.6" stroke="#ffd56a" stroke-width=".6" fill="none"/>`)
+      + `<path d="M41.6 25.6Q42 16.4 50 15.6L54.4 19.4L60 13.6L65.6 19.4L70 15.6Q78 16.4 78.4 25.6Q60 21.4 41.6 25.6Z" fill="#ffd56a"/>` + both(`<path d="M44.4 22.6Q44.4 18.6 48 18.4Q50.4 18.8 49.6 21" stroke="#c9952a" stroke-width=".6" fill="none"/><path d="M51.6 20.6Q53 18.4 55.2 20.4" stroke="#c9952a" stroke-width=".6" fill="none"/>` + o_dot(50, 17.4, .65, "#35d0d0"))
+      + `<path d="M42 24Q60 19.8 78 24L78.4 27.4Q60 23.2 41.6 27.4Z" fill="#f2c24a"/>` + [46, 50, 54, 66, 70, 74].map((x) => o_dot(x, 25 - 1.4 * (1 - Math.abs(x - 60) / 18), .65, "#35d0d0")).join("")
+      + `<path d="M60 16.2L63.4 20.2L60 24L56.6 20.2Z" fill="#35d0d0"/><path d="M60 17.8L61.8 20.2L60 22.4L58.2 20.2Z" fill="#8fe8d8" stroke="none"/>` + o_dot(59.2, 19.4, .5, "#e8fffb")
+      + [44, 47.6, 51.2, 54.8, 65.2, 68.8, 72.4, 76].map((x, i) => { const y = 26.6 - 1.4 * (1 - Math.abs(x - 60) / 18), l = i % 2 ? 2.4 : 3.8; return `<path d="M${x} ${n_f(y)}V${n_f(y + l)}" stroke="#e3b84a" stroke-width=".5"/>` + o_dot(x, n_f(y + l + .6), .7, "#35d0d0"); }).join("")
+      + `<path d="M60 12.6Q51 4 45.4 6.4Q50.6 8.6 52.4 12.6Q55.6 13.8 60 15Z" fill="#2fb8b0"/><path d="M60 12.6Q69 4 74.6 6.4Q69.4 8.6 67.6 12.6Q64.4 13.8 60 15Z" fill="#2fb8b0"/>`
+      + `<path d="M50 7.4Q54 9.6 56 12.4M70 7.4Q66 9.6 64 12.4M47.8 7Q51.6 7.4 53.6 9.6M72.2 7Q68.4 7.4 66.4 9.6" stroke="#ffd56a" stroke-width=".7" fill="none"/>`
+      + `<ellipse cx="60" cy="11" rx="2.6" ry="3.4" fill="#45c4c0"/><path d="M58.8 9.6Q60 12.4 61.2 9.6" stroke="#ffd56a" stroke-width=".5" fill="none"/><circle cx="60" cy="6.6" r="1.9" fill="#45c4c0"/><path d="M60 4.8Q61.6 2 63.4 2.4Q61.6 3.4 61.4 5.2Z" fill="#ffd56a"/><path d="M61.6 6.6L63.6 7.2L61.6 7.8Z" fill="#ffd56a"/>` + o_dot(60.6, 6.2, .45, LINE)
+      + both(`<path d="M44.6 22.8L33.4 18.4" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M44.6 22.8L33.4 18.4" stroke="#ffd56a" stroke-width="1.3" stroke-linecap="round"/>` + o_flower(33.6, 18.6, 1.7, "#35d0d0", "#ffd56a")
+        + [[32, 46, 0], [34.2, 41, 1], [36.4, 37, 2]].map(([x, y1, k]) => `<path d="M${x} 21V${y1}" stroke="#35d0d0" stroke-width=".55"/>` + Array.from({ length: Math.floor((y1 - 23) / 3.6) }, (_, j) => o_dot(x, n_f(23.6 + j * 3.6 + k * .9), j % 2 ? .6 : .85, j % 2 ? "#ffd56a" : "#35d0d0")).join("") + `<path d="M${x - .9} ${y1}H${x + .9}L${x + 1.2} ${y1 + 1.4}H${x - 1.2}Z" fill="#ffd56a"/><path d="M${x - 1.2} ${y1 + 1.4}H${x + 1.2}L${x + 1.6} ${y1 + 5}Q${x} ${y1 + 5.8} ${x - 1.6} ${y1 + 5}Z" fill="#2fb8b0"/>`).join(""))
+      + `<path d="M41.6 29.6Q60 37.4 78.4 29.6" stroke="#e3b84a" stroke-width=".7" fill="none" stroke-dasharray=".9 .6"/><path d="M60 33.4V34.4" stroke="#e3b84a" stroke-width=".7"/><path d="M60 34.2L61.5 36.4L60 38.8L58.5 36.4Z" fill="#35d0d0"/>` + o_dot(59.6, 35.8, .4, "#e8fffb"),
     // 耳饰：挂在耳垂上（露耳的发型看得到耳朵，其他发型挂在鬓发上），十字耳坠照原画只戴一边
     crossear: `<path d="M31.4 64.6V67.4" stroke="#4a4658" stroke-width=".6" fill="none"/><circle cx="31.4" cy="64.2" r="1.1" fill="#2e2a38" stroke-width=".5"/><path d="M30.8 67.2H32V69H33.8V70.2H32V75H30.8V70.2H29V69H30.8Z" fill="#8c88a0" stroke-width=".55"/><path d="M31.4 67.8V74.2" stroke="#d4d2e0" stroke-width=".35" fill="none"/>`,
     starear: both(`<path d="${starPath(31.4, 64.8, 2.6, 1.2)}" fill="#fff1a8" stroke-width=".6"/>`),
@@ -4880,7 +4956,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     ghost: `<g class="nn-bob"><path d="M5.6 96a10.4 10.4 0 0 1 20.8 0V107q-2.6 -2.2 -5.2 0t-5.2 0t-5.2 0t-5.2 0Z" fill="#fbf9ff"/><path d="M5.6 99.6Q2.2 100.6 3.2 103.4M26.4 99.6Q29.8 100.6 28.8 103.4" fill="none" stroke-width=".9"/>${a_dot(12.2, 94.6, 1.2)}${a_dot(19.8, 94.6, 1.2)}<path d="M14.8 98Q16 99.2 17.2 98" stroke-width=".8" fill="none"/><g stroke="none" fill="#ffc4d6"><ellipse cx="9.8" cy="97.4" rx="1.7" ry="1"/><ellipse cx="22.2" cy="97.4" rx="1.7" ry="1"/></g>${bow(22.6, 87.2, .3, "#cfe9ff")}</g>`,
     sprout: a_sc(`<path d="M60 16Q59 9.5 60.8 4.5" stroke="${LINE}" stroke-width="2.8" fill="none"/><path d="M60 16Q59 9.5 60.8 4.5" stroke="#bdeab0" stroke-width="1.2" fill="none"/><path d="M60.6 5.5Q54 -1.6 49.6 4.2Q54.6 8.8 60.6 5.5Z" fill="#c8f0bc"/><path d="M61 5Q67.4 -2.4 72.4 3Q67.4 8.2 61 5Z" fill="#d6f5c8"/><path d="M53 3.6Q56.4 4 59 5M63.6 3.6Q67 2.6 69.4 3" stroke="#fff" stroke-width=".8" fill="none"/>`, 60, 16, 1.3) + hrt(66.6, 10.6, 1.3, "#ffc4dc"),
     flowerclip: both(`<ellipse cx="34" cy="44" rx="3.6" ry="1.7" transform="rotate(-50 34 44)" fill="#c4ecb4"/>` + a_flower(29.6, 37.2, 8.4, "#ffc4dc") + `<circle cx="29.6" cy="37.2" r="2.4" fill="#fff1a8" stroke="none"/>` + a_flower(36.4, 31.4, 3.6, "#fff")),
-    beret: `<g transform="rotate(-5 60 20)"><path d="M62 3V-1.6" stroke="${LINE}" stroke-width="3.4"/><path d="M62 3V-1.6" stroke="#ff9eae" stroke-width="1.6"/><path d="M19 29C13 13 36 1 62 2C90 3 107 15 100 27.6C93 33.4 27 35 19 29Z" fill="#ff9eae"/><path d="M20.2 26.8Q60 37.6 99.6 25.8L100 30Q60 42 20.2 31Z" fill="#ffd3dc"/>${hrt(80, 15, 2.4, "#fff")}<path d="${starPath(87.4, 21, 1.9, .85)}" fill="#ffe27a" stroke="none"/></g>`,
+    beret: b_fit(`<g transform="rotate(-5 60 20)"><path d="M62 3V-1.6" stroke="${LINE}" stroke-width="3.4"/><path d="M62 3V-1.6" stroke="#ff9eae" stroke-width="1.6"/><path d="M19 29C13 13 36 1 62 2C90 3 107 15 100 27.6C93 33.4 27 35 19 29Z" fill="#ff9eae"/><path d="M20.2 26.8Q60 37.6 99.6 25.8L100 30Q60 42 20.2 31Z" fill="#ffd3dc"/>${hrt(80, 15, 2.4, "#fff")}<path d="${starPath(87.4, 21, 1.9, .85)}" fill="#ffe27a" stroke="none"/></g>`),
+    b_french: a_beret("#6f6390", "#a99cc8", { deco: hrt(84, 19.4, 2.2, "#ffc4dc") }),
+    b_plaid: a_beret("#f4dcc0", "#c98a7a", { in: b_plaid, deco: `<circle cx="84" cy="31.4" r="1.4" fill="#fff6ea" stroke-width=".6"/>` }),
+    b_knit: a_beret("#cdf2e2", "#a9e3cb", { top: b_pom(62, -.4, 6.2, "#fff6fb"), in: b_knit, deco: [26, 33, 40, 47, 54, 61, 68, 75, 82, 89, 96].map((x) => { const y = 28.6 + 4.2 * (1 - ((x - 60) / 40) ** 2); return `<path d="M${x} ${(y - 1.4).toFixed(1)}V${(y + 1.4).toFixed(1)}" stroke="#7cc4a6" stroke-width=".7" fill="none"/>`; }).join("") }),
+    b_berry: a_beret("#ff8fa0", "#fff0f2", { top: `<g transform="translate(62 2.6)"><path d="M0 0L-6.6 -2.4L-2.4 -2.6L-3.4 -6.2L0 -3.4L3.4 -6.2L2.4 -2.6L6.6 -2.4Z" fill="#a8e090"/><path d="M0 -3.2Q.6 -6.2 2.4 -7" stroke="#7cb86a" stroke-width="1.2" fill="none"/></g>`, in: [[34, 18], [44, 11], [54, 20], [66, 13], [76, 21], [86, 15], [40, 25], [62, 27], [80, 27], [92, 23], [28, 24], [72, 7]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".9" ry="1.3" fill="#fff1a8" stroke="none"/>`).join("") }),
+    b_bow: a_beret("#d9c8ff", "#f3edff", { deco: `<path d="M85.4 30.6L80.4 44L84.2 43L86 46.6L88.8 31Z" fill="#ff9fb4"/><path d="M90.4 30.6L97.4 42.4L93.6 42.2L92.8 46L87.6 31Z" fill="#ff9fb4"/>` + bow(88, 29, 1.15, "#ffb3c6") + `<g stroke="none" fill="#fff"><circle cx="81.6" cy="26.4" r="1.2"/><circle cx="94.4" cy="26.4" r="1.2"/></g>` + hrt(40, 15, 1.8, "#fff") }),
+    b_fluffy: a_beret("#fffaf2", "#ffe3ee", { top: b_pom(62, -1, 6, "#fffaf2"), body: a_un(b_fluff, "#fffaf2"), in: `<g fill="none" stroke="#f0e2d6" stroke-width=".8"><path d="M34 19Q36 16 39 17"/><path d="M50 12Q53 9.4 56 11"/><path d="M70 12Q73 9.6 76 11.6"/><path d="M84 19Q87 17 89 19"/><path d="M60 22Q63 19.6 66 21"/><path d="M42 25Q45 22.6 48 24"/></g>`, hl: false, deco: hrt(80, 31.6, 1.6, "#ffb3cc") }),
+    b_army: a_beret("#b7cc9c", "#93ab7a", { r: 7, s: [1.04, 1], deco: `<g transform="translate(37 20.4)"><path d="M-5 -6H5V0.6Q5 5 0 7.4Q-5 5 -5 0.6Z" fill="#ffe08a"/><path d="M-3 -4H3V0.6Q3 3.6 0 5.2Q-3 3.6 -3 0.6Z" fill="#c9a24e" stroke="none"/><path d="${starPath(0, .4, 2.4, 1.05)}" fill="#fff6c8" stroke="none"/></g>` }),
+    b_painter: a_beret("#ffd98a", "#fff0c4", { r: -10, s: [1.14, 1.06], in: [[38, 14, 3, "#ffb3cc"], [52, 8, 2.2, "#9fd8ff"], [74, 10, 2.6, "#a8e090"], [86, 19, 2.2, "#d6c4ff"], [64, 22, 1.6, "#ff9fb4"]].map(([x, y, r, c]) => `<path d="M${x - r} ${y}Q${x - r} ${y - r} ${x} ${y - r}Q${x + r * 1.2} ${y - r * .9} ${x + r} ${y + r * .2}Q${x + r * .4} ${y + r} ${x - r * .2} ${y + r * .8}Q${x - r * 1.1} ${y + r * .6} ${x - r} ${y}Z" fill="${c}" stroke="none"/>`).join(""), deco: `<g transform="rotate(-28 92 28)"><rect x="90.8" y="10" width="2.4" height="20" rx="1.1" fill="#c99a6e"/><rect x="90.4" y="7.2" width="3.2" height="3.6" fill="#e0e0ec"/><path d="M90.4 7.4Q92 1.2 93.6 7.4Z" fill="#ff9fb4"/></g>` }),
+    b_star: a_beret("#bfe2ff", "#e6f4ff", { deco: `<circle cx="61" cy="22" r="6.4" fill="#fff6c8"/><path d="${starPath(61, 22.4, 5, 2.2)}" fill="#ffd45a"/>` + a_sp(78, 12, 2, "#fff") + a_sp(42, 13, 1.4, "#fff") + `<path d="${starPath(90, 22, 1.8, .8)}" fill="#ffe27a" stroke="none"/>` }),
     bearears: both(`<path d="M39 11Q39.3 14 37.3 16.3Q35.7 18.9 32.8 19.6Q30 20.8 27.2 19.6Q24.3 18.9 22.7 16.3Q20.7 14 21 11Q20.7 8 22.7 5.7Q24.3 3.1 27.2 2.4Q30 1.2 32.8 2.4Q35.7 3.1 37.3 5.7Q39.3 8 39 11Z" fill="#fff6ec"/><circle cx="30.4" cy="11.6" r="4.6" fill="#ffd6de" stroke="none"/>`) + `<path d="M22.5 34Q21.1 30.1 23.6 26.6Q23.3 22.5 26.8 19.6Q27.6 15.5 31.9 13.4Q33.9 9.6 38.7 8.5Q41.6 5.1 46.7 5Q50.5 2.2 55.5 3.2Q60 1.2 64.5 3.2Q69.5 2.2 73.3 5Q78.4 5.1 81.3 8.5Q86.1 9.6 88.1 13.4Q92.4 15.5 93.2 19.6Q96.7 22.5 96.4 26.6Q98.9 30.1 97.5 34Z" fill="#fff6ec"/><path d="M20 29Q24 27.5 28 30.1Q32 28.5 36 31Q40 29.4 44 31.8Q48 30 52 32.2Q56 30.3 60 32.4Q64 30.3 68 32.2Q72 30 76 31.8Q80 29.4 84 31Q88 28.5 92 30.1Q96 27.5 100 29Q102 33 100 36.4Q96 39.2 92 37.5Q88 40.2 84 38.5Q80 41.1 76 39.3Q72 41.8 68 39.8Q64 42.1 60 40Q56 42.1 52 39.8Q48 41.8 44 39.3Q40 41.1 36 38.5Q32 40.2 28 37.5Q24 39.2 20 36.4Q18 33 20 29Z" fill="#f6e2cc"/>` + hrt(74, 18, 2.4, "#ffc4dc") + `<path d="${starPath(46, 16, 1.9, .9)}" fill="#fff1a8" stroke="none"/>`,
     headphones: `<path d="M27.5 52C24.5 24 40 11.8 60 11.8C80 11.8 95.5 24 92.5 52" stroke="${LINE}" stroke-width="5.6" fill="none"/><path d="M27.5 52C24.5 24 40 11.8 60 11.8C80 11.8 95.5 24 92.5 52" stroke="#bff0df" stroke-width="3.4" fill="none"/>` + both(`<rect x="22.5" y="45.5" width="12" height="18" rx="5.5" fill="#ffc4de"/><path d="${starPath(28.5, 54.5, 3.2, 1.4)}" fill="#fff"/>`),
     tiara: a_sc(`<path d="M46 23L47.6 11L54 18L60 5.6L66 18L72.4 11L74 23Q60 19.6 46 23Z" fill="#ffe7a0"/><g stroke="none"><circle cx="60" cy="16" r="2.2" fill="#ffb3d1"/><circle cx="48.4" cy="12.6" r="1.4" fill="#bff0df"/><circle cx="71.6" cy="12.6" r="1.4" fill="#bff0df"/><circle cx="60" cy="8.6" r="1.2" fill="#fff"/></g>`, 60, 22, 1.25) + a_sp(80, 7, 2.4, "#fff1a8") + a_sp(40, 9, 1.6, "#fff1a8"),
