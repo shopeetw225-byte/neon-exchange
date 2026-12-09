@@ -1555,7 +1555,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       <h2 class="h-cyan">产业</h2>
       <p class="info" id="owned"></p>
       <div class="list" id="biz"></div>
-      <details class="help"><summary>规则</summary><p class="small">开店先装修，装修完才开始赚，回本按现实的天算，店越大回本越久，每 5 分钟一个交易日结一次生意，十个交易日里大约两三个亏钱，偶尔出事亏一大笔，每家店都可能倒闭，倒闭了一分钱也拿不回，同一种开得越多，新店越贵，每家分到的客人越少，卖店拿回那家买价的六成，雇了经理离线全额算、亏损日少亏一半，没经理离线按三成，开了店就会被不定期查资产，店越多查得越勤，离线也会查，账目有问题会收走两成的店，摆摊被城管收，小店被查封，娱乐被扫，公司被稽查，再罚产业累计赚的三成，现金不够记欠债，赚钱大头还在股市</p></details>
+      <details class="help"><summary>规则</summary><p class="small">开店先装修，装修完才开始赚，回本按现实的天算，店越大回本越久，每 5 分钟一个交易日结一次生意，十个交易日里大约两三个亏钱，偶尔出事亏一大笔，开业的店偶尔检查不合格要停业整顿，自己点交罚款，或花钱整改几小时才复工，不交就一直停着，越赚钱的店罚得越多，同一种开得越多，新店越贵，每家分到的客人越少，卖店拿回那家买价的六成，雇了经理离线全额算、亏损日少亏一半，没经理离线按三成，开了店就会被不定期查资产，店越多查得越勤，离线也会查，账目有问题会收走两成的店，摆摊被城管收，小店被查封，娱乐被扫，公司被稽查，再罚产业累计赚的三成，现金不够记欠债，赚钱大头还在股市</p></details>
     </div>
   </section>
 
@@ -1823,7 +1823,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   ];
   /* 产业：生意有好有坏，每个交易日结一次运气；赚钱大头在股市
      二号 12-09 倦猫「产业太容易赚钱了，改一下。哪儿有公司那么好开的」：回本从几小时拉到现实几天，越大越久；开店先装修 open 小时不赚钱；
-     亏损日变多（每个交易日 12% 出事亏一大笔，平常日也常亏）；每家店平均开 life 天会倒闭，倒闭一分不剩；同一种每多开一家贵 20%、每家分到的客人少 5% */
+     亏损日变多（每个交易日 12% 出事亏一大笔，平常日也常亏）；每家店平均开 life 天会倒闭，倒闭一分不剩（12-09 已改成检查不合格停业整顿，见 bizHaltOne）；同一种每多开一家贵 20%、每家分到的客人少 5% */
   const BIZ_GROW = 1.2, BIZ_CROWD = 0.95, BIZ_OLD_GROW = 1.15;
   const BIZ_MOOD = { bad: 0.12, badM: -2.5, good: 0.04, goodM: 3, mu: 1.2 }; // 平均运气 0.84×1.2＋0.04×3－0.12×2.5＝0.828
   const BIZ_AVG = (1 - BIZ_MOOD.bad - BIZ_MOOD.good) * BIZ_MOOD.mu + BIZ_MOOD.good * BIZ_MOOD.goodM + BIZ_MOOD.bad * BIZ_MOOD.badM;
@@ -2131,13 +2131,56 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const b = BIZ.find((x) => x.id === id), n = bizCount(id); if (!S.bizLots || typeof S.bizLots !== "object") S.bizLots = {};
     let L = Array.isArray(S.bizLots[id]) ? S.bizLots[id].filter((x) => x && isFinite(x.p) && isFinite(x.t)) : [];
     const tMax = Date.now() + 6 * 3600e3; for (const x of L) if (x.t > tMax) x.t = tMax; // 主对话 12-09 装修最长 6 小时，旧存档还在装修的也缩短
+    for (const x of L) if (x.h && !(x.h && isFinite(x.h.fee) && isFinite(x.h.until) && isFinite(x.h.hrs))) delete x.h; // 二号 12-09 停业整顿记录坏了就当没停
     if (L.length > n) L = L.slice(0, n);
     while (L.length < n) L.push({ p: Math.round(b.base * Math.pow(BIZ_OLD_GROW, L.length)), t: 0 });
     if (n) S.bizLots[id] = L; else delete S.bizLots[id];
     return L;
   }
-  const bizLive = (id, at = Date.now()) => bizLots(id).reduce((s, x, k) => s + (x.t <= at ? Math.pow(BIZ_CROWD, k) : 0), 0); // 开业的店按人头折算：第 k 家只分到 0.95^k
+  const bizLive = (id, at = Date.now()) => bizLots(id).reduce((s, x, k) => s + (x.t <= at && !bizHalted(x, at) ? Math.pow(BIZ_CROWD, k) : 0), 0); // 开业的店按人头折算：第 k 家只分到 0.95^k
   const bizBuilding = (id, at = Date.now()) => bizLots(id).filter((x) => x.t > at);
+  /* 二号 12-09 玩家「倒闭是经营不善入不敷出，只要你人还有现金就不会倒闭」：去掉随机倒闭，改成检查不合格停业整顿
+     开业的店每个交易日照旧有 DAY_SEC/(life 天) 的机会被查，一半罚款，一半整改（交完再停 2–6 小时）
+     倦猫「现金够也要玩家自己缴纳罚款，缴纳金额参考这个赚了多少，越赚钱的扣的会越多，但也不要太夸张」：不自动扣钱，一律停着等玩家点交钱
+     金额看这家店一天能赚多少 D（这种店平均日收入 × 同种第几家的分客折扣 × 名声收入加成 × 今天生意好坏 0.5–2 倍）
+     罚款 D 的 30%–60%，最少买价 2%、最多买价 20%；整改 D 的 15%–30%，最少买价 1%、最多买价 10%
+     店不会因此消失，停着照样能卖、照样算查资产；每家店的 h 记 why 原因、fee 还没交的钱（0 是已交）、hrs 整改要几小时、until 整改到什么时候 */
+  const BIZ_HALT_WHY = {
+    stall: ["被城管查到占道经营", "卫生检查不合格", "燃气罐不合规"],
+    shop: ["消防检查不合格", "卫生检查不合格", "营业执照过期了"],
+    fun: ["消防通道被堵", "安全检查不合格", "证照不全"],
+    corp: ["税务申报有问题", "安全生产检查不合格", "劳动合同不规范"],
+  };
+  let bizAt = 0; // 离线结算时的模拟时间，整改从出事那一刻算
+  const bizHalted = (x, at) => !!(x.h && (x.h.fee > 0 || x.h.until > at));
+  const bizHalt = (id, at = Date.now()) => bizLots(id).filter((x) => bizHalted(x, at));
+  const bizHmTxt = (ms) => ((m) => m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分`)(Math.max(1, Math.ceil(ms / 60e3)));
+  // 这家店一天能赚多少（第 k 家分客折扣、名声收入加成、今天生意好坏 0.5–2 倍）
+  const bizDayEarn = (b, k) => b.inc * 86400 * BIZ_AVG * Math.pow(BIZ_CROWD, k) * (1 + 0.1 * perk("income")) * clamp(bizMood(b.id) / BIZ_AVG, 0.5, 2);
+  function bizHaltFee(b, x, k, fix, r) {
+    const d = bizDayEarn(b, k), lo = x.p * (fix ? 0.01 : 0.02), hi = x.p * (fix ? 0.1 : 0.2);
+    return Math.max(1, Math.round(clamp(d * (fix ? 0.15 + 0.15 * r : 0.3 + 0.3 * r), lo, hi)));
+  }
+  function bizHaltOne(b, x, now, k = 0) {
+    const why = pick(BIZ_HALT_WHY[b.cat] || BIZ_HALT_WHY.shop), fix = Math.random() < 0.5;
+    const fee = bizHaltFee(b, x, k, fix, Math.random()), hrs = fix ? 2 + Math.floor(Math.random() * 5) : 0;
+    x.h = { why, fee, hrs, until: 0 }; // 不自动扣，等玩家自己点交钱
+    const t = fix ? `${b.name}${why}，停业整顿，要花 ${fmt(fee)} 整改 ${hrs} 小时才能复工` : `${b.name}${why}，停业整顿，交 ${fmt(fee)} 罚款才能复工`;
+    log(t, "me", "down"); if (awayOut) awayOut.push(t); else toast(t, "bad");
+    return t;
+  }
+  function payHalt(id) {
+    const b = BIZ.find((y) => y.id === id), x = bizLots(id).find((y) => y.h && y.h.fee > 0); if (!x || S.cash < x.h.fee) return;
+    const fee = x.h.fee; S.cash -= fee; loss(fee); x.h.fee = 0; x.h.until = Date.now() + x.h.hrs * 3600e3; if (!x.h.hrs) delete x.h;
+    toast(x.h ? `${b.name}交了 ${fmt(fee)} 整改，${x.h.hrs} 小时后复工` : `${b.name}交了 ${fmt(fee)} 罚款，复工了`, "gold"); render();
+  }
+  // 整改时间到了就复工，在线弹一条，离线写进回来的报告
+  function bizResume(out, at = Date.now()) {
+    for (const b of BIZ) {
+      let n = 0; for (const x of bizLots(b.id)) if (x.h && !(x.h.fee > 0) && x.h.until <= at) { delete x.h; n++; }
+      if (n) { const t = `${b.name}整顿完了，${n} 家复工`; log(t, "me", "up"); if (out) out.push(t); else if (!quiet) toast(t, "gold"); }
+    }
+  }
   function bizValue() { let v = 0; for (const b of BIZ) for (const x of bizLots(b.id)) v += x.p * 0.6; return v + S.patentInc * 1e4; }
   const bizMood = (id) => (S.bizMood && S.bizMood[id] != null ? S.bizMood[id] : 1);
   // 某种产业今天每家每秒赚多少（负数是亏）；有经理的亏损日少亏一半
@@ -2161,13 +2204,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       if (r < BIZ_MOOD.bad) { m = BIZ_MOOD.badM; ev = b.bad; } else if (r < BIZ_MOOD.bad + BIZ_MOOD.good) { m = BIZ_MOOD.goodM; ev = b.good; } else m = BIZ_MOOD.mu + b.sd * gauss();
       S.bizMood[b.id] = +m.toFixed(2);
       if (ev && bizCount(b.id)) log(`${b.name}${ev}，今天${m > 0 ? "赚翻了" : "亏钱"}`, "me", m > 0 ? "up" : "down");
-      // 二号 12-09 开业的店每个交易日都有一点倒闭的机会，平均开 life 天倒一家，倒了一分不剩
-      const L = bizLots(b.id), now = Date.now(); let shut = 0;
-      for (let k = L.length - 1; k >= 0; k--) if (L[k].t <= now && Math.random() < DAY_SEC / (b.life * 86400)) { L.splice(k, 1); shut++; }
-      if (shut) {
-        S.biz[b.id] = L.length; if (!L.length) { delete S.biz[b.id]; delete S.bizLots[b.id]; delete S.mgr[b.id]; }
-        const t = `${b.name}${b.shut}，倒闭了 ${shut} 家`; log(t, "me", "down"); if (awayOut) awayOut.push(t); else toast(t, "bad");
-      }
+      // 二号 12-09 不再随机倒闭；开业又没在停的店，每个交易日有同样的机会检查不合格停业整顿（见 bizHaltOne）
+      const now = bizAt || Date.now();
+      bizLots(b.id).forEach((x, k) => { if (x.t <= now && !bizHalted(x, now) && Math.random() < DAY_SEC / (b.life * 86400)) bizHaltOne(b, x, now, k); });
     }
   }
   /* 二号 12-09 倦猫「改成有产业就查吧」：不看净资产，开了店就可能被查，每现实日的机会 8% 起，每多一家加 2%，最多 50%，离线也会查
@@ -7027,7 +7066,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     stepWork(dt);
     if (S.debt > 0) { let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); }
     if (S.bkBase > 0 && !(S.debt > 0)) { S.bkBase = 0; S.bkAt = 0; const t = "破产欠银行的钱还清了，银行又肯借钱给你了"; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "还清啦！"); keptWord("破产欠款"); }
-    flushAudit(); settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); tickKid(); publishMe(false); pushCloud(false);
+    bizResume(); flushAudit(); settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); tickKid(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(60, 100); randomNews(); }
@@ -7040,10 +7079,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const steps = Math.min(Math.floor(sec / TICK), 1500);
     let capLeft = capS, inc = 0;
     divLeft = Math.ceil(offlineCapH() * 3600 / DAY_SEC); divAway = 0;
-    awayOut = rep; quiet = true; const leftMs = Date.now() - sec * 1000; for (let k = 0; k < steps; k++) { stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true, leftMs + (k + 1) * sec / steps * 1000) * t; checkLiquidation(rep); } quiet = false; awayOut = null;
+    awayOut = rep; quiet = true; const leftMs = Date.now() - sec * 1000; for (let k = 0; k < steps; k++) { bizAt = leftMs + k * sec / steps * 1000; stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true, leftMs + (k + 1) * sec / steps * 1000) * t; checkLiquidation(rep); } bizAt = 0; quiet = false; awayOut = null; bizResume(rep);
     if (S.job && S.job.life === (S.life || 1) && jobOf(S.job.id)) { const e0 = S.wkEarned, r0 = S.wkRepaid; quiet = true; payWage(wageRate() * capS); quiet = false; S.workExp += capS; const w = S.wkEarned - e0, rp = S.wkRepaid - r0; if (w >= 1) rep.push(`上班挣了 ${fmt(w)}${rp >= 1 ? `，其中 ${fmt(rp)} 拿去还了债` : ""}（最多算 ${offlineCapH()} 小时）`); }
     divLeft = Infinity; if (divAway >= 1) rep.push(`股票收盘分红一共 ${fmt(divAway)}（最多算 ${offlineCapH()} 小时）`);
-    if (Math.abs(inc) >= 1) { S.cash += inc; S.bizEarned = Math.max(0, (S.bizEarned || 0) + inc); if (inc >= 0) gain(inc); else loss(-inc); rep.push(`产业${inc >= 0 ? "进账" : "亏了"} ${fmt(Math.abs(inc))}（生意有好有坏，装修中的店不算；雇了经理的全额算，没经理的按三成，最多算 ${offlineCapH()} 小时）`); coverShortfall(rep); }
+    if (Math.abs(inc) >= 1) { S.cash += inc; S.bizEarned = Math.max(0, (S.bizEarned || 0) + inc); if (inc >= 0) gain(inc); else loss(-inc); rep.push(`产业${inc >= 0 ? "进账" : "亏了"} ${fmt(Math.abs(inc))}（生意有好有坏，装修中和停业整顿的店不算；雇了经理的全额算，没经理的按三成，最多算 ${offlineCapH()} 小时）`); coverShortfall(rep); }
     if (S.mkt.day > day0) rep.push(`股市过了 ${S.mkt.day - day0} 个交易日，霓虹指数 ${idx0.toFixed(0)} 变成 ${indexVal().toFixed(0)}`);
     if (S.debt > 0) {
       const leftAt = Date.now() - sec * 1000; const accr = S.due ? clamp((S.due - leftAt) / 1000, 0, sec) : sec;
@@ -7248,7 +7287,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     renderGroups();
     document.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== S.tab; });
 
-    const sig = JSON.stringify([S.lic, S.msDone, S.offer, S.restockAt, S.apprRef, S.appr && [S.appr.it.id, Object.keys(S.appr.used).length], S.biz, S.mgr, S.bizMood, BIZ.map((b) => bizBuilding(b.id).length).join(), BIZ.some((b) => bizBuilding(b.id).length) && Math.floor(Date.now() / 60e3), S.patentInc, S.perks, S.titles.length, apprLv(), S.apprLog.length && S.apprLog[0].got]);
+    const sig = JSON.stringify([S.lic, S.msDone, S.offer, S.restockAt, S.apprRef, S.appr && [S.appr.it.id, Object.keys(S.appr.used).length], S.biz, S.mgr, S.bizMood, BIZ.map((b) => bizBuilding(b.id).length + "/" + bizHalt(b.id).map((x) => x.h.fee > 0 ? x.h.fee : 0).join("+")).join(), BIZ.some((b) => bizBuilding(b.id).length || bizHalt(b.id).length) && Math.floor(Date.now() / 60e3), S.patentInc, S.perks, S.titles.length, apprLv(), S.apprLog.length && S.apprLog[0].got]);
     if (sig !== lastSig) { lastSig = sig; buildPanels(); }
     for (const [b, fn] of gated) b.disabled = !fn();
 
@@ -7434,9 +7473,13 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       const d = document.createElement("div"); d.className = "item";
       if (S.peak < b.unlock) { d.classList.add("locked"); d.innerHTML = `<div><div class="nm">${b.name}</div><div class="ds">净资产到 ${fmtP(b.unlock)} 解锁</div></div>`; box.appendChild(d); return; }
       const n = bizCount(b.id), bd = bizBuilding(b.id), hv = bizRate(b) * bizLive(b.id) * 3600, nd = bizNextDays(b); // 二号 12-09
+      const hl = bizHalt(b.id), owe = hl.filter((x) => x.h.fee > 0), fixing = hl.filter((x) => !(x.h.fee > 0)); // 二号 12-09 停业整顿
+      const hlTxt = hl.length ? ` <span class="small" style="color:var(--up)">停业整顿 ${hl.length} 家${fixing.length ? ` 整改还要 ${bizHmTxt(Math.min(...fixing.map((x) => x.h.until)) - Date.now())}` : ""}</span>` : "";
+      const hlWhy = owe.length ? `<div class="ds" style="color:var(--up)">${owe[0].h.why}，交 ${fmtP(owe[0].h.fee)} ${owe[0].h.hrs ? `整改 ${owe[0].h.hrs} 小时` : ""}才能复工</div>` : "";
       const bdTxt = bd.length ? ` <span class="small" style="color:var(--gold)">装修中 ${bd.length} 家 还要 ${((m) => m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分`)(Math.ceil((Math.min(...bd.map((x) => x.t)) - Date.now()) / 60e3))}</span>` : "";
-      d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}${bdTxt}</div><div class="ds">${n > bd.length ? `这个交易日 <span class="num ${hv >= 0 ? "up" : "down"}">${hv >= 0 ? "+" : "-"}${fmt(Math.abs(hv))}</span> / 小时 · ` : ""}${n ? "再开一家" : "开一家"}装修 ${b.open >= 24 ? b.open / 24 + " 天" : b.open + " 小时"}，平均 ${nd < 10 ? nd.toFixed(1) : Math.round(nd)} 天回本</div></div>`;
+      d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}${bdTxt}${hlTxt}</div><div class="ds">${bizLive(b.id) > 0 ? `这个交易日 <span class="num ${hv >= 0 ? "up" : "down"}">${hv >= 0 ? "+" : "-"}${fmt(Math.abs(hv))}</span> / 小时 · ` : ""}${n ? "再开一家" : "开一家"}装修 ${b.open >= 24 ? b.open / 24 + " 天" : b.open + " 小时"}，平均 ${nd < 10 ? nd.toFixed(1) : Math.round(nd)} 天回本</div>${hlWhy}</div>`;
       const r = document.createElement("div"); r.className = "row";
+      if (owe.length) r.append(btn("gold", "交 " + fmtP(owe[0].h.fee) + " 复工", () => payHalt(b.id), () => S.cash >= owe[0].h.fee));
       r.append(btn("gold", "买 " + fmtP(bizCost(b)), () => buyBiz(b.id), () => S.cash >= bizCost(b)), btn("", "卖 1 家", () => sellBiz(b.id), () => !!bizCount(b.id)));
       if (n && !S.mgr[b.id]) r.append(btn("", "雇经理 " + fmtP(mgrCost(b)), () => hireMgr(b.id), () => S.cash >= mgrCost(b)));
       d.appendChild(r); box.appendChild(d);
