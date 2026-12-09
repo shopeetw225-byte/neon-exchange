@@ -983,6 +983,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 .jdr-av svg { width: 100%; height: 100%; display: block; }
 .jdr-nm { font-size: 14px; } .jdr-nm b { color: var(--gold); font-size: 16px; margin-right: 4px; }
 .jdr-src { font-size: 11px; color: var(--muted); margin-top: 1px; }
+/* 三号 鉴宝敲锤 */
+.parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pt { border: 1px solid var(--line); border-radius: 10px; padding: 6px 2px; text-align: center; background: #0e0820; }
+.pt span { display: block; font-size: 11px; color: var(--muted); }
+.pt b { display: block; font-size: 18px; font-family: var(--font-display); color: var(--muted); }
+.pt.g1 b { color: #9a8fb0; } .pt.g2 b { color: #fff; } .pt.g3 b { color: var(--cyan); }
+.pt.g4 { border-color: var(--gold); } .pt.g4 b { color: var(--gold); text-shadow: 0 0 6px rgba(255,210,63,.6); }
+.pt.g5 { border-color: var(--pink); animation: pop .4s ease-out; } .pt.g5 b { color: var(--pink); text-shadow: 0 0 8px var(--pink); }
+.knock .btn { width: 100%; font-size: 15px; padding: 10px; }
+.refresh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--panel-2); }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1530,6 +1540,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       <h2 class="h-cyan">产业</h2>
       <p class="info" id="owned"></p>
       <div class="list" id="biz"></div>
+      <details class="help"><summary>规则</summary><p class="small">开店先装修，装修完才开始赚，回本按现实的天算，店越大回本越久，每 5 分钟一个交易日结一次生意，十个交易日里大约两三个亏钱，偶尔出事亏一大笔，每家店都可能倒闭，倒闭了一分钱也拿不回，同一种开得越多，新店越贵，每家分到的客人越少，卖店拿回那家买价的六成，雇了经理离线全额算、亏损日少亏一半，没经理离线按三成，净资产过一千万会被不定期查资产，离线也会查，产业账目有问题会收走两成的店，再罚产业累计赚的三成，现金不够记欠债，赚钱大头还在股市</p></details>
     </div>
   </section>
 
@@ -1795,14 +1806,19 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { lv: 2, levs: [1, 2, 3], cost: 2e4, need: 5e4, txt: "开放借钱 3 倍" },
     { lv: 3, levs: [1, 2, 3, 10], cost: 3e5, need: 5e5, txt: "开放借钱 10 倍、做空和卖宽跨期权" },
   ];
-  /* 产业：生意有好有坏，每个交易日结一次运气，平均几个小时才回本；赚钱大头在股市 */
+  /* 产业：生意有好有坏，每个交易日结一次运气；赚钱大头在股市
+     二号 12-09 倦猫「产业太容易赚钱了，改一下。哪儿有公司那么好开的」：回本从几小时拉到现实几天，越大越久；开店先装修 open 小时不赚钱；
+     亏损日变多（每个交易日 12% 出事亏一大笔，平常日也常亏）；每家店平均开 life 天会倒闭，倒闭一分不剩；同一种每多开一家贵 20%、每家分到的客人少 5% */
+  const BIZ_GROW = 1.2, BIZ_CROWD = 0.95, BIZ_OLD_GROW = 1.15;
+  const BIZ_MOOD = { bad: 0.12, badM: -2.5, good: 0.04, goodM: 3, mu: 1.2 }; // 平均运气 0.84×1.2＋0.04×3－0.12×2.5＝0.828
+  const BIZ_AVG = (1 - BIZ_MOOD.bad - BIZ_MOOD.good) * BIZ_MOOD.mu + BIZ_MOOD.good * BIZ_MOOD.goodM + BIZ_MOOD.bad * BIZ_MOOD.badM;
   const BIZ = [
-    { id: "stall", name: "煎饼摊", base: 1500, hrs: 8, sd: 1.1, unlock: 0, bad: "下大雨没出摊，还被城管罚了款", good: "门口排起了长队" },
-    { id: "bar", name: "霓虹夜宵店", base: 8000, hrs: 7, sd: 1.2, unlock: 0, bad: "被查卫生，停业整顿一天", good: "上了本地美食榜" },
-    { id: "cafe", name: "通宵网咖", base: 45000, hrs: 6, sd: 1.2, unlock: 2e5, bad: "电脑中毒，全场停机修了一天", good: "办了一场电竞比赛" },
-    { id: "club", name: "地下赌场分店", base: 260000, hrs: 5, sd: 1.8, unlock: 1e6, bad: "被人做局，庄家赔了一大笔", good: "来了几个豪客" },
-    { id: "tower", name: "霓虹集团大楼", base: 2.2e6, hrs: 4, sd: 0.9, unlock: 5e6, bad: "大租户退租，空了半栋楼", good: "签下一个大租户" },
-  ].map((b) => ({ ...b, inc: b.base / (b.hrs * 3600) }));
+    { id: "stall", name: "煎饼摊", base: 1500, days: 2, open: 2, life: 30, sd: 1.1, unlock: 0, bad: "下大雨没出摊，还被城管罚了款", good: "门口排起了长队", shut: "房东收回了铺面" },
+    { id: "bar", name: "霓虹夜宵店", base: 8000, days: 3, open: 4, life: 30, sd: 1.2, unlock: 0, bad: "被查卫生，停业整顿一天", good: "上了本地美食榜", shut: "被差评刷爆，关门了" },
+    { id: "cafe", name: "通宵网咖", base: 45000, days: 4, open: 8, life: 40, sd: 1.2, unlock: 2e5, bad: "电脑中毒，全场停机修了一天", good: "办了一场电竞比赛", shut: "消防不过关，被勒令关停" },
+    { id: "club", name: "地下赌场分店", base: 260000, days: 6, open: 12, life: 30, sd: 1.8, unlock: 1e6, bad: "被人做局，庄家赔了一大笔", good: "来了几个豪客", shut: "被一锅端了" },
+    { id: "tower", name: "霓虹集团大楼", base: 2.2e6, days: 9, open: 24, life: 60, sd: 0.9, unlock: 5e6, bad: "大租户退租，空了半栋楼", good: "签下一个大租户", shut: "被查出违建，整栋封了" },
+  ].map((b) => ({ ...b, inc: b.base / (b.days * 86400 * BIZ_AVG) }));
   const ITEMS = [
     { id: "usb", g: "盘", name: "来历不明的加密 U 盘", price: 2000, ds: "可能是空的，也可能藏着内幕消息", lv: 1 },
     { id: "safe", g: "箱", name: "神秘保险箱", price: 3000, ds: "可能是废纸，也可能是金条", lv: 1 },
@@ -1828,6 +1844,12 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { n: "岑添宝", av: '<path d="M8 22Q7 9 20 9T32 22Q31 14 25 13Q19 15 12 13Q9 16 8 22Z" fill="#3a2b4f"/><path d="M19 9q3-5 5-1" stroke="#3a2b4f" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="22" r="11" fill="#ffe2cf"/><circle cx="13.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="26.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="16" cy="23" r="3.3" fill="none" stroke="#3b5bd6" stroke-width="1.3"/><circle cx="24" cy="23" r="3.3" fill="none" stroke="#3b5bd6" stroke-width="1.3"/><path d="M19.3 23h1.4" stroke="#3b5bd6" stroke-width="1.3"/><circle cx="16" cy="23" r="1.3" fill="#4a3566"/><circle cx="24" cy="23" r="1.3" fill="#4a3566"/><path d="M18 28.5q2 1.6 4 0" stroke="#c0566e" stroke-width="1.2" fill="none" stroke-linecap="round"/>' },
     { n: "鬼鬼", av: '<ellipse cx="33" cy="9" rx="3" ry="4" fill="#9ff3ff" opacity=".75"/><ellipse cx="33" cy="10" rx="1.5" ry="2" fill="#fff"/><path d="M9 34V19Q9 7 20 7T31 19V34l-2.75-2.5-2.75 2.5-2.75-2.5-2.75 2.5-2.75-2.5-2.75 2.5-2.75-2.5Z" fill="#f6f2ff" stroke="#b7a4ff" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.5 23q-4 1-3.5 4.5q3-.5 4-2Z M30.5 23q4 1 3.5 4.5q-3-.5-4-2Z" fill="#f6f2ff" stroke="#b7a4ff" stroke-width="1"/><ellipse cx="16" cy="19.5" rx="2" ry="2.6" fill="#4a3566"/><ellipse cx="24" cy="19.5" rx="2" ry="2.6" fill="#4a3566"/><circle cx="16.7" cy="18.6" r=".7" fill="#fff"/><circle cx="24.7" cy="18.6" r=".7" fill="#fff"/><circle cx="13" cy="24" r="2" fill="#ff9fb8" opacity=".65"/><circle cx="27" cy="24" r="2" fill="#ff9fb8" opacity=".65"/><path d="M18 24q2 2.4 4 0" stroke="#4a3566" stroke-width="1.2" fill="none" stroke-linecap="round"/>' },
   ];
+  /* 三号 鉴宝敲锤：每件货五处，敲一锤揭一处，估价越敲越准 */
+  const PARTS = ["外壳", "做工", "成色", "内里", "来历"];
+  const GRADES = [{ k: 1, n: "次", r: 0.3 }, { k: 2, n: "平", r: 0.8 }, { k: 3, n: "良", r: 1.6 }, { k: 4, n: "佳", r: 4 }, { k: 5, n: "绝", r: Infinity }];
+  const KNOCK_FEE = 0.08;
+  function partsInit(a) { const w = PARTS.map(() => 0.4 + Math.random() * 1.2), t = w.reduce((x, y) => x + y, 0); a.pw = w.map((x) => x / t); a.kn = 0; a.r1 = 0.4 + Math.random() * 1.2; a.r2 = 0.4 + Math.random() * 1.2; return a; }
+  function gradeOf(a, i) { const r = a.m * a.pw[i] * PARTS.length; return GRADES.find((g) => r < g.r); }
   function jdrPick() { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % JDR.length; } catch (e) { return Date.now() % JDR.length; } }
   function jdrRow(k) { const p = JDR[k] || JDR[0]; return `<div class="jdr"><div class="jdr-av"><svg viewBox="0 0 40 40" aria-hidden="true">${p.av}</svg></div><div><div class="jdr-nm"><b>${p.n}</b>帮你鉴定</div><div class="jdr-src">名字来源 粉丝投稿</div></div></div>`; }
   /* 鉴定工具：每件货每种工具只能用一次，越贵越准，估价区间越窄 */
@@ -1881,9 +1903,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     return {
       v: 3, savedAt: now, tab: "stock", chartMode: "intra", acct: mkAcct(),
       cash: 50000, debt: 0, due: null, peak: 50000, msDone: 2, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
-      biz: {}, mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25, betFix: 0,
+      biz: {}, bizLots: {}, bizEarned: 0, auditQ: [], mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25, betFix: 0,
       stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: ["h_hoodie"], accOn: "h_hoodie", hatSplit: 1, handSplit: 1, hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
-      offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], wagered: 0,
+      offer: [], restockAt: 0, seenRestock: 0, appr: null, apprXp: 0, apprLog: [], apprRef: 0, wagered: 0,
       fame: 0, perks: {}, bankrupts: 0, prestiges: 0, titles: [], job: null, workExp: 0, wkAuto: true, wkEarned: 0, wkRepaid: 0, nightAt: 0, nightN: 0, sick: null,
       season: { n: 1, start: now, peak: 50000, gain: 0, loss: 0, bankrupts: 0 },
       mkt: { t: 0, day: 1, mood: 0, moodDays: 3, lastPush: 0, idxPrev: 1000, idxFix: 2 },
@@ -1910,7 +1932,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       if (j.wkAuto === undefined) j.wkAuto = true; if (!j.workExp) j.workExp = 0; if (!j.wkEarned) j.wkEarned = 0; if (!j.wkRepaid) j.wkRepaid = 0; if (!j.nightAt) j.nightAt = 0; if (!j.nightN) j.nightN = 0; if (!(j.sick && j.sick.at > 0 && j.sick.fee > 0)) j.sick = null; if (j.job && !(j.job.id && j.job.since > 0)) j.job = null; if (j.job === undefined) j.job = null;
       if (!Array.isArray(j.opts)) j.opts = []; if (!j.optType) j.optType = "put"; if (j.optK === undefined) j.optK = 0.05; if (!j.optDays) j.optDays = 3; if (!j.life) j.life = 1;
       if (!j.cgTab) j.cgTab = "wheel"; if (j.rocketAuto === undefined) j.rocketAuto = 0; if (!j.rocketHist) j.rocketHist = []; if (j.cg === undefined) j.cg = null;
-      if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; if (!(j.appr.who >= 0 && j.appr.who < JDR.length)) j.appr.who = jdrPick(); } else j.appr = null; }
+      if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; if (!(j.appr.who >= 0 && j.appr.who < JDR.length)) j.appr.who = jdrPick(); if (!Array.isArray(j.appr.pw) || j.appr.pw.length !== PARTS.length || !(j.appr.kn >= 0 && j.appr.kn <= PARTS.length)) partsInit(j.appr); } else j.appr = null; }
       j.offer = (j.offer || []).filter((id) => ITEMS.some((x) => x.id === id));
       return j;
     } catch (e) {
@@ -2000,7 +2022,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   }
   let S = load(); const fresh = !S; if (!S) S = newState();
   /* 三号 现金明细：S.cash 换成存取器，记下这一世每一类进了多少、出了多少（S.cashBook 跟存档走）；点顶部现金看 */
-  const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", collect: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", futSettle: "期货", futTopUp: "期货", futDeliver: "期货", deliverFut: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
+  const CASH_WHO = { fx: "被追债变卖", dunFire: "被追债变卖", collect: "被追债变卖", open: "股票", sellAll: "股票", payDividends: "股票", buyLic: "股票", buyOpt: "期权", closeOpt: "期权", openFut: "期货", closeFut: "期货", futSettle: "期货", futTopUp: "期货", futDeliver: "期货", deliverFut: "期货", spin: "赌场", cashOut: "赌场", takeBet: "赌场", settleCg: "赌场", bjDouble: "赌场", buyItem: "鉴宝", useTool: "鉴宝", knockPart: "鉴宝", refreshOffer: "鉴宝", sellToMerchant: "鉴宝", openBox: "鉴宝", buyBiz: "产业", sellBiz: "产业", hireMgr: "产业", step: "产业", away: "产业", buyLux: "爽花", sellLux: "爽花", buyThing: "商场", pawnThing: "商场", payWage: "打工", go: "打工", lendOut: "放贷", settleLends: "放贷", sellBadDebt: "放贷", borrow: "钱庄", repay: "钱庄", coverShortfall: "钱庄", takeLoan: "网贷高利贷", repayLoan: "网贷高利贷", giveFriendLoan: "亲友", repayFriend: "亲友", parentTragedy: "亲友", onOut: "联机好友", onInc: "联机好友", acceptReq: "联机好友", repayReq: "联机好友", onlAction: "联机好友", voidBorrow: "联机好友", payDown: "还债", beatFee: "看病", tickSick: "看病", resetRun: "", newState: "", load: "", cashTap: "" };
   let cashCtx = ""; const asCash = (c, f) => { const o = cashCtx; cashCtx = c; try { return f(); } finally { cashCtx = o; } };
   function cashWho() {
     if (cashCtx) return cashCtx;
@@ -2054,31 +2076,80 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const avail = () => STOCK_DEFS.map((d, i) => i).filter((i) => STOCK_DEFS[i].need <= S.peak || S.pos[i]).sort((a, b) => (STOCK_DEFS[b].fund ? 1 : 0) - (STOCK_DEFS[a].fund ? 1 : 0) || STOCK_DEFS[a].need - STOCK_DEFS[b].need || a - b);
   const limitOf = (i) => STOCK_DEFS[i].limit || 0.2;
   const bizCount = (id) => S.biz[id] || 0;
-  const bizCost = (b) => Math.round(b.base * Math.pow(1.15, bizCount(b.id)));
+  const bizCost = (b) => Math.round(b.base * Math.pow(BIZ_GROW, bizCount(b.id)));
   const mgrCost = (b) => Math.round(b.base * 1.5);
-  function bizValue() { let v = 0; for (const b of BIZ) for (let k = 0; k < bizCount(b.id); k++) v += b.base * Math.pow(1.15, k) * 0.6; return v + S.patentInc * 1e4; }
+  // 二号 12-09 每家店记买价 p 和装修好的时间 t；旧存档没有记录，按旧价（每家贵 15%）补上、算已经开业，数量以 S.biz 为准
+  function bizLots(id) {
+    const b = BIZ.find((x) => x.id === id), n = bizCount(id); if (!S.bizLots || typeof S.bizLots !== "object") S.bizLots = {};
+    let L = Array.isArray(S.bizLots[id]) ? S.bizLots[id].filter((x) => x && isFinite(x.p) && isFinite(x.t)) : [];
+    if (L.length > n) L = L.slice(0, n);
+    while (L.length < n) L.push({ p: Math.round(b.base * Math.pow(BIZ_OLD_GROW, L.length)), t: 0 });
+    if (n) S.bizLots[id] = L; else delete S.bizLots[id];
+    return L;
+  }
+  const bizLive = (id, at = Date.now()) => bizLots(id).reduce((s, x, k) => s + (x.t <= at ? Math.pow(BIZ_CROWD, k) : 0), 0); // 开业的店按人头折算：第 k 家只分到 0.95^k
+  const bizBuilding = (id, at = Date.now()) => bizLots(id).filter((x) => x.t > at);
+  function bizValue() { let v = 0; for (const b of BIZ) for (const x of bizLots(b.id)) v += x.p * 0.6; return v + S.patentInc * 1e4; }
   const bizMood = (id) => (S.bizMood && S.bizMood[id] != null ? S.bizMood[id] : 1);
   // 某种产业今天每家每秒赚多少（负数是亏）；有经理的亏损日少亏一半
   function bizRate(b) { const m = bizMood(b.id); return b.inc * (m > 0 ? m * (1 + 0.1 * perk("income")) : m * (S.mgr[b.id] ? 0.5 : 1)); }
+  const bizNextDays = (b) => bizCost(b) / (b.inc * BIZ_AVG * Math.pow(BIZ_CROWD, bizCount(b.id)) * 86400) + b.open / 24; // 再开一家要几天回本（含装修）
   // 倒霉（被好友投屎、找人揍）：持续一天，鉴宝、赌场赢钱的机会和找亲友借到钱的机会都变小
   // 心烦（被好友骚扰）：每层产业收入少 6%，最多 5 层。12-06 倦猫「加一个倒计时，倒计时一分钟，会叠加」：每被骚扰一次多 1 分钟，剩下的时间往上加，走完全部消掉
   const isBad = () => !!(S.bad && Date.now() < S.bad.until);
   const jinx = () => isBad() && Math.random() < 0.35; // 倒霉时，赢了也有三成多机会被改成重来一次
   const annoyN = () => { const a = S.annoy; if (a && !a.v2) { a.v2 = 1; a.until = Math.min(a.until, Date.now() + a.n * 60e3); } return a && Date.now() < a.until ? a.n : 0; }; // 旧存档还挂着两小时的，改成每层 1 分钟
   const hms = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; };
-  function bizIncome(offline) {
+  function bizIncome(offline, at) {
     let v = 0;
-    for (const b of BIZ) v += bizCount(b.id) * bizRate(b) * (offline && !S.mgr[b.id] ? OFFLINE_UNMANAGED : 1);
+    for (const b of BIZ) v += bizLive(b.id, at) * bizRate(b) * (offline && !S.mgr[b.id] ? OFFLINE_UNMANAGED : 1);
     const tot = v + S.patentInc; return tot > 0 ? tot * (1 - 0.06 * annoyN()) : tot;
   }
   function rollBizMood() {
     S.bizMood = {};
     for (const b of BIZ) {
       const r = Math.random(); let m, ev = "";
-      if (r < 0.05) { m = -4; ev = b.bad; } else if (r < 0.09) { m = 4; ev = b.good; } else m = 1.1 + b.sd * gauss();
+      if (r < BIZ_MOOD.bad) { m = BIZ_MOOD.badM; ev = b.bad; } else if (r < BIZ_MOOD.bad + BIZ_MOOD.good) { m = BIZ_MOOD.goodM; ev = b.good; } else m = BIZ_MOOD.mu + b.sd * gauss();
       S.bizMood[b.id] = +m.toFixed(2);
       if (ev && bizCount(b.id)) log(`${b.name}${ev}，今天${m > 0 ? "赚翻了" : "亏钱"}`, "me", m > 0 ? "up" : "down");
+      // 二号 12-09 开业的店每个交易日都有一点倒闭的机会，平均开 life 天倒一家，倒了一分不剩
+      const L = bizLots(b.id), now = Date.now(); let shut = 0;
+      for (let k = L.length - 1; k >= 0; k--) if (L[k].t <= now && Math.random() < DAY_SEC / (b.life * 86400)) { L.splice(k, 1); shut++; }
+      if (shut) {
+        S.biz[b.id] = L.length; if (!L.length) { delete S.biz[b.id]; delete S.bizLots[b.id]; delete S.mgr[b.id]; }
+        const t = `${b.name}${b.shut}，倒闭了 ${shut} 家`; log(t, "me", "down"); if (awayOut) awayOut.push(t); else toast(t, "bad");
+      }
     }
+  }
+  /* 二号 12-09 查资产：净资产过一千万，每个交易日有一点机会被查（平均现实两天一次），离线也会查
+     有产业才可能查出问题，店越多越容易有问题（25% 起，每家多 1%，最多 60%）；有问题收走两成店（至少 1 家），再罚产业累计赚的三成，罚完累计从零算；没问题什么都不扣
+     每次查完弹窗报告、记日志；倦猫的测试号按 uid 不查，认不出是谁（没登录过）也不查 */
+  const AUDIT_NEED = 1e7, AUDIT_P = DAY_SEC / (2 * 86400), AUDIT_FINE = 0.3, AUDIT_SKIP = ["IpXs0UQKo4ZAgCjU4XlLGNvGJzZ2"];
+  function myUid() { try { if (ONL.on && ONL.uid && (!S.acct || acctReady())) S.myUid = ONL.uid; } catch (e) {} return S.myUid || ""; }
+  function bizAudit(force) {
+    const net = netWorth(), uid = myUid();
+    if (!uid || AUDIT_SKIP.includes(uid) || net < AUDIT_NEED || (!force && Math.random() >= AUDIT_P)) return null;
+    let n = 0; for (const b of BIZ) n += bizCount(b.id);
+    const bad = n > 0 && Math.random() < Math.min(0.6, 0.25 + 0.01 * n);
+    const r = { net: Math.round(net), ok: !bad, lost: [], fine: 0 };
+    if (bad) {
+      const take = Math.min(n, 1 + Math.floor(n * 0.2)), got = {};
+      for (let k = 0; k < take; k++) { const b = pick(BIZ.filter((x) => bizCount(x.id))); const L = bizLots(b.id); L.splice(Math.floor(Math.random() * L.length), 1); S.biz[b.id] = L.length; if (!L.length) { delete S.biz[b.id]; delete S.bizLots[b.id]; delete S.mgr[b.id]; } got[b.name] = (got[b.name] || 0) + 1; }
+      r.lost = Object.entries(got); r.fine = Math.round(Math.max(0, S.bizEarned || 0) * AUDIT_FINE); S.bizEarned = 0;
+      S.cash -= r.fine; loss(r.fine); coverShortfall(awayOut || []);
+    }
+    const t = r.ok ? `被查资产，查了 ${fmt(r.net)}，产业账目没问题，什么都没扣` : `被查资产，查了 ${fmt(r.net)}，收走 ${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}，罚款 ${fmt(r.fine)}`;
+    log(t, "me", r.ok ? "" : "down"); if (awayOut) awayOut.push(t);
+    if (!Array.isArray(S.auditQ)) S.auditQ = []; S.auditQ.push(r); if (S.auditQ.length > 5) S.auditQ.shift();
+    return r;
+  }
+  // 查完的报告排队，等没有别的弹窗时一张一张弹；离线查的回来再弹
+  function flushAudit() {
+    if (!Array.isArray(S.auditQ) || !S.auditQ.length || !$("overlay").hidden) return;
+    const r = S.auditQ.shift();
+    showCard(r.ok ? "查资产，没问题" : "查资产，查出问题", r.ok ? `<p>净资产过了一千万，被查了一次</p><p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目干干净净，什么都没扣</p>`
+      : `<p>净资产过了一千万，被查了一次</p><p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目有问题</p><p>收走 <b>${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}</b></p><p>罚款 <b class="num down">${fmt(r.fine)}</b>，是产业累计赚的三成</p><p class="small">现金不够的部分记在欠债上</p>`,
+      [["知道了", hideCard, "gold"]]);
   }
   function coverShortfall(out) {
     if (S.cash >= 0) return;
@@ -2260,7 +2331,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     log(`第 ${M.day} 个交易日收盘，霓虹指数 ${idx.toFixed(0)}，${chg >= 0 ? "涨" : "跌"} ${(Math.abs(chg) * 100).toFixed(2)}%`, "macro");
     M.idxPrev = idx; M.day += 1; M.t = 0; M.lastPush = 0;
     for (const tr of M.tr || []) if (Math.random() < 1 / 1000) tr.r = trendRoll(); // 平均三四个现实日换一次走向
-    rollBizMood();
+    rollBizMood(); bizAudit();
     if (--M.moodDays <= 0) { M.mood = pick([-1, -0.5, 0, 0, 0.5, 1]); M.moodDays = 2 + Math.floor(Math.random() * 4); }
   }
   /* 主力资金：大户会盯上一支股票做一波。拉升（先吸筹再拉）、诱多（先买给人看再砸）、出货（先卖再砸）、洗盘（先卖吓人再拉）。
@@ -5384,7 +5455,27 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   /* 鉴宝 */
   function rollOffer() {
     const pool = ITEMS.filter((x) => x.lv <= apprLv()).map((x) => x.id).sort(() => Math.random() - 0.5);
-    S.offer = pool.slice(0, 3); S.restockAt = Date.now() + RESTOCK_MS;
+    S.offer = pool.slice(0, 3); S.restockAt = Date.now() + RESTOCK_MS; S.apprRef = 0;
+  }
+  const refreshCost = () => 1e4 * ((S.apprRef || 0) + 1);
+  function refreshOffer() { // 三号：花钱换一批，不动自然进货倒数
+    const c = refreshCost(); if (S.cash < c) { toast("现金不够换货", "bad"); return; }
+    S.cash -= c; loss(c); S.apprRef = (S.apprRef || 0) + 1;
+    S.offer = ITEMS.filter((x) => x.lv <= apprLv()).map((x) => x.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    toast(`卖家换了一批货，下次换要 ${fmtP(refreshCost())}`, "gold"); render();
+  }
+  const knockCost = () => Math.round(S.appr.price * KNOCK_FEE * feeMult());
+  function knockPart() {
+    const a = S.appr; if (!a || a.kn >= PARTS.length) return;
+    const c = knockCost(); if (S.cash < c) { toast("鉴定费不够", "bad"); return; }
+    S.cash -= c; a.paid += c; const i = a.kn; a.kn++; a.used["k" + a.kn] = true; addXp(1);
+    const g = gradeOf(a, i), left = PARTS.length - a.kn, K = a.value * a.pw.slice(0, a.kn).reduce((x, y) => x + y, 0), U = Math.max(0, a.value - K), sp = left / PARTS.length * 2.2 * eyeMult();
+    const lo = Math.log(Math.max(1e-9, K + U * Math.exp(-sp * a.r1)) / a.price), hi = Math.log((K + U * Math.exp(sp * a.r2)) / a.price);
+    a.lo = left ? Math.max(LOG_LO, a.lo, lo) : Math.log(a.m); a.hi = left ? Math.min(LOG_HI, a.hi, hi) : Math.log(a.m);
+    if (a.lo > a.hi) { a.lo = Math.max(LOG_LO, lo); a.hi = Math.min(LOG_HI, hi); }
+    a.clues.push(`${PARTS[i]}敲出${g.n}，${pick((Math.random() < 0.35 + 0.13 * a.kn ? a.tier : pick(TIERS)).clues)}`);
+    a.offer = merchantOffer(a);
+    render();
   }
   function weighted() { const tot = TIERS.reduce((a, t) => a + t.w, 0); let x = Math.random() * tot; for (const t of TIERS) { x -= t.w; if (x <= 0) return t; } return TIERS[0]; }
   const toolCost = (t) => Math.round(S.appr.price * t.fee * feeMult());
@@ -5398,7 +5489,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (tier.k === "insider" && !["usb", "pack", "vault"].includes(id)) tier = TIERS[1];
     if (tier.k === "patent" && !["pack", "yacht"].includes(id)) tier = TIERS[2];
     const m = rnd(tier.m[0], tier.m[1]);
-    S.appr = { it, price: it.price, paid: it.price, tier, m, value: Math.round(it.price * m), lo: LOG_LO, hi: LOG_HI, used: {}, clues: [], offer: 0, who: jdrPick() };
+    S.appr = { it, price: it.price, paid: it.price, tier, m, value: Math.round(it.price * m), lo: LOG_LO, hi: LOG_HI, used: {}, clues: [], offer: 0, who: jdrPick() }; partsInit(S.appr);
     S.appr.offer = merchantOffer(S.appr);
     S.offer = S.offer.filter((x) => x !== id);
     $("apprReveal").hidden = true;
@@ -5467,13 +5558,13 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   function buyBiz(id) {
     const b = BIZ.find((x) => x.id === id); const c = bizCost(b);
     if (S.cash < c || S.peak < b.unlock) return;
-    S.cash -= c; S.biz[id] = bizCount(id) + 1; render();
+    const L = bizLots(id); S.cash -= c; L.push({ p: c, t: Date.now() + b.open * 3600e3 }); S.biz[id] = L.length; S.bizLots[id] = L; render(); // 二号 12-09 先装修 open 小时才开业
   }
   function sellBiz(id, silent) {
-    if (!bizCount(id)) return 0; const b = BIZ.find((x) => x.id === id);
-    S.biz[id] -= 1; const paid = b.base * Math.pow(1.15, S.biz[id]); const back = paid * 0.6;
+    if (!bizCount(id)) return 0;
+    const L = bizLots(id), paid = L.pop().p, back = paid * 0.6; S.biz[id] = L.length; // 二号 12-09 卖最后开的那家，按它的买价拿回六成
     S.cash += back; loss(paid * 0.4);
-    if (!S.biz[id]) delete S.mgr[id];
+    if (!S.biz[id]) { delete S.biz[id]; delete S.bizLots[id]; delete S.mgr[id]; }
     if (!silent) render();
     return back;
   }
@@ -6691,7 +6782,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   function resetRun() {
     S.lk = "";
     S.futs = [];
-    S.cash = startCash(); S.debt = 0; S.due = null; S.bkBase = 0; S.bkAt = 0; S.bkParents = false; S.biz = {}; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
+    S.cash = startCash(); S.debt = 0; S.due = null; S.bkBase = 0; S.bkAt = 0; S.bkParents = false; S.biz = {}; S.bizLots = {}; S.bizEarned = 0; S.mgr = {}; S.patentInc = 0; S.pos = {}; S.opts = []; S.dun = null; S.loans = []; S.stress = 0; S.stressWarned = false; S.stressAt = 0;
     S.lic = 1; S.lev = 1; S.stake = 0; S.rideColor = null; S.cg = null; S.appr = null; S.peak = S.cash; S.msDone = MILESTONES.filter((m) => m[0] <= S.cash).length; S.lends = []; S.pastOwe = S.pastOwe || {}; for (const id in S.fr) if (S.fr[id] && S.fr[id].owe > 0) S.pastOwe[id] = 1; S.fr = {}; rollFriendMap();
     S.lux = { own: [], done: {}, spent: 0 }; spSig = ""; optSig = "";
     hlView = []; scLast = null; scSig = ""; bjView = null; for (const id of ["hlRes", "scRes", "bacRes", "horseRes", "bjRes", "diceRes", "slotRes", "wheelRes", "rkRes", "dtRes", "fpcRes"]) $(id).textContent = "";
@@ -6817,11 +6908,11 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   let newsClock = 20;
   function step(dt) {
     stepMarket(dt); checkLiquidation();
-    const inc = bizIncome(false) * dt; S.cash += inc; if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
+    const inc = bizIncome(false) * dt; S.cash += inc; S.bizEarned = Math.max(0, (S.bizEarned || 0) + inc); if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     stepWork(dt);
     if (S.debt > 0) { let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); }
     if (S.bkBase > 0 && !(S.debt > 0)) { S.bkBase = 0; S.bkAt = 0; const t = "破产欠银行的钱还清了，银行又肯借钱给你了"; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "还清啦！"); keptWord("破产欠款"); }
-    settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); tickKid(); publishMe(false); pushCloud(false);
+    flushAudit(); settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); tickKid(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
     if (Date.now() >= S.restockAt) { rollOffer(); toast("鉴宝行进了一批新货", "gold"); }
     newsClock -= dt; if (newsClock <= 0) { newsClock = rnd(60, 100); randomNews(); }
@@ -6834,10 +6925,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const steps = Math.min(Math.floor(sec / TICK), 1500);
     let capLeft = capS, inc = 0;
     divLeft = Math.ceil(offlineCapH() * 3600 / DAY_SEC); divAway = 0;
-    awayOut = rep; quiet = true; for (let k = 0; k < steps; k++) { stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true) * t; checkLiquidation(rep); } quiet = false; awayOut = null;
+    awayOut = rep; quiet = true; const leftMs = Date.now() - sec * 1000; for (let k = 0; k < steps; k++) { stepMarket(sec / steps); const t = Math.min(sec / steps, capLeft); capLeft -= t; inc += bizIncome(true, leftMs + (k + 1) * sec / steps * 1000) * t; checkLiquidation(rep); } quiet = false; awayOut = null;
     if (S.job && S.job.life === (S.life || 1) && jobOf(S.job.id)) { const e0 = S.wkEarned, r0 = S.wkRepaid; quiet = true; payWage(wageRate() * capS); quiet = false; S.workExp += capS; const w = S.wkEarned - e0, rp = S.wkRepaid - r0; if (w >= 1) rep.push(`上班挣了 ${fmt(w)}${rp >= 1 ? `，其中 ${fmt(rp)} 拿去还了债` : ""}（最多算 ${offlineCapH()} 小时）`); }
     divLeft = Infinity; if (divAway >= 1) rep.push(`股票收盘分红一共 ${fmt(divAway)}（最多算 ${offlineCapH()} 小时）`);
-    if (Math.abs(inc) >= 1) { S.cash += inc; if (inc >= 0) gain(inc); else loss(-inc); rep.push(`产业${inc >= 0 ? "进账" : "亏了"} ${fmt(Math.abs(inc))}（生意有好有坏；雇了经理的全额算，没经理的按三成，最多算 ${offlineCapH()} 小时）`); coverShortfall(rep); }
+    if (Math.abs(inc) >= 1) { S.cash += inc; S.bizEarned = Math.max(0, (S.bizEarned || 0) + inc); if (inc >= 0) gain(inc); else loss(-inc); rep.push(`产业${inc >= 0 ? "进账" : "亏了"} ${fmt(Math.abs(inc))}（生意有好有坏，装修中的店不算；雇了经理的全额算，没经理的按三成，最多算 ${offlineCapH()} 小时）`); coverShortfall(rep); }
     if (S.mkt.day > day0) rep.push(`股市过了 ${S.mkt.day - day0} 个交易日，霓虹指数 ${idx0.toFixed(0)} 变成 ${indexVal().toFixed(0)}`);
     if (S.debt > 0) {
       const leftAt = Date.now() - sec * 1000; const accr = S.due ? clamp((S.due - leftAt) / 1000, 0, sec) : sec;
@@ -7042,7 +7133,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     renderGroups();
     document.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== S.tab; });
 
-    const sig = JSON.stringify([S.lic, S.msDone, S.offer, S.restockAt, S.appr && [S.appr.it.id, Object.keys(S.appr.used).length], S.biz, S.mgr, S.bizMood, S.patentInc, S.perks, S.titles.length, apprLv(), S.apprLog.length && S.apprLog[0].got]);
+    const sig = JSON.stringify([S.lic, S.msDone, S.offer, S.restockAt, S.apprRef, S.appr && [S.appr.it.id, Object.keys(S.appr.used).length], S.biz, S.mgr, S.bizMood, BIZ.map((b) => bizBuilding(b.id).length).join(), BIZ.some((b) => bizBuilding(b.id).length) && Math.floor(Date.now() / 60e3), S.patentInc, S.perks, S.titles.length, apprLv(), S.apprLog.length && S.apprLog[0].got]);
     if (sig !== lastSig) { lastSig = sig; buildPanels(); }
     for (const [b, fn] of gated) b.disabled = !fn();
 
@@ -7076,7 +7167,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       $("vipInfo").innerHTML = `<span><b>${VIP[vl].name}</b> · 单注上限 <b class="num">${fmtP(VIP[vl].cap)}</b></span><span>${nv ? `再下注 ${fmt(Math.max(0, nv.need - S.wagered))} 升${nv.name}` : `累计下注 ${fmt(S.wagered)}`}</span>`;
       { const bs = $("betShow"); if (bs) bs.textContent = fmt(betAmt()); }
     }
-    if (S.tab === "biz") { const dv = bizIncome(false) * DAY_SEC; $("owned").innerHTML = `<span>今天产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 天</span><span>离线按 <b class="num">${fmt(bizIncome(true) * DAY_SEC)}</b> / 天算</span>` + (S.patentInc ? `<span>含鉴宝专利每天 +${fmt(S.patentInc * DAY_SEC)}</span>` : "") + `<span>雇了经理，离线全额、亏损日少亏一半</span>`; }
+    if (S.tab === "biz") { const dv = bizIncome(false) * 3600; $("owned").innerHTML = `<span>这个交易日产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 小时</span><span>离线按 <b class="num">${fmt(bizIncome(true) * 3600)}</b> / 小时算</span>` + (S.patentInc ? `<span>含鉴宝专利每小时 +${fmt(S.patentInc * 3600)}</span>` : "") + `<span>雇了经理，离线全额、亏损日少亏一半</span>`; }
     if (S.tab === "loan") {
       $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.shame > 0 ? `<span class="down">失信 ${S.shame} 次，额度打了 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}% 的折，按时还清 ${KEPT_NEED} 笔能消一次（现在 ${S.kept || 0}/${KEPT_NEED}），银行的要借满 10 分钟、在期限内还清才算${S.due && S.debt > 0 && bankHeld() < KEPT_HOLD ? `，这笔再等 <b class="num">${mmss(KEPT_HOLD - bankHeld())}</b> 还就算` : ""}</span>` : ""}${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
       $("loanNote").textContent = "利息关掉网页也在滚，到期现金不够，银行会先卖你的股票、转卖你放出去的债、当掉霓霓的衣服，再卖产业，卖光还不够就破产，破产会留下名声";
@@ -7190,11 +7281,12 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     S.offer.forEach((id, k) => {
       const it = ITEMS.find((x) => x.id === id);
       const d = document.createElement("div"); d.className = "item";
-      d.innerHTML = `<div class="left"><div class="glyph">${it.g}</div><div style="min-width:0"><div class="nm">${it.name}</div><div class="ds">${it.ds}</div><div class="pitch">卖家说，${PITCH[(Math.floor(S.restockAt / 1000) + k) % PITCH.length]}</div></div></div>`;
+      d.innerHTML = `<div class="left"><div class="glyph">${it.g}</div><div style="min-width:0"><div class="nm">${it.name}</div><div class="ds">${it.ds}</div><div class="pitch">卖家说，${PITCH[(Math.floor(S.restockAt / 1000) + k + (S.apprRef || 0)) % PITCH.length]}</div></div></div>`;
       d.appendChild(btn("gold", "买 " + fmtP(it.price), () => buyItem(it.id), () => !S.appr && S.cash >= it.price));
       items.appendChild(d);
     });
     if (!S.offer.length) items.innerHTML = `<div class="small">这一批卖完了，等下一批货，鉴宝师升级会进更贵的货</div>`;
+    { const rf = document.createElement("div"); rf.className = "refresh"; rf.innerHTML = `<span class="small">等不及就花钱让卖家换一批，越换越贵，到点进新货回到 1 万</span>`; rf.appendChild(btn("", "换一批 " + fmtP(refreshCost()), refreshOffer, () => S.cash >= refreshCost())); items.appendChild(rf); }
     // 鉴宝：鉴定台
     const bench = $("bench"); bench.innerHTML = "";
     if (S.appr) {
@@ -7204,14 +7296,11 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
         <div><div class="est">估价 <b class="num">${fmt(a.price * Math.exp(a.lo))} 到 ${fmt(a.price * Math.exp(a.hi))}</b></div>
         <div class="range"><i style="left:${toPct(a.lo)}%;width:${toPct(a.hi) - toPct(a.lo)}%"></i><b style="left:${clamp(toPct(Math.log(a.paid / a.price)), 0, 100)}%"></b></div>
         <div class="range-l"><span>一文不值</span><span>金线是你花的钱</span><span>翻 30 倍</span></div></div>
-        <ul class="clues">${a.clues.length ? a.clues.map((c) => `<li>${c}</li>`).join("") : "<li>还没鉴定，什么都看不出来</li>"}</ul>
-        <div class="tools"></div>
+        <ul class="clues">${a.clues.length ? a.clues.map((c) => `<li>${c}</li>`).join("") : "<li>还没敲，什么都看不出来</li>"}</ul>
+        <div class="parts">${PARTS.map((p, i) => { const g = i < a.kn ? gradeOf(a, i) : null; return `<div class="pt${g ? " g" + g.k : ""}"><span>${p}</span><b>${g ? g.n : "？"}</b></div>`; }).join("")}</div>
+        <div class="knock"></div>
         <div class="merchant"><span>黑市商人出价 <b class="num" style="color:var(--gold)">${fmt(a.offer)}</b> 收走</span><span class="row"></span></div>`;
-      const tools = box.querySelector(".tools");
-      TOOLS.forEach((t) => {
-        const c = toolCost(t);
-        tools.appendChild(btn("", `<b>${t.name}${a.used[t.id] ? "（用过了）" : ""}</b><span>${c ? fmt(c) : "免费"}，${t.ds}</span>`, () => useTool(t.id), () => !!S.appr && !S.appr.used[t.id] && S.cash >= toolCost(t)));
-      });
+      box.querySelector(".knock").appendChild(btn("gold", a.kn >= PARTS.length ? "五处都敲完了，这就是真价" : `敲一锤 ${fmt(knockCost())}，还剩 ${PARTS.length - a.kn} 处`, knockPart, () => !!S.appr && S.appr.kn < PARTS.length && S.cash >= knockCost()));
       box.querySelector(".merchant .row").append(btn("", "卖给他", sellToMerchant, () => !!S.appr), btn("hot", "开箱揭晓", openBox, () => !!S.appr));
       bench.appendChild(box);
     } else bench.innerHTML = `<div class="small">从左边买一件货放上来，先鉴定，再决定卖掉还是开箱</div>`;
@@ -7222,8 +7311,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     BIZ.forEach((b) => {
       const d = document.createElement("div"); d.className = "item";
       if (S.peak < b.unlock) { d.classList.add("locked"); d.innerHTML = `<div><div class="nm">${b.name}</div><div class="ds">净资产到 ${fmtP(b.unlock)} 解锁</div></div>`; biz.appendChild(d); return; }
-      const n = bizCount(b.id);
-      d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}</div><div class="ds">今天每家 <span class="num ${bizMood(b.id) >= 0 ? "up" : "down"}">${bizMood(b.id) >= 0 ? "+" : "-"}${fmt(Math.abs(bizRate(b) * DAY_SEC))}</span> / 天 · 平均 +${fmt(b.inc * 0.96 * DAY_SEC)}，约 ${b.hrs} 小时回本</div></div>`;
+      const n = bizCount(b.id), bd = bizBuilding(b.id), hv = bizRate(b) * bizLive(b.id) * 3600, nd = bizNextDays(b); // 二号 12-09
+      const bdTxt = bd.length ? ` <span class="small" style="color:var(--gold)">装修中 ${bd.length} 家 还要 ${((m) => m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分`)(Math.ceil((Math.min(...bd.map((x) => x.t)) - Date.now()) / 60e3))}</span>` : "";
+      d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}${bdTxt}</div><div class="ds">${n > bd.length ? `这个交易日 <span class="num ${hv >= 0 ? "up" : "down"}">${hv >= 0 ? "+" : "-"}${fmt(Math.abs(hv))}</span> / 小时 · ` : ""}${n ? "再开一家" : "开一家"}装修 ${b.open >= 24 ? b.open / 24 + " 天" : b.open + " 小时"}，平均 ${nd < 10 ? nd.toFixed(1) : Math.round(nd)} 天回本</div></div>`;
       const r = document.createElement("div"); r.className = "row";
       r.append(btn("gold", "买 " + fmtP(bizCost(b)), () => buyBiz(b.id), () => S.cash >= bizCost(b)), btn("", "卖 1 家", () => sellBiz(b.id), () => !!bizCount(b.id)));
       if (n && !S.mgr[b.id]) r.append(btn("", "雇经理 " + fmtP(mgrCost(b)), () => hireMgr(b.id), () => S.cash >= mgrCost(b)));
