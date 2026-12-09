@@ -2123,12 +2123,17 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   }
   /* 二号 12-09 查资产：净资产过一千万，每个交易日有一点机会被查（平均现实两天一次），离线也会查
      有产业才可能查出问题，店越多越容易有问题（25% 起，每家多 1%，最多 60%）；有问题收走两成店（至少 1 家），再罚产业累计赚的三成，罚完累计从零算；没问题什么都不扣
-     每次查完弹窗报告、记日志；倦猫的测试号按 uid 不查，认不出是谁（没登录过）也不查 */
+     每次查完弹窗报告、记日志；倦猫的测试号按 uid 不查
+     二号 12-09 倦猫「也要查」：没登录的单机号也查；上次登录的 uid 记在存档 S.myUid，开页还没连上联机也认得出鱼烟；
+     存档里没记、联机也还没认出时先扣着（S.auditHold），认出是鱼烟就作废，开页满 60 秒还认不出就当单机号补查 */
   const AUDIT_NEED = 1e7, AUDIT_P = DAY_SEC / (2 * 86400), AUDIT_FINE = 0.3, AUDIT_SKIP = ["IpXs0UQKo4ZAgCjU4XlLGNvGJzZ2"];
   function myUid() { try { if (ONL.on && ONL.uid && (!S.acct || acctReady())) S.myUid = ONL.uid; } catch (e) {} return S.myUid || ""; }
+  const auditBoot = { t: Date.now(), wait: 60e3 }; // 开页多久还认不出身份就当单机号
+  const auditKnown = (uid) => !!uid || Date.now() - auditBoot.t >= auditBoot.wait;
   function bizAudit(force) {
     const net = netWorth(), uid = myUid();
-    if (!uid || AUDIT_SKIP.includes(uid) || net < AUDIT_NEED || (!force && Math.random() >= AUDIT_P)) return null;
+    if (AUDIT_SKIP.includes(uid) || net < AUDIT_NEED || (!force && Math.random() >= AUDIT_P)) return null;
+    if (!auditKnown(uid)) { S.auditHold = Math.min(5, (S.auditHold || 0) + 1); return null; } // 还认不出是谁，先扣着
     let n = 0; for (const b of BIZ) n += bizCount(b.id);
     const bad = n > 0 && Math.random() < Math.min(0.6, 0.25 + 0.01 * n);
     const r = { net: Math.round(net), ok: !bad, lost: [], fine: 0 };
@@ -2145,6 +2150,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   }
   // 查完的报告排队，等没有别的弹窗时一张一张弹；离线查的回来再弹
   function flushAudit() {
+    const uid = myUid(); // 每个 tick 都记一次登录的 uid
+    if (S.auditHold > 0 && auditKnown(uid)) { const n = S.auditHold; S.auditHold = 0; if (!AUDIT_SKIP.includes(uid)) for (let k = 0; k < n; k++) bizAudit(true); }
     if (!Array.isArray(S.auditQ) || !S.auditQ.length || !$("overlay").hidden) return;
     const r = S.auditQ.shift();
     showCard(r.ok ? "查资产，没问题" : "查资产，查出问题", r.ok ? `<p>净资产过了一千万，被查了一次</p><p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目干干净净，什么都没扣</p>`
