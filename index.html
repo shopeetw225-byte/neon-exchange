@@ -1004,6 +1004,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 .pt.g5 { border-color: var(--pink); animation: pop .4s ease-out; } .pt.g5 b { color: var(--pink); text-shadow: 0 0 8px var(--pink); }
 .knock .btn { width: 100%; font-size: 15px; padding: 10px; }
 .refresh { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: var(--panel-2); }
+/* 三号 鉴定人评价 */
+.reveal { flex-wrap: wrap; } .reveal > .glyph + div { flex: 1 1 0; }
+.rv-jdr { flex-basis: 100%; display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px dashed rgba(255,210,63,.35); }
+.rv-say { font-size: 14px; margin-top: 2px; }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -5583,9 +5587,55 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     S.apprLog.unshift({ n: a.it.name, paid: a.paid, got, tag, how }); if (S.apprLog.length > 8) S.apprLog.pop();
     return tag;
   }
+  /* 三号 鉴定人评价：按档次和赚亏挑一句，有夸有损；一半机会带这位鉴定人的口头禅；同一位不连着说同一句 */
+  const JDR_TIC = {
+    小眠: ["打了个哈欠", "揉揉眼睛", "迷迷糊糊地说"], 小戏: ["嘿嘿", "憋着笑", "眨眨眼"], 猫猫: ["喵", "甩甩尾巴", "伸了个懒腰"],
+    岑添宝: ["推了推眼镜", "掂了掂锤子", "慢悠悠地说"], 鬼鬼: ["飘过来小声说", "从箱子里探出头", "呜呜呜"], 姬矢准: ["收到", "比了个大拇指", "认真地说"],
+    荏苒: ["轻轻点头", "抿嘴一笑", "叹了口气"], 霍昭昭: ["哈哈哈", "拍拍你肩膀", "笑出声"], 墨如是: ["提笔记下", "合上书", "摇了摇扇子"],
+    铲子: ["一铲子拍板", "擦了擦汗", "扛起铲子"], 裤头: ["嘻嘻", "做了个鬼脸", "吐了吐舌头"], 果果: ["咬了口苹果", "递给你一个苹果", "嚼嚼嚼"],
+    慕子期: ["摘下耳机", "调小音乐", "抬头看了一眼"], 粥粥: ["吹了吹热粥", "喝了口粥", "捧着碗说"],
+  };
+  const JDR_SAY = { // [赚, 亏]
+    junk: [["破烂都能卖出价，你是天生做生意的", "这堆破烂居然没亏，佩服", "卖家看走眼了，你没有", "破烂卖出好价，商人今晚要失眠", "能把破烂卖回本，这本事我服", "这波属于空手套白狼", "破烂换真钱，稳", "运气也是实力的一部分"],
+      ["一眼破烂，下次多敲两锤再买", "卖家太会吹了，这锅不全怪你", "就当交学费，学费有点贵", "这玩意儿当板凳都嫌硌", "恭喜你喜提一件破烂", "钱包在哭，你听到了吗？", "下次买之前先问问我", "收破烂的都不收这个", "买得爽，亏得也爽", "你这眼神该去配副眼镜了"]],
+    fair: [["普通货小赚一笔，稳稳的", "小赚也是赚，蚊子腿也是肉", "不惊艳但也不亏，挺好", "稳扎稳打，是个过日子的人", "赚得不多，胜在没翻车", "普通货卖出不普通的价", "这单做得踏实", "平平无奇的赚钱小能手"],
+      ["普通货，鉴定费把利润吃掉了", "亏得不多，下一件再来", "敲那么多锤，把利润都敲没了", "普通货也能亏，有点东西", "小亏怡情", "钱没了，经验还在", "这单算白忙一场", "别灰心，下一箱说不定是大漏", "看来今天手气一般"]],
+    good: [["好东西，你眼光不错", "这件我都想要，赚到了", "眼光毒辣，佩服", "好货配好眼光", "这一手漂亮", "今天你就是鉴宝行最靓的仔", "不愧是你，稳准狠", "赚得明明白白", "行家一出手就知道有没有"],
+      ["好货卖亏了，有点可惜", "好货让别人捡了便宜", "拿着好货卖出白菜价", "好东西到你手里也能亏，厉害", "鉴定费花多了，可惜这件好货", "好货不等人，下次手快点", "差一点就赚了，下次加油", "商人笑得合不拢嘴"]],
+    jackpot: [["大漏啊，今天你请客", "这种货一年碰不到几回，恭喜发财", "祖坟冒青烟了吧？", "大漏到手，鉴宝行今天你最大", "这手气建议去买彩票", "一箱翻身，羡慕死我了", "发了发了，记得请我吃饭", "这一锤敲出了半套房", "你是锦鲤本鲤吧？"],
+      ["大漏都能亏，下次先敲满再说", "黑市商人做梦都要笑醒", "大漏从你手边溜走了", "这么好的货卖这个价，心不疼吗？", "我都替你肉疼", "这单商人能吹一年", "下次手别那么快", "运气给了你，你没接住"]],
+  };
+  const JDR_OPEN = { // 内幕、专利开箱，不论赚亏
+    insider: ["里面那张纸比箱子值钱，快去股市看看", "内幕到手，别声张", "消息比钱值钱，懂的都懂", "快去股市，晚了就不灵了", "这张纸我没看过，你也没给我看过", "嘘，有人在偷听", "内幕在手，股市我有", "箱子不值钱，里面的东西值钱"],
+    patent: ["一份专利，以后天天有钱进账", "专利到手，躺着也能赚", "眼前亏一点，专利会一直给钱", "这张图纸以后天天给你下蛋", "睡觉也有钱进账，羡慕", "专利在手，被动收入走起", "细水长流，比大漏还香", "别小看这张纸，它会一直生钱"],
+  };
+  const JDR_SOLD = { // 内幕、专利卖给商人
+    insider: ["里面的内幕让商人拿走了，可惜", "那张写满代号的纸被商人带走了", "商人拿着你的内幕去股市了", "内幕都卖给商人了，股市里有人要发财，不是你", "你卖的不是箱子，是一个机会给商人", "商人走的时候在偷笑", "里面那张纸，商人比你懂它", "下次开箱前别急着卖给商人"],
+    patent: ["专利让商人收走了，他偷着乐呢", "这份专利本来能天天给你钱，便宜商人了", "商人以后天天收专利费，谢谢你", "一张会生钱的纸，你卖给商人了", "商人今晚要开香槟", "卖专利给商人的人，后来都后悔了", "被动收入拱手让给商人", "下次是专利就别卖给商人"],
+  };
+  const JDR_EXTRA = { // 看情况再多几句
+    five: ["敲了五锤还是破烂，锤子都替你累", "五锤敲下去，破烂还是破烂", "敲满五锤，就为了确认它是破烂"],
+    fiveWin: ["五锤敲满，心里有数才出手", "敲到底再出手，专业"],
+    stopWin: ["见好就收，这个分寸拿捏了", "停手停得准，懂行", "不贪不恋，赚了就走", "卖在好时候，漂亮"],
+    blindWin: ["一锤不敲就开还赚了，运气好得离谱", "闭着眼都能捡钱"],
+    blindLose: ["一锤都不敲就开，勇气可嘉，钱包不行", "不鉴定直接开，你是来送钱的吧？"],
+  };
+  const JDR_LAST = {};
+  function jdrSay(a) {
+    const r = S.apprLog[0] || { got: 0, paid: 1, how: "" }, won = r.got >= r.paid, sold = r.how === "卖给商人", k = a.tier.k, kn = a.kn || 0;
+    let pool = sold && JDR_SOLD[k] ? JDR_SOLD[k] : !sold && JDR_OPEN[k] ? JDR_OPEN[k] : (JDR_SAY[k] || JDR_SAY.fair)[won ? 0 : 1];
+    if (k === "junk" && kn >= PARTS.length && !won) pool = pool.concat(JDR_EXTRA.five);
+    else if (kn >= PARTS.length && won) pool = pool.concat(JDR_EXTRA.fiveWin);
+    if (sold && won && kn < PARTS.length && !JDR_SOLD[k]) pool = pool.concat(JDR_EXTRA.stopWin);
+    if (!sold && !kn && !JDR_OPEN[k]) pool = pool.concat(won ? JDR_EXTRA.blindWin : JDR_EXTRA.blindLose);
+    const p = JDR[a.who] || JDR[0], last = JDR_LAST[p.n], left = pool.filter((x) => x !== last), line = pick(left.length ? left : pool), tics = JDR_TIC[p.n];
+    JDR_LAST[p.n] = line;
+    return { p, say: (tics && Math.random() < 0.5 ? pick(tics) + "，" : "") + line };
+  }
   function showReveal(a, line) {
     const el = $("apprReveal"); el.hidden = false; el.className = "reveal t-" + a.tier.k;
     el.innerHTML = `<div class="glyph">${a.it.g}</div><div style="min-width:0"><div class="rv-tier">${a.tier.name}</div><div class="rv-num num" id="rvNum">值 0</div><div class="small">${line}</div></div>`;
+    { const j = jdrSay(a); el.insertAdjacentHTML("beforeend", `<div class="rv-jdr"><div class="jdr-av"><svg viewBox="0 0 40 40" aria-hidden="true">${j.p.av}</svg></div><div style="min-width:0"><div class="jdr-nm"><b>${j.p.n}</b>说</div><div class="rv-say">${j.say}</div></div></div>`); } // 三号：鉴定人评价
     const target = a.value, t0 = performance.now(), len = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 900;
     const stepN = (now) => { const k = Math.min(1, (now - t0) / len); const n = $("rvNum"); if (!n) return; n.textContent = "值 " + fmt(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(stepN); };
     requestAnimationFrame(stepN);
