@@ -116,6 +116,17 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); ou
 .item .nm { font-weight: 700; }
 .item .ds { font-size: 12px; color: var(--muted); }
 .list { display: grid; gap: 6px; }
+/* 二号 12-09 产业大类 */
+#biz .bizcat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; }
+#biz .bizcat > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; }
+#biz .bizcat > summary::-webkit-details-marker { display: none; }
+#biz .bizcat > summary::before { content: "▸"; color: var(--cyan); width: 12px; }
+#biz .bizcat[open] > summary::before { content: "▾"; }
+#biz .bizcat[open] > summary { border-bottom: 1px dashed var(--line); }
+#biz .bizcat .bc-nm { font-weight: 700; font-size: 15px; }
+#biz .bizcat .bc-r { margin-left: auto; }
+#biz .bizin { padding: 8px; }
+#biz .bizin .item { background: var(--panel); }
 
 /* 股市 */
 .stock-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr); gap: 14px; align-items: start; }
@@ -736,7 +747,7 @@ details.help p { margin: 6px 0 0; }
   .page[data-page="casino"] .cg-tabs button { padding: 7px 4px; }
 
   /* 产业：两栏卡片，不再是一条拉到底的单栏 */
-  #biz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #biz .bizin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #biz .item { align-items: flex-start; }
   #biz .item .row { justify-content: flex-end; flex: none; max-width: 46%; }
 
@@ -1540,7 +1551,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       <h2 class="h-cyan">产业</h2>
       <p class="info" id="owned"></p>
       <div class="list" id="biz"></div>
-      <details class="help"><summary>规则</summary><p class="small">开店先装修，装修完才开始赚，回本按现实的天算，店越大回本越久，每 5 分钟一个交易日结一次生意，十个交易日里大约两三个亏钱，偶尔出事亏一大笔，每家店都可能倒闭，倒闭了一分钱也拿不回，同一种开得越多，新店越贵，每家分到的客人越少，卖店拿回那家买价的六成，雇了经理离线全额算、亏损日少亏一半，没经理离线按三成，净资产过一千万会被不定期查资产，离线也会查，产业账目有问题会收走两成的店，再罚产业累计赚的三成，现金不够记欠债，赚钱大头还在股市</p></details>
+      <details class="help"><summary>规则</summary><p class="small">开店先装修，装修完才开始赚，回本按现实的天算，店越大回本越久，每 5 分钟一个交易日结一次生意，十个交易日里大约两三个亏钱，偶尔出事亏一大笔，每家店都可能倒闭，倒闭了一分钱也拿不回，同一种开得越多，新店越贵，每家分到的客人越少，卖店拿回那家买价的六成，雇了经理离线全额算、亏损日少亏一半，没经理离线按三成，开了店就会被不定期查资产，店越多查得越勤，离线也会查，账目有问题会收走两成的店，摆摊被城管收，小店被查封，娱乐被扫，公司被稽查，再罚产业累计赚的三成，现金不够记欠债，赚钱大头还在股市</p></details>
     </div>
   </section>
 
@@ -1818,7 +1829,31 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { id: "cafe", name: "通宵网咖", base: 45000, days: 4, open: 8, life: 40, sd: 1.2, unlock: 2e5, bad: "电脑中毒，全场停机修了一天", good: "办了一场电竞比赛", shut: "消防不过关，被勒令关停" },
     { id: "club", name: "地下赌场分店", base: 260000, days: 6, open: 12, life: 30, sd: 1.8, unlock: 1e6, bad: "被人做局，庄家赔了一大笔", good: "来了几个豪客", shut: "被一锅端了" },
     { id: "tower", name: "霓虹集团大楼", base: 2.2e6, days: 9, open: 24, life: 60, sd: 0.9, unlock: 5e6, bad: "大租户退租，空了半栋楼", good: "签下一个大租户", shut: "被查出违建，整栋封了" },
-  ].map((b) => ({ ...b, inc: b.base / (b.days * 86400 * BIZ_AVG) }));
+    // 二号 12-09 倦猫「产业太少了多搞点不同类型的」：分四个大类，点开大类再选；原五种 id 和数值不动，归进对应大类
+    { id: "yam", cat: "stall", name: "烤红薯摊", base: 1000, days: 1.8, open: 1, life: 20, sd: 1.0, unlock: 0, bad: "炉子灭了，一锅红薯全烤糊了", good: "一降温，出炉就被抢光", shut: "天一热没人买，收摊不干了" },
+    { id: "film", cat: "stall", name: "手机贴膜摊", base: 1200, days: 1.9, open: 1, life: 25, sd: 1.0, unlock: 0, bad: "贴歪了一排，全给人退了钱", good: "新手机发售，排队来贴膜", shut: "大家都去店里贴了，摊子撤了" },
+    { id: "skewer", cat: "stall", name: "炸串摊", base: 2000, days: 2.1, open: 1, life: 25, sd: 1.2, unlock: 0, bad: "油锅起火，烧了半个摊", good: "隔壁学校放学，挤满了人", shut: "油烟被投诉，不让摆了" },
+    { id: "bbq", cat: "stall", name: "烧烤摊", base: 2500, days: 2.2, open: 2, life: 25, sd: 1.2, unlock: 0, bad: "串子吃坏了客人肚子，赔了医药费", good: "球赛夜，啤酒烤串全卖空", shut: "城管连着来了三回，摆不下去了" },
+    { id: "tea", cat: "stall", name: "奶茶摊", base: 3500, days: 2.4, open: 2, life: 25, sd: 1.1, unlock: 0, bad: "一整桶奶放坏了，全倒了", good: "出了个网红新品，排到街口", shut: "对面开了连锁店，生意全被抢了" },
+    { id: "ring", cat: "stall", name: "套圈摊", base: 4500, days: 2.5, open: 2, life: 30, sd: 1.4, unlock: 0, bad: "有人套中了最贵的那台手机", good: "一群小孩围着不肯走", shut: "广场改造，不让摆摊了" },
+    { id: "hair", cat: "shop", name: "理发店", base: 12000, days: 3.2, open: 4, life: 35, sd: 1.1, unlock: 0, bad: "托尼老师剪坏了客人的头，赔了一大笔", good: "来了个网红，办了一墙会员卡", shut: "托尼老师带着客人跳槽了" },
+    { id: "mart", cat: "shop", name: "便利店", base: 15000, days: 3.3, open: 6, life: 40, sd: 0.9, unlock: 5e4, bad: "冰柜坏了，冻品全化了", good: "楼下工地开工，天天买空", shut: "被隔壁大超市挤垮了" },
+    { id: "flower", cat: "shop", name: "花店", base: 20000, days: 3.5, open: 6, life: 30, sd: 1.5, unlock: 8e4, bad: "一批花全蔫了，只能扔", good: "赶上情人节，花全卖光", shut: "过了节没人买，关门了" },
+    { id: "milkshop", cat: "shop", name: "奶茶连锁店", base: 60000, days: 4.3, open: 8, life: 35, sd: 1.2, unlock: 3e5, bad: "新品翻车，被骂上了热搜", good: "联名款卖爆了", shut: "加盟总部跑路了" },
+    { id: "board", cat: "fun", name: "桌游吧", base: 50000, days: 4.2, open: 8, life: 30, sd: 1.3, unlock: 2e5, bad: "剧本杀的演员集体请假", good: "被包场玩了一整晚", shut: "客人都去玩手游了，关门了" },
+    { id: "ktv", cat: "fun", name: "KTV", base: 120000, days: 5, open: 12, life: 35, sd: 1.3, unlock: 5e5, bad: "音响烧了，退了一晚的包厢钱", good: "公司年会包了全场", shut: "被版权方索赔，赔不起关了" },
+    { id: "arcade", cat: "fun", name: "电玩城", base: 180000, days: 5.5, open: 12, life: 35, sd: 1.3, unlock: 8e5, bad: "娃娃机被人摸出门道，夹空了", good: "新到一台大型机，排队来玩", shut: "机器太旧没人来，关了" },
+    { id: "bath", cat: "fun", name: "洗浴中心", base: 400000, days: 6.5, open: 24, life: 40, sd: 1.2, unlock: 1.5e6, bad: "锅炉坏了，热水停了一天", good: "寒潮来了，天天满客", shut: "被查出无证经营，关停了" },
+    { id: "live", cat: "fun", name: "演唱会场馆", base: 900000, days: 7.5, open: 24, life: 50, sd: 1.6, unlock: 3e6, bad: "大牌临时取消，全场退票", good: "顶流来开唱，门票秒光", shut: "安全检查不达标，场馆停用了" },
+    { id: "delivery", cat: "corp", name: "外卖平台", base: 500000, days: 6.8, open: 24, life: 40, sd: 1.3, unlock: 2e6, bad: "骑手集体罢工，单子全超时", good: "下暴雨，订单翻了几倍", shut: "被大平台的补贴战打垮了" },
+    { id: "logi", cat: "corp", name: "物流公司", base: 800000, days: 7.2, open: 24, life: 45, sd: 1.0, unlock: 3e6, bad: "一车货翻在高速上，全赔了", good: "接下了电商大促的单", shut: "大客户换了家，撑不下去了" },
+    { id: "media", cat: "corp", name: "直播公司", base: 1.2e6, days: 8, open: 24, life: 35, sd: 1.7, unlock: 4e6, bad: "当家主播翻车，直播间被封", good: "一场直播卖了上亿", shut: "主播全被挖走了" },
+    { id: "tech", cat: "corp", name: "科技公司", base: 1.6e6, days: 8.5, open: 24, life: 40, sd: 1.5, unlock: 5e6, bad: "服务器宕机，赔了一大笔", good: "新产品上线就爆了", shut: "融资断了，公司散伙了" },
+    { id: "bank", cat: "corp", name: "私人银行", base: 6e6, days: 11, open: 72, life: 60, sd: 0.8, unlock: 2e7, bad: "一笔大贷款收不回来了", good: "大客户存进来一大笔", shut: "被挤兑，银行关门了" },
+  ].map((b) => ({ ...b, cat: b.cat || { stall: "stall", bar: "shop", cafe: "shop", club: "fun", tower: "corp" }[b.id], inc: b.base / (b.days * 86400 * BIZ_AVG) }))
+    .sort((a, b) => ["stall", "shop", "fun", "corp"].indexOf(a.cat) - ["stall", "shop", "fun", "corp"].indexOf(b.cat) || a.base - b.base);
+  const BIZ_CATS = [{ k: "stall", n: "摆摊" }, { k: "shop", n: "小店" }, { k: "fun", n: "娱乐" }, { k: "corp", n: "公司" }];
+  const bizOpen = {}; // 哪些大类点开着，重画产业页时保留
   const ITEMS = [
     { id: "usb", g: "盘", name: "来历不明的加密 U 盘", price: 2000, ds: "可能是空的，也可能藏着内幕消息", lv: 1 },
     { id: "safe", g: "箱", name: "神秘保险箱", price: 3000, ds: "可能是废纸，也可能是金条", lv: 1 },
@@ -2130,29 +2165,39 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       }
     }
   }
-  /* 二号 12-09 查资产：净资产过一千万，每个交易日有一点机会被查（平均现实两天一次），离线也会查
+  /* 二号 12-09 倦猫「改成有产业就查吧」：不看净资产，开了店就可能被查，每现实日的机会 8% 起，每多一家加 2%，最多 50%，离线也会查
+     查出问题按大类说，摆摊被城管收，小店被查封，娱乐被扫，公司被稽查；来查的人从粉丝投稿的五个名字里抽（和鉴定人同一批）
+     以下为原说明  净资产过一千万，每个交易日有一点机会被查（平均现实两天一次），离线也会查
      有产业才可能查出问题，店越多越容易有问题（25% 起，每家多 1%，最多 60%）；有问题收走两成店（至少 1 家），再罚产业累计赚的三成，罚完累计从零算；没问题什么都不扣
      每次查完弹窗报告、记日志；倦猫的测试号按 uid 不查
      二号 12-09 倦猫「也要查」：没登录的单机号也查；上次登录的 uid 记在存档 S.myUid，开页还没连上联机也认得出鱼烟；
      存档里没记、联机也还没认出时先扣着（S.auditHold），认出是鱼烟就作废，开页满 60 秒还认不出就当单机号补查 */
-  const AUDIT_NEED = 1e7, AUDIT_P = DAY_SEC / (2 * 86400), AUDIT_FINE = 0.3, AUDIT_SKIP = ["IpXs0UQKo4ZAgCjU4XlLGNvGJzZ2"];
+  const AUDIT_P = (n) => Math.min(0.5, 0.08 + 0.02 * n) * DAY_SEC / 86400, AUDIT_FINE = 0.3, AUDIT_SKIP = ["IpXs0UQKo4ZAgCjU4XlLGNvGJzZ2"];
   function myUid() { try { if (ONL.on && ONL.uid && (!S.acct || acctReady())) S.myUid = ONL.uid; } catch (e) {} return S.myUid || ""; }
   const auditBoot = { t: Date.now(), wait: 60e3 }; // 开页多久还认不出身份就当单机号
   const auditKnown = (uid) => !!uid || Date.now() - auditBoot.t >= auditBoot.wait;
+  const AUDIT_WHY = {
+    stall: ["城管来了，摊子被收走了", "占道经营，摊子被城管没收了"],
+    shop: ["卫生不过关，店被查封了", "消防检查没过，店门被贴了封条"],
+    fun: ["场子被扫了，店被封了", "半夜被突击检查，场子被封了"],
+    corp: ["税务稽查查出问题，公司被冻结了", "账目做假被稽查，公司被查封了"],
+  };
+  const auditWho = (k) => JDR[k >= 0 && k < JDR.length ? k : 0];
+  function auditRow(k) { const p = auditWho(k); return `<div class="jdr"><div class="jdr-av"><svg viewBox="0 0 40 40" aria-hidden="true">${p.av}</svg></div><div><div class="jdr-nm"><b>${p.n}</b>来查资产</div><div class="jdr-src">名字来源 粉丝投稿</div></div></div>`; }
   function bizAudit(force) {
-    const net = netWorth(), uid = myUid();
-    if (AUDIT_SKIP.includes(uid) || net < AUDIT_NEED || (!force && Math.random() >= AUDIT_P)) return null;
+    const uid = myUid(); let n = 0; for (const b of BIZ) n += bizCount(b.id);
+    if (AUDIT_SKIP.includes(uid) || !n || (!force && Math.random() >= AUDIT_P(n))) return null; // 没开店不查
     if (!auditKnown(uid)) { S.auditHold = Math.min(5, (S.auditHold || 0) + 1); return null; } // 还认不出是谁，先扣着
-    let n = 0; for (const b of BIZ) n += bizCount(b.id);
-    const bad = n > 0 && Math.random() < Math.min(0.6, 0.25 + 0.01 * n);
-    const r = { net: Math.round(net), ok: !bad, lost: [], fine: 0 };
+    const bad = Math.random() < Math.min(0.6, 0.25 + 0.01 * n);
+    const r = { net: Math.round(netWorth()), ok: !bad, lost: [], fine: 0, why: [], who: jdrPick() };
     if (bad) {
-      const take = Math.min(n, 1 + Math.floor(n * 0.2)), got = {};
-      for (let k = 0; k < take; k++) { const b = pick(BIZ.filter((x) => bizCount(x.id))); const L = bizLots(b.id); L.splice(Math.floor(Math.random() * L.length), 1); S.biz[b.id] = L.length; if (!L.length) { delete S.biz[b.id]; delete S.bizLots[b.id]; delete S.mgr[b.id]; } got[b.name] = (got[b.name] || 0) + 1; }
-      r.lost = Object.entries(got); r.fine = Math.round(Math.max(0, S.bizEarned || 0) * AUDIT_FINE); S.bizEarned = 0;
+      const take = Math.min(n, 1 + Math.floor(n * 0.2)), got = {}, cats = [];
+      for (let k = 0; k < take; k++) { const b = pick(BIZ.filter((x) => bizCount(x.id))); const L = bizLots(b.id); L.splice(Math.floor(Math.random() * L.length), 1); S.biz[b.id] = L.length; if (!L.length) { delete S.biz[b.id]; delete S.bizLots[b.id]; delete S.mgr[b.id]; } got[b.name] = (got[b.name] || 0) + 1; if (!cats.includes(b.cat)) cats.push(b.cat); }
+      r.lost = Object.entries(got); r.why = BIZ_CATS.filter((c) => cats.includes(c.k)).map((c) => pick(AUDIT_WHY[c.k])); r.fine = Math.round(Math.max(0, S.bizEarned || 0) * AUDIT_FINE); S.bizEarned = 0;
       S.cash -= r.fine; loss(r.fine); coverShortfall(awayOut || []);
     }
-    const t = r.ok ? `被查资产，查了 ${fmt(r.net)}，产业账目没问题，什么都没扣` : `被查资产，查了 ${fmt(r.net)}，收走 ${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}，罚款 ${fmt(r.fine)}`;
+    const who = auditWho(r.who).n;
+    const t = r.ok ? `${who}来查资产，查了 ${fmt(r.net)}，产业账目没问题，什么都没扣` : `${who}来查资产，${r.why.join("，")}，收走 ${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}，罚款 ${fmt(r.fine)}`;
     log(t, "me", r.ok ? "" : "down"); if (awayOut) awayOut.push(t);
     if (!Array.isArray(S.auditQ)) S.auditQ = []; S.auditQ.push(r); if (S.auditQ.length > 5) S.auditQ.shift();
     return r;
@@ -2163,8 +2208,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (S.auditHold > 0 && auditKnown(uid)) { const n = S.auditHold; S.auditHold = 0; if (!AUDIT_SKIP.includes(uid)) for (let k = 0; k < n; k++) bizAudit(true); }
     if (!Array.isArray(S.auditQ) || !S.auditQ.length || !$("overlay").hidden) return;
     const r = S.auditQ.shift();
-    showCard(r.ok ? "查资产，没问题" : "查资产，查出问题", r.ok ? `<p>净资产过了一千万，被查了一次</p><p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目干干净净，什么都没扣</p>`
-      : `<p>净资产过了一千万，被查了一次</p><p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目有问题</p><p>收走 <b>${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}</b></p><p>罚款 <b class="num down">${fmt(r.fine)}</b>，是产业累计赚的三成</p><p class="small">现金不够的部分记在欠债上</p>`,
+    const why = Array.isArray(r.why) && r.why.length ? `<p>${r.why.join("，")}</p>` : "";
+    showCard(r.ok ? "查资产，没问题" : "查资产，查出问题", r.ok ? `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目干干净净，什么都没扣</p>`
+      : `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目有问题</p>${why}<p>收走 <b>${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}</b></p><p>罚款 <b class="num down">${fmt(r.fine)}</b>，是产业累计赚的三成</p><p class="small">现金不够的部分记在欠债上</p>`,
       [["知道了", hideCard, "gold"]]);
   }
   function coverShortfall(out) {
@@ -7326,16 +7372,24 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 
     // 产业
     const biz = $("biz"); biz.innerHTML = "";
-    BIZ.forEach((b) => {
+    BIZ_CATS.forEach((c) => { // 二号 12-09 分大类，点开再选
+    const list = BIZ.filter((b) => b.cat === c.k); let own = 0, open = 0, hvAll = 0;
+    for (const b of list) { own += bizCount(b.id); if (S.peak >= b.unlock) open++; hvAll += bizRate(b) * bizLive(b.id) * 3600; }
+    const g = document.createElement("details"); g.className = "bizcat"; g.dataset.cat = c.k; g.open = !!bizOpen[c.k];
+    g.addEventListener("toggle", () => { bizOpen[c.k] = g.open; });
+    g.innerHTML = `<summary><span class="bc-nm">${c.n}</span><span class="small">${list.length} 种${open < list.length ? `，解锁 ${open} 种` : ""}</span><span class="bc-r small">${own ? `开了 ${own} 家${hvAll ? ` <span class="num ${hvAll >= 0 ? "up" : "down"}">${hvAll >= 0 ? "+" : "-"}${fmt(Math.abs(hvAll))}</span> / 小时` : ""}` : "还没开"}</span></summary>`;
+    const box = document.createElement("div"); box.className = "list bizin"; g.appendChild(box); biz.appendChild(g);
+    list.forEach((b) => {
       const d = document.createElement("div"); d.className = "item";
-      if (S.peak < b.unlock) { d.classList.add("locked"); d.innerHTML = `<div><div class="nm">${b.name}</div><div class="ds">净资产到 ${fmtP(b.unlock)} 解锁</div></div>`; biz.appendChild(d); return; }
+      if (S.peak < b.unlock) { d.classList.add("locked"); d.innerHTML = `<div><div class="nm">${b.name}</div><div class="ds">净资产到 ${fmtP(b.unlock)} 解锁</div></div>`; box.appendChild(d); return; }
       const n = bizCount(b.id), bd = bizBuilding(b.id), hv = bizRate(b) * bizLive(b.id) * 3600, nd = bizNextDays(b); // 二号 12-09
       const bdTxt = bd.length ? ` <span class="small" style="color:var(--gold)">装修中 ${bd.length} 家 还要 ${((m) => m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分`)(Math.ceil((Math.min(...bd.map((x) => x.t)) - Date.now()) / 60e3))}</span>` : "";
       d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}${bdTxt}</div><div class="ds">${n > bd.length ? `这个交易日 <span class="num ${hv >= 0 ? "up" : "down"}">${hv >= 0 ? "+" : "-"}${fmt(Math.abs(hv))}</span> / 小时 · ` : ""}${n ? "再开一家" : "开一家"}装修 ${b.open >= 24 ? b.open / 24 + " 天" : b.open + " 小时"}，平均 ${nd < 10 ? nd.toFixed(1) : Math.round(nd)} 天回本</div></div>`;
       const r = document.createElement("div"); r.className = "row";
       r.append(btn("gold", "买 " + fmtP(bizCost(b)), () => buyBiz(b.id), () => S.cash >= bizCost(b)), btn("", "卖 1 家", () => sellBiz(b.id), () => !!bizCount(b.id)));
       if (n && !S.mgr[b.id]) r.append(btn("", "雇经理 " + fmtP(mgrCost(b)), () => hireMgr(b.id), () => S.cash >= mgrCost(b)));
-      d.appendChild(r); biz.appendChild(d);
+      d.appendChild(r); box.appendChild(d);
+    });
     });
 
     // 名声
