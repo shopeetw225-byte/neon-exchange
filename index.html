@@ -977,6 +977,12 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 /* 三号 12-08 试衣台人像也轻轻呼吸 */
 .fitbox svg { transform-origin: 50% 100%; animation: nnBreath 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .fitbox svg { animation: none !important; } }
+/* 三号 鉴定人 */
+.jdr { display: flex; gap: 10px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed rgba(255,210,63,.35); }
+.jdr-av { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--gold); background: rgba(255,210,63,.08); box-shadow: 0 0 8px rgba(255,210,63,.35); overflow: hidden; }
+.jdr-av svg { width: 100%; height: 100%; display: block; }
+.jdr-nm { font-size: 14px; } .jdr-nm b { color: var(--gold); font-size: 16px; margin-right: 4px; }
+.jdr-src { font-size: 11px; color: var(--muted); margin-top: 1px; }
 /* MOBILE-PATCH-BEGIN 这一段要一直放在样式最后面 */
 /* ===== 手机精简补丁：接在原有 @media (max-width: 700px) 那段后面，只改手机，电脑版不受影响 ===== */
 @media (max-width: 999px) {
@@ -1814,6 +1820,15 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     { k: "insider", name: "内幕", w: 6, m: [0.3, 0.6], clues: ["里面夹着一张写满代号的纸", "像是谁的工作笔记"] },
     { k: "patent", name: "专利", w: 3, m: [0.5, 0.8], clues: ["盖着专利局的钢印", "图纸上画着奇怪的机器"] },
   ];
+  /* 三号 鉴定人：粉丝投稿的名字，每件货上台随机一位，只换人不改数值 */
+  const JDR = [
+    { n: "小眠", av: '<path d="M7 24Q6 8 20 8T33 24Q33 15 27 13Q20 17 12 14Q8 17 7 24Z" fill="#b7a4ff"/><circle cx="20" cy="22" r="11" fill="#ffe2cf"/><circle cx="13.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="26.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><path d="M14 23q2.5 2 5 0M21 23q2.5 2 5 0" stroke="#4a3566" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M18.5 29q1.5 1 3 0" stroke="#c0566e" stroke-width="1.2" fill="none" stroke-linecap="round"/><text x="30" y="11" font-size="7" fill="#e3dbff" font-family="sans-serif">z</text><text x="34" y="7" font-size="5" fill="#e3dbff" font-family="sans-serif">z</text>' },
+    { n: "小戏", av: '<circle cx="9" cy="10" r="5" fill="#ff5fa2"/><circle cx="31" cy="10" r="5" fill="#ff5fa2"/><path d="M8 24Q7 10 20 10T32 24Q31 16 26 14Q20 18 13 15Q9 18 8 24Z" fill="#ff5fa2"/><circle cx="20" cy="22" r="11" fill="#ffe2cf"/><circle cx="13.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="26.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="16" cy="23" r="1.7" fill="#4a3566"/><path d="M22 23.5l3-1.2M22 23.5l3 1.2" stroke="#4a3566" stroke-width="1.3" stroke-linecap="round"/><path d="M17 28q3 3.4 6 0Z" fill="#c0566e"/>' },
+    { n: "猫猫", av: '<path d="M8 15L10 3L17 10Z M32 15L30 3L23 10Z" fill="#ffa94d"/><path d="M10.5 12L11 6.5L14.5 10Z M29.5 12L29 6.5L25.5 10Z" fill="#ffc9d6"/><path d="M8 24Q7 10 20 10T32 24Q32 16 27 14Q21 17 13 14Q9 17 8 24Z" fill="#ffa94d"/><circle cx="20" cy="22" r="11" fill="#ffe2cf"/><circle cx="13.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="26.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="16" cy="23" r="1.8" fill="#4a3566"/><circle cx="24" cy="23" r="1.8" fill="#4a3566"/><path d="M17.5 27.5q1.25 1.4 2.5 0q1.25 1.4 2.5 0" stroke="#4a3566" stroke-width="1.1" fill="none" stroke-linecap="round"/>' },
+    { n: "岑添宝", av: '<path d="M8 22Q7 9 20 9T32 22Q31 14 25 13Q19 15 12 13Q9 16 8 22Z" fill="#3a2b4f"/><path d="M19 9q3-5 5-1" stroke="#3a2b4f" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="22" r="11" fill="#ffe2cf"/><circle cx="13.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="26.5" cy="26" r="2" fill="#ff9fb8" opacity=".6"/><circle cx="16" cy="23" r="3.3" fill="none" stroke="#3b5bd6" stroke-width="1.3"/><circle cx="24" cy="23" r="3.3" fill="none" stroke="#3b5bd6" stroke-width="1.3"/><path d="M19.3 23h1.4" stroke="#3b5bd6" stroke-width="1.3"/><circle cx="16" cy="23" r="1.3" fill="#4a3566"/><circle cx="24" cy="23" r="1.3" fill="#4a3566"/><path d="M18 28.5q2 1.6 4 0" stroke="#c0566e" stroke-width="1.2" fill="none" stroke-linecap="round"/>' },
+  ];
+  function jdrPick() { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % JDR.length; } catch (e) { return Date.now() % JDR.length; } }
+  function jdrRow(k) { const p = JDR[k] || JDR[0]; return `<div class="jdr"><div class="jdr-av"><svg viewBox="0 0 40 40" aria-hidden="true">${p.av}</svg></div><div><div class="jdr-nm"><b>${p.n}</b>帮你鉴定</div><div class="jdr-src">名字来源 粉丝投稿</div></div></div>`; }
   /* 鉴定工具：每件货每种工具只能用一次，越贵越准，估价区间越窄 */
   const TOOLS = [
     { id: "look", name: "看外观", fee: 0, w: 1.3, sd: 0.9, verb: "看外观", ds: "看个大概" },
@@ -1894,7 +1909,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       if (j.wkAuto === undefined) j.wkAuto = true; if (!j.workExp) j.workExp = 0; if (!j.wkEarned) j.wkEarned = 0; if (!j.wkRepaid) j.wkRepaid = 0; if (!j.nightAt) j.nightAt = 0; if (!j.nightN) j.nightN = 0; if (!(j.sick && j.sick.at > 0 && j.sick.fee > 0)) j.sick = null; if (j.job && !(j.job.id && j.job.since > 0)) j.job = null; if (j.job === undefined) j.job = null;
       if (!Array.isArray(j.opts)) j.opts = []; if (!j.optType) j.optType = "put"; if (j.optK === undefined) j.optK = 0.05; if (!j.optDays) j.optDays = 3; if (!j.life) j.life = 1;
       if (!j.cgTab) j.cgTab = "wheel"; if (j.rocketAuto === undefined) j.rocketAuto = 0; if (!j.rocketHist) j.rocketHist = []; if (j.cg === undefined) j.cg = null;
-      if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; } else j.appr = null; }
+      if (j.appr) { const it = ITEMS.find((x) => x.id === j.appr.itId); const tier = TIERS.find((x) => x.k === j.appr.tierK); if (it && tier) { j.appr.it = it; j.appr.tier = tier; if (!(j.appr.who >= 0 && j.appr.who < JDR.length)) j.appr.who = jdrPick(); } else j.appr = null; }
       j.offer = (j.offer || []).filter((id) => ITEMS.some((x) => x.id === id));
       return j;
     } catch (e) {
@@ -5382,7 +5397,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (tier.k === "insider" && !["usb", "pack", "vault"].includes(id)) tier = TIERS[1];
     if (tier.k === "patent" && !["pack", "yacht"].includes(id)) tier = TIERS[2];
     const m = rnd(tier.m[0], tier.m[1]);
-    S.appr = { it, price: it.price, paid: it.price, tier, m, value: Math.round(it.price * m), lo: LOG_LO, hi: LOG_HI, used: {}, clues: [], offer: 0 };
+    S.appr = { it, price: it.price, paid: it.price, tier, m, value: Math.round(it.price * m), lo: LOG_LO, hi: LOG_HI, used: {}, clues: [], offer: 0, who: jdrPick() };
     S.appr.offer = merchantOffer(S.appr);
     S.offer = S.offer.filter((x) => x !== id);
     $("apprReveal").hidden = true;
@@ -7184,7 +7199,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (S.appr) {
       const a = S.appr, toPct = (v) => (v - LOG_LO) / (LOG_HI - LOG_LO) * 100;
       const box = document.createElement("div"); box.className = "bench";
-      box.innerHTML = `<div class="left"><div class="glyph">${a.it.g}</div><div><div class="nm">${a.it.name}</div><div class="small">买价 ${fmt(a.price)}，加鉴定费一共花了 ${fmt(a.paid)}</div></div></div>
+      box.innerHTML = `${jdrRow(a.who)}<div class="left"><div class="glyph">${a.it.g}</div><div><div class="nm">${a.it.name}</div><div class="small">买价 ${fmt(a.price)}，加鉴定费一共花了 ${fmt(a.paid)}</div></div></div>
         <div><div class="est">估价 <b class="num">${fmt(a.price * Math.exp(a.lo))} 到 ${fmt(a.price * Math.exp(a.hi))}</b></div>
         <div class="range"><i style="left:${toPct(a.lo)}%;width:${toPct(a.hi) - toPct(a.lo)}%"></i><b style="left:${clamp(toPct(Math.log(a.paid / a.price)), 0, 100)}%"></b></div>
         <div class="range-l"><span>一文不值</span><span>金线是你花的钱</span><span>翻 30 倍</span></div></div>
