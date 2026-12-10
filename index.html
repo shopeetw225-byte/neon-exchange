@@ -2164,8 +2164,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   function bizHaltOne(b, x, now, k = 0) {
     const why = pick(BIZ_HALT_WHY[b.cat] || BIZ_HALT_WHY.shop), fix = Math.random() < 0.5;
     const fee = bizHaltFee(b, x, k, fix, Math.random()), hrs = fix ? 2 + Math.floor(Math.random() * 5) : 0;
-    x.h = { why, fee, hrs, until: 0 }; // 不自动扣，等玩家自己点交钱
-    const t = fix ? `${b.name}${why}，停业整顿，要花 ${fmt(fee)} 整改 ${hrs} 小时才能复工` : `${b.name}${why}，停业整顿，交 ${fmt(fee)} 罚款才能复工`;
+    const who = jdrPick(), wn = JDR[who].n;
+    x.h = { why, fee, hrs, until: 0, who }; // 不自动扣，等玩家自己点交钱；who 是来查的人
+    const t = fix ? `${wn}来检查，${b.name}${why}，停业整顿，要花 ${fmt(fee)} 整改 ${hrs} 小时才能复工` : `${wn}来检查，${b.name}${why}，停业整顿，交 ${fmt(fee)} 罚款才能复工`;
     log(t, "me", "down"); if (awayOut) awayOut.push(t); else toast(t, "bad");
     return t;
   }
@@ -7475,7 +7476,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       const n = bizCount(b.id), bd = bizBuilding(b.id), hv = bizRate(b) * bizLive(b.id) * 3600, nd = bizNextDays(b); // 二号 12-09
       const hl = bizHalt(b.id), owe = hl.filter((x) => x.h.fee > 0), fixing = hl.filter((x) => !(x.h.fee > 0)); // 二号 12-09 停业整顿
       const hlTxt = hl.length ? ` <span class="small" style="color:var(--up)">停业整顿 ${hl.length} 家${fixing.length ? ` 整改还要 ${bizHmTxt(Math.min(...fixing.map((x) => x.h.until)) - Date.now())}` : ""}</span>` : "";
-      const hlWhy = owe.length ? `<div class="ds" style="color:var(--up)">${owe[0].h.why}，交 ${fmtP(owe[0].h.fee)} ${owe[0].h.hrs ? `整改 ${owe[0].h.hrs} 小时` : ""}才能复工</div>` : "";
+      const hlWhy = owe.length ? `<div class="ds" style="color:var(--up)">${owe[0].h.who >= 0 && owe[0].h.who < JDR.length ? JDR[owe[0].h.who].n + "查出" : ""}${owe[0].h.why}，交 ${fmtP(owe[0].h.fee)} ${owe[0].h.hrs ? `整改 ${owe[0].h.hrs} 小时` : ""}才能复工</div>` : "";
       const bdTxt = bd.length ? ` <span class="small" style="color:var(--gold)">装修中 ${bd.length} 家 还要 ${((m) => m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分` : `${m} 分`)(Math.ceil((Math.min(...bd.map((x) => x.t)) - Date.now()) / 60e3))}</span>` : "";
       d.innerHTML = `<div><div class="nm">${b.name} <span class="small">×${n}</span>${S.mgr[b.id] ? ' <span class="small" style="color:var(--down)">有经理</span>' : ""}${bdTxt}${hlTxt}</div><div class="ds">${bizLive(b.id) > 0 ? `这个交易日 <span class="num ${hv >= 0 ? "up" : "down"}">${hv >= 0 ? "+" : "-"}${fmt(Math.abs(hv))}</span> / 小时 · ` : ""}${n ? "再开一家" : "开一家"}装修 ${b.open >= 24 ? b.open / 24 + " 天" : b.open + " 小时"}，平均 ${nd < 10 ? nd.toFixed(1) : Math.round(nd)} 天回本</div>${hlWhy}</div>`;
       const r = document.createElement("div"); r.className = "row";
