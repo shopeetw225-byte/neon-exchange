@@ -2217,7 +2217,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
      每次查完弹窗报告、记日志；倦猫的测试号按 uid 不查
      二号 12-09 倦猫「也要查」：没登录的单机号也查；上次登录的 uid 记在存档 S.myUid，开页还没连上联机也认得出鱼烟；
      存档里没记、联机也还没认出时先扣着（S.auditHold），认出是鱼烟就作废，开页满 60 秒还认不出就当单机号补查 */
-  const AUDIT_P = (n) => Math.min(0.5, 0.08 + 0.02 * n) * DAY_SEC / 86400, AUDIT_FINE = 0.3, AUDIT_SKIP = ["IpXs0UQKo4ZAgCjU4XlLGNvGJzZ2"];
+  const AUDIT_P = (n) => Math.min(0.5, 0.08 + 0.02 * n) * DAY_SEC / 86400, AUDIT_FINE = 0.3, AUDIT_SKIP = []; // 12-11 倦猫「可以查鱼烟的产业，不特殊对待」
   function myUid() { try { if (ONL.on && ONL.uid && (!S.acct || acctReady())) S.myUid = ONL.uid; } catch (e) {} return S.myUid || ""; }
   const auditBoot = { t: Date.now(), wait: 60e3 }; // 开页多久还认不出身份就当单机号
   const auditKnown = (uid) => !!uid || Date.now() - auditBoot.t >= auditBoot.wait;
@@ -2232,7 +2232,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   function bizAudit(force) {
     const uid = myUid(); let n = 0; for (const b of BIZ) n += bizCount(b.id);
     if (AUDIT_SKIP.includes(uid) || !n || (!force && Math.random() >= AUDIT_P(n))) return null; // 没开店不查
-    if (!auditKnown(uid)) { S.auditHold = Math.min(5, (S.auditHold || 0) + 1); return null; } // 还认不出是谁，先扣着
+    if (AUDIT_SKIP.length && !auditKnown(uid)) { S.auditHold = Math.min(5, (S.auditHold || 0) + 1); return null; } // 还认不出是谁，先扣着
     const bad = Math.random() < Math.min(0.6, 0.25 + 0.01 * n);
     const r = { net: Math.round(netWorth()), ok: !bad, lost: [], fine: 0, why: [], who: jdrPick() };
     if (bad) {
