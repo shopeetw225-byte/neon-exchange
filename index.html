@@ -1949,7 +1949,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   function newState() {
     const now = Date.now();
     return {
-      v: 3, savedAt: now, tab: "stock", chartMode: "intra", acct: mkAcct(),
+      v: 3, savedAt: now, tab: "stock", chartMode: "intra", acct: mkAcct(), comp1214: 1,
       cash: 50000, debt: 0, due: null, peak: 50000, msDone: 2, lux: { own: [], done: {}, spent: 0 }, loans: [], loanSub: "bank", petName: "霓霓", shame: 0, coffin: null, mHide: false, mPos: null, opts: [], optType: "put", optK: 0.05, optDays: 3, life: 1,
       biz: {}, bizLots: {}, bizEarned: 0, auditQ: [], mgr: {}, bizMood: {}, patentInc: 0, pos: {}, lic: 1, sel: 0, amt: 0.25, lev: 1, amtFix: 0, betFrac: 0.25, betFix: 0,
       stake: 0, rideColor: null, rideBase: 0, outfits: ["hoodie"], wear: "hoodie", accs: ["h_hoodie"], accOn: "h_hoodie", hatSplit: 1, handSplit: 1, hairs: ["long"], look: { hair: "long", hc: "pink", skin: "fair", eye: "violet" }, shopTab: "w", lends: [], lendOffers: [], lendRefreshAt: 0, fr: {}, cgTab: "wheel", cg: null, rocketAuto: 0, rocketHist: [],
@@ -2248,7 +2248,16 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     return r;
   }
   // 查完的报告排队，等没有别的弹窗时一张一张弹；离线查的回来再弹
+  // 12-14 倦猫「把每个人欠款都补回去，欠多少就给发多少钱」：旧存档开页补一次，发的钱直接还清银行欠债；新档建档就标记过，不会领
+  function compDebt() {
+    if (S.comp1214) return; S.comp1214 = 1;
+    const n = Math.round(S.debt || 0); if (n < 1) return;
+    S.debt = 0; S.due = null; save();
+    const t = `查资产罚太多了，补发 ${fmt(n)}，银行欠债已经还清`; log(t, "me", "up");
+    if ($("overlay").hidden) showCard("补发到账", `<p>查资产罚太多了，给你补发 <b class="num up">${fmt(n)}</b></p><p>银行欠债已经全部还清</p>`, [["知道了", hideCard, "gold"]]); else toast(t, "gold");
+  }
   function flushAudit() {
+    compDebt();
     const uid = myUid(); // 每个 tick 都记一次登录的 uid
     if (S.auditHold > 0 && auditKnown(uid)) { const n = S.auditHold; S.auditHold = 0; if (!AUDIT_SKIP.includes(uid)) for (let k = 0; k < n; k++) bizAudit(true); }
     if (!Array.isArray(S.auditQ) || !S.auditQ.length || !$("overlay").hidden) return;
