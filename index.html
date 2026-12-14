@@ -1782,7 +1782,18 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const isPhone = () => { try { return window.matchMedia("(max-width: 999px)").matches && !window.matchMedia("(min-width: 1000px)").matches; } catch (e) { return false; } };
   const TICK = 0.2, SAVE_KEY = "neon-exchange-save-v3";
   const SEASON_MS = 28 * 864e5, LOAN_MS = 60 * 60e3, RESTOCK_MS = 10 * 60e3, DAY_SEC = 300;
-  const INTEREST_PER_MIN = 0.005, OFFLINE_UNMANAGED = 0.3;
+  const BANK_RATE_H = 0.01, OFFLINE_UNMANAGED = 0.3;
+  /* 12-14 倦猫「银行利息不对吧，比高利贷还夸张」「照建议改」：原本每分钟 0.5% 利滚利、不封顶（一天翻 1300 多倍）
+     改成每小时 1%，只按本金算，利息不再生利息；利息加起来最多等于本金（最多欠到本金 2 倍）；S.debtInt 记欠款里利息占多少 */
+  function bankInterest(sec) {
+    if (!(S.debt > 0)) { S.debtInt = 0; return 0; }
+    const it = clamp(S.debtInt || 0, 0, S.debt), prin = S.debt - it;
+    let add = Math.max(0, Math.min(prin * BANK_RATE_H * sec / 3600, prin - it));
+    if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt));
+    S.debtInt = it + add; S.debt += add; if (add > 0) loss(add); return add;
+  }
+  // 12-14 倦猫「给鱼烟发一千万」：鱼烟的号开页补发一次
+  function giftYuyan() { if (S.gift1214 || myUid() !== "IpXs0UQKo4ZAgCjU4XlLGNvGJzZ2") return; S.gift1214 = 1; S.cash += 1e7; gain(1e7); const t = `补发 ${fmt(1e7)} 到账`; log(t, "me", "up"); toast(t, "gold"); save(); }
   const TABS = [["stock", "股市"], ["opt", "期权"], ["fut", "期货"], ["appr", "鉴宝"], ["casino", "赌场"], ["biz", "产业"], ["loan", "借钱"], ["work", "打工"], ["lend", "放贷"], ["mall", "商场"], ["spend", "爽花"], ["newsp", "新闻"], ["friends", "好友"], ["fame", "名声"], ["acct", "帐号"]];
   const STOCK_DEFS = [
     { name: "霓虹芯片", code: "NEON", p: 42, vol: 0.045, beta: 1.3, need: 0, sector: "科技", ds: "做芯片的科技股，跟着行情大起大落" },
@@ -2266,7 +2277,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if ($("overlay").hidden) showCard("补发到账", `<p>查资产罚太多了，给你补发 <b class="num up">${fmt(n)}</b></p><p>银行欠债已经全部还清</p>`, [["知道了", hideCard, "gold"]]); else toast(t, "gold");
   }
   function flushAudit() {
-    compDebt();
+    compDebt(); giftYuyan();
     const uid = myUid(); // 每个 tick 都记一次登录的 uid
     if (S.auditHold > 0 && auditKnown(uid)) { const n = S.auditHold; S.auditHold = 0; if (!AUDIT_SKIP.includes(uid)) for (let k = 0; k < n; k++) bizAudit(true); }
     if (!Array.isArray(S.auditQ) || !S.auditQ.length || !$("overlay").hidden) return;
@@ -6996,11 +7007,11 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     S.due = null; S.bkBase = S.debt; S.bkAt = Date.now(); if (bad) S.bkParents = true;
     for (const [id] of FR_NAMES) frOf(id).trust = -2;
     const cloth = gone.length ? `${pn()}的${gone.join("、")}也被拿去卖掉抵债了` : `${pn()}身上只剩那件旧卫衣，也没什么能卖的了`;
-    const t = `${reason}，破产了，${cloth}，还欠银行 ${fmt(S.debt)}，利息照滚，银行会派人上门追债，名声被扣掉 ${lostFame}，留下一次失信记录，亲戚朋友都不太想理你了`;
+    const t = `${reason}，破产了，${cloth}，还欠银行 ${fmt(S.debt)}，利息照算，银行会派人上门追债，名声被扣掉 ${lostFame}，留下一次失信记录，亲戚朋友都不太想理你了`;
     log(t, "me", "down"); mascotReact("panic", "呜……我们去打工吧");
     if (out) { out.push(t + (bad ? "，你借光了爸妈的棺材本，那笔钱还没还上，心里的石头越压越重" : "")); save(); return; }
     showCard(bad ? "破产了，还欠着爸妈" : "破产了", `<p>${reason}，银行收走了能卖的一切，${cloth}</p>`
-      + (S.debt > 0 ? `<p>还差 <b class="num">${fmt(S.debt)}</b> 没还上，这笔继续滚利息，银行会派人上门追债，还清以前银行不会再借钱给你</p>` : "")
+      + (S.debt > 0 ? `<p>还差 <b class="num">${fmt(S.debt)}</b> 没还上，这笔继续算利息，银行会派人上门追债，还清以前银行不会再借钱给你</p>` : "")
       + (bad ? `<p>你借的是爸妈的棺材本，那笔钱还没还上，每天醒来都喘不过气，压力会一直往上涨，涨满 100 这一世就撑不住了，先把爸妈的钱还上</p>` : "")
       + `<p>这一世还没完，去打工慢慢还，说不定哪天就东山再起了</p><p class="small">名声扣掉 ${lostFame}，失信一次，亲友都翻脸了</p>`,
       [["去打工", () => { hideCard(); setTab("work"); }, "hot"], ["知道了", hideCard]]);
@@ -7083,7 +7094,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     stepMarket(dt); checkLiquidation();
     const inc = bizIncome(false) * dt; S.cash += inc; S.bizEarned = Math.max(0, (S.bizEarned || 0) + inc); if (inc >= 0) gain(inc); else { loss(-inc); coverShortfall(); }
     stepWork(dt);
-    if (S.debt > 0) { let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, dt / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); }
+    bankInterest(dt);
     if (S.bkBase > 0 && !(S.debt > 0)) { S.bkBase = 0; S.bkAt = 0; const t = "破产欠银行的钱还清了，银行又肯借钱给你了"; log(t, "me", "up"); toast(t, "gold"); mascotReact("happy", "还清啦！"); keptWord("破产欠款"); }
     bizResume(); flushAudit(); settleLends(); settleFriends(); settleLoans(); accrueLoans(dt); tickDun(); tickStress(); flushHits(); flushVoid(); flushGone(); tickSick(); tickKid(); publishMe(false); pushCloud(false);
     if (S.due && Date.now() >= S.due) collect();
@@ -7105,7 +7116,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (S.mkt.day > day0) rep.push(`股市过了 ${S.mkt.day - day0} 个交易日，霓虹指数 ${idx0.toFixed(0)} 变成 ${indexVal().toFixed(0)}`);
     if (S.debt > 0) {
       const leftAt = Date.now() - sec * 1000; const accr = S.due ? clamp((S.due - leftAt) / 1000, 0, sec) : sec;
-      let add = S.debt * (Math.pow(1 + INTEREST_PER_MIN, accr / 60) - 1); if (S.bkBase > 0) add = Math.max(0, Math.min(add, S.bkBase * 5 - S.debt)); S.debt += add; loss(add); rep.push(`利息滚了 ${fmt(add)}，现在欠 ${fmt(S.debt)}`);
+      const add = bankInterest(accr); if (add >= 1) rep.push(`银行利息涨了 ${fmt(add)}，现在欠 ${fmt(S.debt)}`);
     }
     { const now = Date.now(); for (const l of S.loans || []) if (now >= l.due) { const from = Math.max(l.due, now - sec * 1000); l.owe = Math.min(l.base * 5, l.owe * Math.pow(1 + LATE_RATE[l.kind], Math.min(sec, (now - from) / 1000) / 60)); } }
     settleLends(rep); settleFriends(rep); settleLoans(rep); tickDun(rep);
@@ -7342,10 +7353,10 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     }
     if (S.tab === "biz") { const dv = bizIncome(false) * 3600; $("owned").innerHTML = `<span>这个交易日产业合计 <b class="num ${dv >= 0 ? "up" : "down"}">${dv >= 0 ? "+" : ""}${fmt(dv)}</b> / 小时</span><span>离线按 <b class="num">${fmt(bizIncome(true) * 3600)}</b> / 小时算</span>` + (S.patentInc ? `<span>含鉴宝专利每小时 +${fmt(S.patentInc * 3600)}</span>` : "") + `<span>雇了经理，离线全额、亏损日少亏一半</span>`; }
     if (S.tab === "loan") {
-      $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每分钟 0.5%</span>${S.shame > 0 ? `<span class="down">失信 ${S.shame} 次，额度打了 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}% 的折，按时还清 ${KEPT_NEED} 笔能消一次（现在 ${S.kept || 0}/${KEPT_NEED}），银行的要借满 10 分钟、在期限内还清才算${S.due && S.debt > 0 && bankHeld() < KEPT_HOLD ? `，这笔再等 <b class="num">${mmss(KEPT_HOLD - bankHeld())}</b> 还就算` : ""}</span>` : ""}${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
-      $("loanNote").textContent = "利息关掉网页也在滚，到期现金不够，银行会先卖你的股票、转卖你放出去的债、当掉霓霓的衣服，再卖产业，卖光还不够就破产，破产会留下名声";
+      $("loanInfo").innerHTML = `<span>还能借 <b class="num">${fmt(Math.max(0, creditLimit() - S.debt))}</b>（额度 ${fmtP(creditLimit())}）</span><span>利息每小时 1%，最多涨到本金一倍</span>${S.shame > 0 ? `<span class="down">失信 ${S.shame} 次，额度打了 ${Math.round(Math.pow(0.7, Math.min(5, S.shame)) * 100)}% 的折，按时还清 ${KEPT_NEED} 笔能消一次（现在 ${S.kept || 0}/${KEPT_NEED}），银行的要借满 10 分钟、在期限内还清才算${S.due && S.debt > 0 && bankHeld() < KEPT_HOLD ? `，这笔再等 <b class="num">${mmss(KEPT_HOLD - bankHeld())}</b> 还就算` : ""}</span>` : ""}${S.due ? `<span class="up">还款期限还有 <b class="num">${mmss(S.due - now)}</b></span>` : ""}`;
+      $("loanNote").textContent = "利息关掉网页也在算，到期现金不够，银行会先卖你的股票、转卖你放出去的债、当掉霓霓的衣服，再卖产业，卖光还不够就破产，破产会留下名声";
       $("borrowS").disabled = $("borrowM").disabled = $("borrowMax").disabled = S.bkBase > 0 || creditLimit() - S.debt < 1;
-      if (S.bkBase > 0) $("loanNote").textContent = `破产欠银行的 ${fmt(S.debt)} 还清以前，银行不会再借你，利息照滚，最多滚到破产时的 5 倍，银行会派人上门追债，去打工慢慢还`;
+      if (S.bkBase > 0) $("loanNote").textContent = `破产欠银行的 ${fmt(S.debt)} 还清以前，银行不会再借你，利息照算，最多涨到本金一倍，银行会派人上门追债，去打工慢慢还`;
       $("repayBtn").disabled = S.debt <= 0 || S.cash <= 0;
       $("repayBtn").textContent = S.debt > 0 ? `还 ${fmt(Math.min(Math.max(0, S.cash), S.debt))}` : "还钱";
       $("repayBtn").classList.toggle("gold", S.debt > 0); $("borrowS").classList.toggle("gold", !(S.debt > 0));
