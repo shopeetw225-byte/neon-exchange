@@ -2137,7 +2137,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     if (n) S.bizLots[id] = L; else delete S.bizLots[id];
     return L;
   }
-  const bizLive = (id, at = Date.now()) => bizLots(id).reduce((s, x, k) => s + (x.t <= at && !bizHalted(x, at) ? Math.pow(BIZ_CROWD, k) : 0), 0); // 开业的店按人头折算：第 k 家只分到 0.95^k
+  const bizLive = (id, at = Date.now()) => auditOwed() ? 0 : bizLots(id).reduce((s, x, k) => s + (x.t <= at && !bizHalted(x, at) ? Math.pow(BIZ_CROWD, k) : 0), 0); // 开业的店按人头折算：第 k 家只分到 0.95^k
   const bizBuilding = (id, at = Date.now()) => bizLots(id).filter((x) => x.t > at);
   /* 二号 12-09 玩家「倒闭是经营不善入不敷出，只要你人还有现金就不会倒闭」：去掉随机倒闭，改成检查不合格停业整顿
      开业的店每个交易日照旧有 DAY_SEC/(life 天) 的机会被查，一半罚款，一半整改（交完再停 2–6 小时）
@@ -2217,7 +2217,15 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
      每次查完弹窗报告、记日志；倦猫的测试号按 uid 不查
      二号 12-09 倦猫「也要查」：没登录的单机号也查；上次登录的 uid 记在存档 S.myUid，开页还没连上联机也认得出鱼烟；
      存档里没记、联机也还没认出时先扣着（S.auditHold），认出是鱼烟就作废，开页满 60 秒还认不出就当单机号补查 */
-  const AUDIT_P = (n) => Math.min(0.5, 0.08 + 0.02 * n) * DAY_SEC / 86400, AUDIT_FINE = 0.3, AUDIT_SKIP = []; // 12-11 倦猫「可以查鱼烟的产业，不特殊对待」
+  const AUDIT_P = (n) => Math.min(0.5, 0.08 + 0.02 * n) * DAY_SEC / 86400, AUDIT_FINE = 0.3, AUDIT_CAP = 0.05, AUDIT_SKIP = [];
+  /* 12-14 倦猫「照三条改」：罚款只算最近 7 天产业赚的（按现在每秒收入估 7 天封顶）的三成，最多现在净资产的 5%；
+     不自动扣、不进欠债，记在 S.auditOwe，交之前所有产业停业，产业页顶上和弹窗都能交 */
+  function auditOwed() { return !!(S.auditOwe && S.auditOwe.fine > 0); }
+  function payAudit() {
+    if (!auditOwed() || S.cash < S.auditOwe.fine) return;
+    const f = S.auditOwe.fine; S.cash -= f; loss(f); S.auditOwe = null;
+    const t = `交了 ${fmt(f)} 查资产罚款，产业复工了`; log(t, "me", "up"); toast(t, "gold"); render();
+  } // 12-11 倦猫「可以查鱼烟的产业，不特殊对待」
   function myUid() { try { if (ONL.on && ONL.uid && (!S.acct || acctReady())) S.myUid = ONL.uid; } catch (e) {} return S.myUid || ""; }
   const auditBoot = { t: Date.now(), wait: 60e3 }; // 开页多久还认不出身份就当单机号
   const auditKnown = (uid) => !!uid || Date.now() - auditBoot.t >= auditBoot.wait;
@@ -2236,13 +2244,14 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const bad = Math.random() < Math.min(0.6, 0.25 + 0.01 * n);
     const r = { net: Math.round(netWorth()), ok: !bad, lost: [], fine: 0, why: [], who: jdrPick() };
     if (bad) {
+      const earn7 = Math.min(Math.max(0, S.bizEarned || 0), Math.max(0, bizIncome(false)) * 7 * 86400);
       const take = Math.min(n, 1 + Math.floor(n * 0.2)), got = {}, cats = [];
       for (let k = 0; k < take; k++) { const b = pick(BIZ.filter((x) => bizCount(x.id))); const L = bizLots(b.id); L.splice(Math.floor(Math.random() * L.length), 1); S.biz[b.id] = L.length; if (!L.length) { delete S.biz[b.id]; delete S.bizLots[b.id]; delete S.mgr[b.id]; } got[b.name] = (got[b.name] || 0) + 1; if (!cats.includes(b.cat)) cats.push(b.cat); }
-      r.lost = Object.entries(got); r.why = BIZ_CATS.filter((c) => cats.includes(c.k)).map((c) => pick(AUDIT_WHY[c.k])); r.fine = Math.round(Math.max(0, S.bizEarned || 0) * AUDIT_FINE); S.bizEarned = 0;
-      S.cash -= r.fine; loss(r.fine); coverShortfall(awayOut || []);
+      r.lost = Object.entries(got); r.why = BIZ_CATS.filter((c) => cats.includes(c.k)).map((c) => pick(AUDIT_WHY[c.k])); r.fine = Math.round(Math.min(earn7 * AUDIT_FINE, Math.max(0, r.net) * AUDIT_CAP)); S.bizEarned = 0;
+      if (r.fine >= 1) S.auditOwe = { fine: (auditOwed() ? S.auditOwe.fine : 0) + r.fine, who: r.who }; // 不自动扣，等玩家自己交
     }
     const who = auditWho(r.who).n;
-    const t = r.ok ? `${who}来查资产，查了 ${fmt(r.net)}，产业账目没问题，什么都没扣` : `${who}来查资产，${r.why.join("，")}，收走 ${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}，罚款 ${fmt(r.fine)}`;
+    const t = r.ok ? `${who}来查资产，查了 ${fmt(r.net)}，产业账目没问题，什么都没扣` : `${who}来查资产，${r.why.join("，")}，收走 ${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}，罚款 ${fmt(r.fine)}${r.fine >= 1 ? "，交之前产业全部停业" : ""}`;
     log(t, "me", r.ok ? "" : "down"); if (awayOut) awayOut.push(t);
     if (!Array.isArray(S.auditQ)) S.auditQ = []; S.auditQ.push(r); if (S.auditQ.length > 5) S.auditQ.shift();
     return r;
@@ -2264,8 +2273,8 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const r = S.auditQ.shift();
     const why = Array.isArray(r.why) && r.why.length ? `<p>${r.why.join("，")}</p>` : "";
     showCard(r.ok ? "查资产，没问题" : "查资产，查出问题", r.ok ? `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目干干净净，什么都没扣</p>`
-      : `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目有问题</p>${why}<p>收走 <b>${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}</b></p><p>罚款 <b class="num down">${fmt(r.fine)}</b>，是产业累计赚的三成</p><p class="small">现金不够的部分记在欠债上</p>`,
-      [["知道了", hideCard, "gold"]]);
+      : `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目有问题</p>${why}<p>收走 <b>${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}</b></p><p>罚款 <b class="num down">${fmt(r.fine)}</b>，按最近 7 天产业赚的三成算，最多净资产的 5%</p><p class="small">交了罚款产业才能复工</p>`,
+      auditOwed() && S.cash >= S.auditOwe.fine ? [["交罚款", () => { hideCard(); payAudit(); }, "gold"], ["先不交", hideCard]] : [["知道了", hideCard, "gold"]]);
   }
   function coverShortfall(out) {
     if (S.cash >= 0) return;
@@ -7297,7 +7306,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     renderGroups();
     document.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== S.tab; });
 
-    const sig = JSON.stringify([S.lic, S.msDone, S.offer, S.restockAt, S.apprRef, S.appr && [S.appr.it.id, Object.keys(S.appr.used).length], S.biz, S.mgr, S.bizMood, BIZ.map((b) => bizBuilding(b.id).length + "/" + bizHalt(b.id).map((x) => x.h.fee > 0 ? x.h.fee : 0).join("+")).join(), BIZ.some((b) => bizBuilding(b.id).length || bizHalt(b.id).length) && Math.floor(Date.now() / 60e3), S.patentInc, S.perks, S.titles.length, apprLv(), S.apprLog.length && S.apprLog[0].got]);
+    const sig = JSON.stringify([S.lic, S.msDone, S.offer, S.restockAt, S.apprRef, S.appr && [S.appr.it.id, Object.keys(S.appr.used).length], S.biz, S.mgr, S.bizMood, BIZ.map((b) => bizBuilding(b.id).length + "/" + bizHalt(b.id).map((x) => x.h.fee > 0 ? x.h.fee : 0).join("+")).join(), BIZ.some((b) => bizBuilding(b.id).length || bizHalt(b.id).length) && Math.floor(Date.now() / 60e3), S.patentInc, S.auditOwe, S.perks, S.titles.length, apprLv(), S.apprLog.length && S.apprLog[0].got]);
     if (sig !== lastSig) { lastSig = sig; buildPanels(); }
     for (const [b, fn] of gated) b.disabled = !fn();
 
@@ -7472,6 +7481,9 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
 
     // 产业
     const biz = $("biz"); biz.innerHTML = "";
+    if (auditOwed()) { const o = S.auditOwe, d = document.createElement("div"); d.className = "item"; d.dataset.k = "auditOwe";
+      d.innerHTML = `<div><div class="nm" style="color:var(--up)">${auditWho(o.who).n}查资产的罚款还没交</div><div class="ds">交 ${fmtP(o.fine)} 之前产业全部停业</div></div>`;
+      const r = document.createElement("div"); r.className = "row"; r.append(btn("gold", "交 " + fmtP(o.fine) + " 复工", payAudit, () => auditOwed() && S.cash >= S.auditOwe.fine)); d.appendChild(r); biz.appendChild(d); }
     BIZ_CATS.forEach((c) => { // 二号 12-09 分大类，点开再选
     const list = BIZ.filter((b) => b.cat === c.k); let own = 0, open = 0, hvAll = 0;
     for (const b of list) { own += bizCount(b.id); if (S.peak >= b.unlock) open++; hvAll += bizRate(b) * bizLive(b.id) * 3600; }
