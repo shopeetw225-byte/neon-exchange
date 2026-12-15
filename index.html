@@ -1555,7 +1555,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
       <h2 class="h-cyan">产业</h2>
       <p class="info" id="owned"></p>
       <div class="list" id="biz"></div>
-      <details class="help"><summary>规则</summary><p class="small">开店先装修，装修完才开始赚，回本按现实的天算，店越大回本越久，每 5 分钟一个交易日结一次生意，十个交易日里大约两三个亏钱，偶尔出事亏一大笔，开业的店偶尔检查不合格要停业整顿，自己点交罚款，或花钱整改几小时才复工，不交就一直停着，越赚钱的店罚得越多，同一种开得越多，新店越贵，每家分到的客人越少，卖店拿回那家买价的六成，雇了经理离线全额算、亏损日少亏一半，没经理离线按三成，开了店就会被不定期查资产，店越多查得越勤，离线也会查，账目有问题会收走两成的店，摆摊被城管收，小店被查封，娱乐被扫，公司被稽查，再罚产业累计赚的三成，现金不够记欠债，赚钱大头还在股市</p></details>
+      <details class="help"><summary>规则</summary><p class="small">开店先装修，装修完才开始赚，回本按现实的天算，店越大回本越久，每 5 分钟一个交易日结一次生意，十个交易日里大约两三个亏钱，偶尔出事亏一大笔，开业的店偶尔检查不合格要停业整顿，自己点交罚款，或花钱整改几小时才复工，不交就一直停着，越赚钱的店罚得越多，同一种开得越多，新店越贵，每家分到的客人越少，卖店拿回那家买价的六成，雇了经理离线全额算、亏损日少亏一半，没经理离线按三成，开了店就会被不定期查资产，店越多查得越勤，离线也会查，账目有问题就罚最近 7 天产业赚的三成，最多净资产的 5%，交之前全部产业停业，交了全部复工，店一家不少，赚钱大头还在股市</p></details>
     </div>
   </section>
 
@@ -2241,7 +2241,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
   const auditBoot = { t: Date.now(), wait: 60e3 }; // 开页多久还认不出身份就当单机号
   const auditKnown = (uid) => !!uid || Date.now() - auditBoot.t >= auditBoot.wait;
   const AUDIT_WHY = {
-    stall: ["城管来了，摊子被收走了", "占道经营，摊子被城管没收了"],
+    stall: ["城管来了，摊子先停了", "占道经营，摊子被城管叫停了"],
     shop: ["卫生不过关，店被查封了", "消防检查没过，店门被贴了封条"],
     fun: ["场子被扫了，店被封了", "半夜被突击检查，场子被封了"],
     corp: ["税务稽查查出问题，公司被冻结了", "账目做假被稽查，公司被查封了"],
@@ -2256,13 +2256,13 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const r = { net: Math.round(netWorth()), ok: !bad, lost: [], fine: 0, why: [], who: jdrPick() };
     if (bad) {
       const earn7 = Math.min(Math.max(0, S.bizEarned || 0), Math.max(0, bizIncome(false)) * 7 * 86400);
-      const take = Math.min(n, 1 + Math.floor(n * 0.2)), got = {}, cats = [];
-      for (let k = 0; k < take; k++) { const b = pick(BIZ.filter((x) => bizCount(x.id))); const L = bizLots(b.id); L.splice(Math.floor(Math.random() * L.length), 1); S.biz[b.id] = L.length; if (!L.length) { delete S.biz[b.id]; delete S.bizLots[b.id]; delete S.mgr[b.id]; } got[b.name] = (got[b.name] || 0) + 1; if (!cats.includes(b.cat)) cats.push(b.cat); }
-      r.lost = Object.entries(got); r.why = BIZ_CATS.filter((c) => cats.includes(c.k)).map((c) => pick(AUDIT_WHY[c.k])); r.fine = Math.round(Math.min(earn7 * AUDIT_FINE, Math.max(0, r.net) * AUDIT_CAP)); S.bizEarned = 0;
+      // 12-15 倦猫「为什么直接把产业没收了」「照这样改」：不再收走店，只罚款，交之前全部停业，交了全部复工；查出问题的大类从开着的店里抽
+      const cats = []; for (let k = 0; k < Math.min(n, 1 + Math.floor(n * 0.2)); k++) { const b = pick(BIZ.filter((x) => bizCount(x.id))); if (!cats.includes(b.cat)) cats.push(b.cat); }
+      r.lost = []; r.why = BIZ_CATS.filter((c) => cats.includes(c.k)).map((c) => pick(AUDIT_WHY[c.k])); r.fine = Math.round(Math.min(earn7 * AUDIT_FINE, Math.max(0, r.net) * AUDIT_CAP)); S.bizEarned = 0;
       if (r.fine >= 1) S.auditOwe = { fine: (auditOwed() ? S.auditOwe.fine : 0) + r.fine, who: r.who }; // 不自动扣，等玩家自己交
     }
     const who = auditWho(r.who).n;
-    const t = r.ok ? `${who}来查资产，查了 ${fmt(r.net)}，产业账目没问题，什么都没扣` : `${who}来查资产，${r.why.join("，")}，收走 ${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}，罚款 ${fmt(r.fine)}${r.fine >= 1 ? "，交之前产业全部停业" : ""}`;
+    const t = r.ok ? `${who}来查资产，查了 ${fmt(r.net)}，产业账目没问题，什么都没扣` : `${who}来查资产，${r.why.join("，")}${r.fine >= 1 ? `，罚款 ${fmt(r.fine)}，交之前产业全部停业` : "，这次只警告，没罚钱"}`;
     log(t, "me", r.ok ? "" : "down"); if (awayOut) awayOut.push(t);
     if (!Array.isArray(S.auditQ)) S.auditQ = []; S.auditQ.push(r); if (S.auditQ.length > 5) S.auditQ.shift();
     return r;
@@ -2284,7 +2284,7 @@ canvas#plinko { width: 100%; max-width: 400px; height: auto; display: block; mar
     const r = S.auditQ.shift();
     const why = Array.isArray(r.why) && r.why.length ? `<p>${r.why.join("，")}</p>` : "";
     showCard(r.ok ? "查资产，没问题" : "查资产，查出问题", r.ok ? `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目干干净净，什么都没扣</p>`
-      : `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目有问题</p>${why}<p>收走 <b>${r.lost.map(([a, c]) => a + " " + c + " 家").join("、")}</b></p><p>罚款 <b class="num down">${fmt(r.fine)}</b>，按最近 7 天产业赚的三成算，最多净资产的 5%</p><p class="small">交了罚款产业才能复工</p>`,
+      : `${auditRow(r.who)}<p>查了 <b class="num">${fmt(r.net)}</b> 的资产，产业账目有问题</p>${why}${r.fine >= 1 ? `<p>罚款 <b class="num down">${fmt(r.fine)}</b>，按最近 7 天产业赚的三成算，最多净资产的 5%</p><p class="small">交之前产业全部停业，交了全部复工，店一家不少</p>` : `<p class="small">这次只警告，没罚钱</p>`}`,
       auditOwed() && S.cash >= S.auditOwe.fine ? [["交罚款", () => { hideCard(); payAudit(); }, "gold"], ["先不交", hideCard]] : [["知道了", hideCard, "gold"]]);
   }
   function coverShortfall(out) {
